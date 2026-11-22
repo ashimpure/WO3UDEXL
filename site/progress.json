@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-19",
+  "asOf": "2026-11-22",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -38,10 +38,10 @@
           "title": "Takamaru",
           "area": "Samurai Warriors 3",
           "state": "in-progress",
-          "progress": 55,
+          "progress": 60,
           "summary": "Playable in testing with his Samurai Warriors 3 model, katanas, moves and musou. His button inputs follow Samurai Warriors 3, and his effects are being worked on.",
           "activity": "Working on his Samurai Warriors 3 effects.",
-          "description": "Takamaru is ported from Samurai Warriors 3 into his own character slot and is in game in testing. He has his own model, character select art and katanas, named as in Samurai Warriors 3. His moveset and musou use the same button inputs as in Samurai Warriors 3, along with his invisibility Special Skill. His Samurai Warriors 3 effects are being worked on. Computer-controlled Takamaru uses his moves too.",
+          "description": "Takamaru is ported from Samurai Warriors 3 into his own character slot and is in game in testing. He has his own model, character select art and katanas, named as in Samurai Warriors 3. His moveset and musou use the same button inputs as in Samurai Warriors 3, along with his invisibility Special Skill. His Samurai Warriors 3 effects are being worked on. Computer-controlled Takamaru uses his moves too. He has his own voice set, no longer shared with Nobuyuki, and his own faces in the Emotion Chart and battle messages, plus his picture in the lottery.",
           "substreams": [],
           "screenshots": [
             {
@@ -173,10 +173,10 @@
               "title": "Other Dynasty Warriors",
               "area": "other Dynasty Warriors games",
               "state": "in-progress",
-              "progress": 65,
+              "progress": 70,
               "summary": "All 21 Dynasty Warriors: Overlords outfits are in game in testing, with Overlords' own physics. A new build fixes cracks, hands and proportions.",
               "activity": "Testing the Dynasty Warriors: Overlords outfits after the latest fixes.",
-              "description": "Outfits from other Dynasty Warriors games. All 21 Dynasty Warriors: Overlords outfits are in game in testing, each in its character's Xtreme Costume slot. Their capes, hair, sashes and ribbons use Overlords' own physics, so they move as they do in Overlords. Their colours and shading come from each outfit's own materials. Metal and cloth now shine differently, using each outfit's own roughness. Capes and panels on Guan Yu, Zhang Fei, Liu Bei, Lu Bu and Sima Shi now rest where they do in Overlords. Their hair now has cleaner edges, and Guan Ping's uses the hair from his main outfit.\n\nThe latest build, in testing, closes the cracks where cloth meets the body. Cao Pi, Sun Shangxiang, Diaochan and Da Qiao now have hands that match the game's own, and Lu Xun's and Cao Pi's body proportions match Overlords. Capes and ribbons are posed as they are in Overlords' own animations, and stray strips on Da Qiao, Ma Chao and Guan Yu are fixed. Cloth on these outfits now shows its fabric detail. Cloth now moves smoothly between physics steps. Zhuge Liang's and Liu Bei's skirts sit as they do in Overlords when standing and running, and Da Qiao's skin uses the game's skin shading. Ma Chao's outfit no longer freezes a battle as it loads, and the last cracks on Cao Pi and Guan Ping are closed.",
+              "description": "Outfits from other Dynasty Warriors games. All 21 Dynasty Warriors: Overlords outfits are in game in testing, each in its character's Xtreme Costume slot. Their capes, hair, sashes and ribbons use Overlords' own physics, so they move as they do in Overlords. Their colours and shading come from each outfit's own materials. Metal and cloth now shine differently, using each outfit's own roughness. Capes and panels on Guan Yu, Zhang Fei, Liu Bei, Lu Bu and Sima Shi now rest where they do in Overlords. Their hair now has cleaner edges, and Guan Ping's uses the hair from his main outfit.\n\nThe latest build, in testing, closes the cracks where cloth meets the body. Cao Pi, Sun Shangxiang, Diaochan and Da Qiao now have hands that match the game's own, and Lu Xun's and Cao Pi's body proportions match Overlords. Capes and ribbons are posed as they are in Overlords' own animations, and stray strips on Da Qiao, Ma Chao and Guan Yu are fixed. Cloth on these outfits now shows its fabric detail. Cloth now moves smoothly between physics steps. Zhuge Liang's and Liu Bei's skirts sit as they do in Overlords when standing and running, and Da Qiao's skin uses the game's skin shading. Ma Chao's outfit no longer freezes a battle as it loads, and the last cracks on Cao Pi and Guan Ping are closed. Cloth on Zhuge Liang, Guan Ping, Cai Wenji and Sima Shi clips through their legs much less during attacks, and Sima Shi's robe and cape sit better.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/ov-cwj-05.jpg",
@@ -1081,7 +1081,7 @@
           "progress": 75,
           "summary": "Nobuyuki now has his own slot beyond the game's limit, and Kojirō is back in his usual place.",
           "activity": "Checking every menu and mode with Nobuyuki in his new slot.",
-          "description": "New characters get their own slots beyond the game's built-in limit, with room for hundreds. Nobuyuki is the first to move into one, which puts Kojirō back in his usual place. Characters in these slots can be picked, fight, level up and save, have their own weapons, and work in Musou Battlefields, Triple Attacks, the Gallery, Duel and Gauntlet.",
+          "description": "New characters get their own slots beyond the game's built-in limit, with room for hundreds. Nobuyuki is the first to move into one, which puts Kojirō back in his usual place. Characters in these slots can be picked, fight, level up and save, have their own weapons, and work in Musou Battlefields, Triple Attacks, the Gallery, Duel and Gauntlet. A crash when confirming an officer in Musou Battlefields is fixed.",
           "screenshots": []
         },
         {
@@ -1141,7 +1141,7 @@
       "progress": 75,
       "summary": "Filmic colour, ambient occlusion, sharper textures, softer character shadows and skin, water reflections, and metal armour that reflects its surroundings.",
       "activity": "Trying the new HD stage textures, bounce lighting and better hair and eye shading.",
-      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: brief screen flashes during camera pans, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next.",
+      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: brief screen flashes during camera pans, a rare one-frame darkening of the screen, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next.",
       "substreams": [],
       "screenshots": [
         {
@@ -1265,7 +1265,7 @@
       "progress": 80,
       "summary": "Menus, movies and loading screens now fit 21:9 and 32:9 screens, and the game starts at the chosen ultrawide resolution.",
       "activity": "Ultrawide support is ready for a full play-through.",
-      "description": "Support for 21:9 and 32:9 displays. Menus and Officer Select sit in the centre of the screen, movies and loading screens keep their shape with borders at the sides, and the game starts at the ultrawide resolution you last chose. A full play-through is next.",
+      "description": "Support for 21:9 and 32:9 displays. Menus and Officer Select sit in the centre of the screen, movies and loading screens keep their shape with borders at the sides, and the game starts at the ultrawide resolution you last chose. A full play-through is next. An option to fill an ultrawide screen in borderless or fullscreen mode, with no black bars, is in testing.",
       "substreams": [],
       "screenshots": [
         {
@@ -1360,6 +1360,36 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-11-22",
+      "title": "Takamaru's voice and faces",
+      "detail": "Takamaru now has his own voice set, no longer shared with Nobuyuki, and his own faces in the Emotion Chart and battle messages, plus his picture in the lottery."
+    },
+    {
+      "date": "2026-11-22",
+      "title": "Ultrawide without black bars",
+      "detail": "An option to fill an ultrawide screen in borderless or fullscreen mode, with no black bars, is in testing."
+    },
+    {
+      "date": "2026-11-22",
+      "title": "Faster start-up",
+      "detail": "The game now starts about 3 seconds sooner with the mod."
+    },
+    {
+      "date": "2026-11-22",
+      "title": "Musou Battlefields crash fix",
+      "detail": "A crash when confirming an officer in Musou Battlefields is fixed."
+    },
+    {
+      "date": "2026-11-20",
+      "title": "Overlords attack clipping",
+      "detail": "Cloth on Zhuge Liang, Guan Ping, Cai Wenji and Sima Shi's Dynasty Warriors: Overlords outfits clips through their legs much less during attacks, and Sima Shi's robe and cape sit better."
+    },
+    {
+      "date": "2026-11-19",
+      "title": "Screen flicker fix",
+      "detail": "A rare one-frame darkening of the screen is fixed."
+    },
     {
       "date": "2026-11-19",
       "title": "Switching officers in big battles",
