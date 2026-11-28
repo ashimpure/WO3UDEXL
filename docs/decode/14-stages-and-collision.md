@@ -233,4 +233,4 @@ Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes fro
 - **Unproven:** the meaning of region bytes +0xA4C and the area grid bytes +1 and +4..+6.
 - **Unproven:** the column meanings of the minimap table sheets.
 - **Unproven:** what sets area grid +0x3514 (the 500-point raise). Every access found only reads, clears or restores it from a suspend save, so the raise looks dormant in stock play; a write through a computed address is not ruled out. A write watch during a Gauntlet battle would settle it.
-- **Unproven:** whether stage wind gimmicks write the fields of the world +0x60 wind object directly. They do not call its setter 0x8C740; a scan for direct field writes into that object would settle it.
+- **Unproven:** whether stage wind gimmicks write the fields of the world +0x60 wind object directly. They do not call its setter 0x8C740; a scan for direct field writes into that object would settle it. In a live battle on the "powerful winds" stage (scenario 32) the object stayed inactive.

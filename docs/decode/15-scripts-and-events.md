@@ -350,6 +350,6 @@ The camp tables are XL tables loaded on first use:
 
 ## Unknown / unproven
 
-- **Unproven:** the meaning of the remaining actions flagged "flag only" above (440, 450, 470, 480, 490, 550, 560, 590, 830, 950, 980, 1060, 1150-1170, 1190-1290, 1380) beyond the field they write. 440 / 450 / 490 / 560 write placement record +0x10 / +0x14 / +0x08 / +0x88, read through record pointers that were not traced. Each needs a reader trace or one in-game observation.
+- **Unproven:** the meaning of the remaining actions flagged "flag only" above (440, 450, 470, 480, 490, 550, 560, 590, 830, 950, 980, 1060, 1150-1170, 1190-1290) beyond the field they write. Action 1380 is not flag-only: its army flags are read at 0x1B79B1, 0x33D839, 0x1D480C and 0x12C2EA. 440 / 450 / 490 / 560 write placement record +0x10 / +0x14 / +0x08 / +0x88, read through record pointers that were not traced. Each needs a reader trace or one in-game observation.
 - The value 0x12 that `Officers_PickRandomKind12` writes on 1-3 random officers each battle.
 - **Unproven:** the clip format inside files 0x1E1C + k (motion cart), 0x2649 + k and 0x26A0 + k (motion banks). Their roles and loader are known; decoding `MotionCart_Load` 0x0C54D0 and the registered motion data would settle it.

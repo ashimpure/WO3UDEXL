@@ -215,7 +215,7 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 
 - Item 5 (94 x 7) is not unpacked by the loader, and the only load of file 32 frees the buffer afterwards; no other reader was found, but one is not ruled out.
 - Item 1 beyond byte 0.
-- Which of the four stats is attack, defence, life or Musou; the exe has no labels.
+- Which of the four stats is defence, life or Musou. Attack is unit +0x1B0 (Unit_GetAttack reads it; the player read 440.0 in a live battle). +0x1B4 read 421.0 and is probably defence.
 - Meaning of the tactic part 1 effect kinds and of fields +4 and +0x1E (12-units-and-ai.md).
 - Meaning of item 10's three values, of the two flag bytes per character in file 14102 (no reader of camp data +0x14E2 / +0x14E3 found), of mission type 2 in file 14285 and of its other fields.
 - Readers of the actor floats that unit table f13-f15 feed (+0x1C0, +0x1B8, +0x1BC), the meaning of f17, and the 16 / 11 split in the weapon store.
