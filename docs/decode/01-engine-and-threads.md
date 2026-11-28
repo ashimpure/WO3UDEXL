@@ -92,7 +92,7 @@ The engine starts its threads through ktgl_CreateThread (0x566BA0). Thread names
 | Save workers | Three save-data objects at 0xBD4808, 0xBD4888, 0xBD4908 | SAVEDATA.BIN load, save and check |
 | ATStreamEngine | 0x4958C0 | Streamed sound and BGM |
 | KtslImsUpdate | 0x6CD800 | Sound stream player for BGM, voice lines and event-scene sound (1 to 4 tracks) |
-| KTSL2_Render | sound renderer code near 0x6BC530 | Mixes the sound graph into a PCM ring for XAudio2 |
+| KTSL2_Render | sound renderer code near 0x6BC530 | Mixes the sound graph into a PCM ring for the WASAPI output (XAudio2 only supplies reverb) |
 | WASAPI output | 0x6EBBE0 | Audio output, 2 / 4 / 6 / 8 channels |
 | Priority 15 (time critical) | Started by 0x6A8A80, body 0x6A8D30, stack 0x10000 | The movie player's 30 ms clock: a waitable timer ticks every 30 ms, storing QPC at +0x60 and counting ticks at +0x68. Reader 0x6A84D0 returns ticks x 300000 + min(elapsed, 299999) in 100 ns units. Started from 0x6A43E0, 0x6A5C00 and 0x6A6130 |
 | Movie decode | Media Foundation / DXVA2 player | Movie frames |

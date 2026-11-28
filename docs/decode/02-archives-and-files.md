@@ -145,7 +145,7 @@ Known problems in this layer, all stock:
 | 12411 | | Grass field |
 | 14099 | | Story intermission table (0x777 rows assumed) |
 | 14283 | | Duel character records |
-| 14284, 14291, 14285 | | Gauntlet stage rows (160), second table (200), quest table (100 rows, 30 used) |
+| 14284, 14291, 14285 | | Gauntlet stage rows (160), second table (200), quest table (100 rows, all used) |
 | 14293, 14296, 14297 | | Gauntlet behaviour trees, unit type table (128 rows), 5 override rows |
 | 14518 (0x38B6) + map | | Stage point files (50 rows at most) |
 | 14718-14749 | 003 | Spoken lines (KOVS) |

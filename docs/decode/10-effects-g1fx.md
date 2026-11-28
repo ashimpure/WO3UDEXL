@@ -391,14 +391,15 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 
 ## Unknown / unproven
 
-- **Unproven:** what p means for packs 11504 + p (actor id, mount or Musou type), and what enables pack 11883. Settle by tracing the callers' arguments.
+- **Settled:** pack 11504 + p is the event-scene pack for scene p, and pack 11883 loads in every battle with no condition.
 - **Unproven:** the source of the stage mask table, and the contents of file 6734 parts 1 and 2 beyond the sound byte, and of file 6735.
 - **Unproven:** the list A update, how the motion object applies force fields (to velocity or to position), and what a particle's w component holds in the force-field result.
 - **Unproven:** the fields of emitter kinds 12 to 14 and method slots 4 to 39 for most kinds. The draw switch on the shader index has about 92 cases that are not mapped.
-- **Unproven:** one reading lists a special curve kind 12 that copies a transform. The verified table has 12 rows, so treat 12 as invalid until its row is read.
+- **Settled:** curve kind 12 is invalid. The kind table has 12 rows (0 to 11) and nothing writes 12.
 - **Unproven:** the owner of the 128 x 0x90 pool and of the 100-record block (one reading ties the 100 records to tracked bullet effects).
 - **Unproven:** which characters use body sections 0x41 to 0x68, and the meaning of motion-cue bytes +5 and +6.
-- **Unproven:** what the consumer of the particle attach byte does with 255. A full attach table makes FxAttach_FindSlot return -1; both callers store it unchecked at emitter +0x158 (0x5F2D00, 0x5F79A5), and the writer 0x5FEBCB puts its low byte into particle +6 bits 8-15, so it becomes 255. Releasing it is safe: 0x5FECCF skips -1 and 0x611EA0 frees by pointer, so slot 255's real owner is never freed by mistake. No CPU code that indexes the attach table with that byte was found, so the consumer is probably on the GPU side. Tracing the byte into the draw or shader path would settle it.
+- **Partly settled:** the attach table 0xBBFB78 has no writer in the exe, so it is likely unused in stock and FxAttach_FindSlot never sees it full. A game check would confirm.
 - **Unproven:** whether a battle with many units carrying attached effects can need more than the 256 attach slots. Settle by counting live attach slots in a crowded battle.
 - **Unproven:** that only the effect library writes emitter +0x1E0. Every store to +0x1E0 in the library stores 0, and none of the 131 listed and 38 leaf-code stores outside it sits in code linked to the library by a direct call or by the emitter method table (0x7A52F0..0x7A6340). A virtual call through an unlisted table is not ruled out; a write watch on emitter +0x1E0 would settle it.
-- **Unproven:** the vertex element count of G1EM meshes. The loader text above says its record readers accept fewer than 7 elements, while one reading of 0x6224D0 gives G1EM layouts of 10 to 16 elements. G1EM meshes never reach the 6-element copy either way. Re-reading the G1EM record readers and 0x6224D0 side by side would settle it.
+- **Settled:** G1EM meshes carry at most 6 vertex elements; the loader's record readers refuse 7 or more, and the 10 to 16 reading of 0x6224D0 was a different layout table.
+- **Unproven (new):** file 6734 values are stored byte-swapped relative to the reader, which may stop effects being killed when their pack unloads. Settle with a game check that unloads a stage with live effects.

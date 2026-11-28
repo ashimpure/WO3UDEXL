@@ -144,7 +144,7 @@ An enlarged file 14283 overflows part 0 into part 1 and then the memory after GD
 |---|---|---|---|
 | 14284 | 160 x 0x14 | +0x366E00 | stage rows (+6 / +8 pick the start area level) |
 | 14291 | 200 x 0x0E | +0x367A80 | pool records; the first 100 fill 96 cell lists |
-| 14285 | 100 x 0x22 | +0x368570 | Gauntlet quests (side objectives, not the missions): +0 index, +2 type (1 KO N of a unit type, 2, 3 capture points), +4 target, +6 target count; 30 rows in use in stock (0-19 type 2, 20-29 type 1). Active quests sit in a 5-slot table from GD+0x3705AE (4 bytes each: s16 quest id, u16 progress), with a 100-byte per-quest state array at GD+0x3705C2 (0xFF locked, 0 available; 0x266500); progress also counts in team block +0x1950 |
+| 14285 | 100 x 0x22 | +0x368570 | Gauntlet quests (side objectives, not the missions): +0 index, +2 type (1 KO N of a unit type, 2, 3 capture points), +4 target, +6 target count; all 100 rows in use in stock. Active quests sit in a 5-slot table from GD+0x3705AE (4 bytes each: s16 quest id, u16 progress), with a 100-byte per-quest state array at GD+0x3705C2 (0xFF locked, 0 available; 0x266500); progress also counts in team block +0x1950 |
 
 For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO of the unit type at +4 when the row type is 1, `ScnPoint_Capture` 0x1AC140 raises it on a point capture for type 3, and 0x250080 handles type 2.
 
@@ -215,7 +215,7 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 
 - Item 5 (94 x 7) is not unpacked by the loader, and the only load of file 32 frees the buffer afterwards; no other reader was found, but one is not ruled out.
 - Item 1 beyond byte 0.
-- Which of the four stats is defence, life or Musou. Attack is unit +0x1B0 (Unit_GetAttack reads it; the player read 440.0 in a live battle). +0x1B4 read 421.0 and is probably defence.
-- Meaning of the tactic part 1 effect kinds and of fields +4 and +0x1E (12-units-and-ai.md).
-- Meaning of item 10's three values, of the two flag bytes per character in file 14102 (no reader of camp data +0x14E2 / +0x14E3 found), of quest type 2 in file 14285, its rows 30 to 99, and its fields +8 to +0x20.
-- Readers of the actor floats that unit table f13-f15 feed (+0x1C0, +0x1B8, +0x1BC), the meaning of f17, and the 16 / 11 split in the weapon store.
+- **Settled:** actor +0x198 is life, +0x1A4 Musou, +0x1B0 attack and +0x1B4 defence.
+- **Partly settled:** see 12-units-and-ai.md (hub entry id, duration, gauge cost, target).
+- **Partly settled:** item 10 starts at GD+0x15A4C0 and file 14285 uses all 100 quest rows. The flag bytes in 14102 and quest type 2 are still open.
+- **Partly settled:** the 11 extra weapon-store slots are unsaved shop stock. The f13-f15 readers and f17 are still open.

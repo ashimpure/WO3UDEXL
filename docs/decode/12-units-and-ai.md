@@ -230,7 +230,7 @@ Every 6 frames one of 20 formation-guard records (0x24 bytes at AI manager +0x3C
 Mount_Call 0x69E90 is the shared input step (vf7) of every controllable actor class. A player unit calls when input bit 10 is held and the mode allows it. The unit must be inside the map, and the region under it must have its "mounts allowed" byte set (region record +0xA51, from byte 4 of the 5-byte region row in the map header). Then:
 
 - if the unit's own mount (actor +0x4B8, an animal slot below 100) exists and is free, the engine calls it back by writing the rider's id into the animal AI record (AI manager +0x38500 + slot x 0x80);
-- otherwise, on foot with no mount slot held, it spawns a new mount beside the unit. The kind comes from team +0x1624: 0 -> kind 8, 1 -> 7 (horses), 2 -> 0xD, 3 -> 9 (elephants).
+- otherwise, on foot with no mount slot held, it spawns a new mount beside the unit. The kind comes from team +0x1624: 0 -> kind 8, 1 -> 7 (horses), 2 -> 0xD (bear), 3 -> 9 (elephant).
 
 Animal_Alloc 0x336F0 hands out the 100 animal slots. It accepts character ids below 0x96, 0x96..0x60D, and the horse ids 0x7C2..0x7C3. It first reuses a free slot that already holds the same character, else takes the first empty one, and returns unit number 0xB4 + slot. Kinds 0..8 build CActHorse, 9 and 13 CActElephant, 14 CActFalcon; kinds 10..12 and 15 have no animal class and Animal_Alloc builds nothing for them. All built animals get a reins attachment at +0x490.
 
@@ -305,6 +305,6 @@ Other pools shared by all units:
 
 - **Unproven:** the meaning of most of the 105 classic AI state ids and of weight indices in AI_ActionWeights 0x14DED0. The handler map is complete; names need the handlers read one by one.
 - **Unproven:** what the fields of the AI data files 14120..14125, 14127, 14128, 14294 and 14295 tune beyond the level range, and what file 14126 is for. Where each file lands and which code reads it through the global are listed above; readers that take the AI object as a parameter are not covered. Reading the fields against those readers would settle it.
-- **Unproven:** the meaning of the tactic part-1 effect kinds and of fields +4 and +0x1E. The row layout and the Gauntlet consumers are listed above; reading the stat code 0x91440 / 0x919B0 would name them.
-- **Unproven:** which horse each of mount kinds 0..8 is (models 140..148). The stat tiers are known; the rows carry no name text id, so the models or a text link would settle it.
+- **Partly settled:** tactic part 1 u16 is a bullet-hub entry id, +4 is the duration, +0x1E the gauge cost and +0x20 the target. The meaning of each effect kind is still open.
+- **Settled:** mount kind 7 is Red Hare, 8 is Matsukaze, 9 is the elephant and 13 is the bear; the rest are generic horses by stat tier.
 - **Unproven:** the meaning of the slot value (0..5) in formation records. No reader of record +0x50..+0x77 exists among the Formation_Get callers, and nothing else addresses the table, so the values may be unused. A read watch on the table during a formation spawn would settle it.

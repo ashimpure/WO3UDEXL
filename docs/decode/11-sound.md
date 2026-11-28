@@ -245,8 +245,8 @@ Channel conversion kernels handle 1, 2, 6 or 8 source channels into 1, 2, 4, 6 o
 
 ## Unknown / unproven
 
-- **Unproven:** whether the XAudio2 path or the WASAPI output object plays on a given machine. Settle by tracing which output object the renderer creates at start-up.
+- **Settled:** sound output is always the WASAPI output object (0x6EABB0). XAudio2 2.7 is loaded only for its AudioReverb effect.
 - **Unproven:** the pairing of the two ducking flags used by the game's enter-duck and leave-duck functions.
 - **Unproven:** whether anything writes D28 +0x1770D0, the field the battle-end step copies into the BGM id. The starting BGM comes from the scenario record (+0xBA, 0x2616F0); no direct, block-copy or computed-base writer of +0x1770D0 was found, so the end-of-battle copy sets BGM 0 unless a computed-address writer exists. A write watch on that field, or a check of the BGM id after a battle ends, would settle it.
 - **Unproven:** whether the Vorbis file layer is Tremor's vorbisfile or stock libvorbisfile 1.3.x. Its seek code (ov_pcm_seek 0x72D9E0, ov_pcm_seek_page 0x72DD00) matches libvorbis 1.3.x line for line, which fits both, since Tremor shares that code. The decoder underneath is Tremor either way, with CVE-2018-5146 unpatched. Comparing a routine in which the two libraries differ would settle it.
-- **Unproven:** how the refusal of bank 450 at 0x4916B7 in SoundBank_LoadForSlot fits the archive 0x182D fallback for banks of 450 or more described under Per-character and shared banks. Re-reading 0x491630 around 0x4916B7 would settle it.
+- **Settled:** the archive 0x182D fallback for banks of 450 or more is dead code. SoundBank_LoadForSlot refuses bank 450 and up at 0x4916B7 before the fallback is reached.
