@@ -185,7 +185,7 @@ Fx_ShapeBind 0x62DA00 binds a shape record by its kind at +4 into the shape tabl
 
 Row 16 starts with the float 2 pi, so the valid range is 0 to 15. Stock list A shapes use kinds 3, 4, 8 and 10; no stock G1FX uses 11 to 15.
 
-Kinds 13 to 15 sample a mesh through the pointer at +0x68. With +0x68 = 0 the sampler returns no point, so the shape is inert. FxMeshSrc_SetResource 0x62D380 clears the field to NULL, but a second, reference-counted setter also stores a real mesh pointer. It has no direct callers and is probably reached through a vtable, so which data can attach a mesh is not settled yet (see Unknown below). When a mesh is attached, its vertex declaration is copied into a 6-entry stack buffer with no bound, so a mesh with 7 or more vertex elements crashes. No stock G1FX uses these kinds, and the safe choice for converted effects is to avoid kinds 13 to 15.
+Kinds 13 to 15 sample a mesh through the pointer at +0x68. With +0x68 = 0 the sampler returns no point, so the shape is inert. The engine never attaches a mesh. The setter FxMeshSrc_SetResource 0x62D380 has no direct callers; it sits only in the three shape vtables for kinds 13, 14 and 15 (slot 12), and the one call chain that reaches it, from FxSet_ResetAll 0x5ECB98, passes 0. So +0x68 only ever holds NULL or whatever the file itself contains. The vertex-declaration copy behind it (a 6-entry stack buffer with no bound) takes its count from a mesh resource WO3U never creates, so no file format can drive it past 6. A non-zero +0x68 in a file is a raw pointer, and it crashes earlier, in the add-ref at 0x62D2C0 or the curve sampler at 0x62DAE0. A scan of archive entries 11270 to 13000 (2,526 G1FX files, 15,718 emitters) found shape kinds 0 to 10 only, and every emitter +0x1E0 at 0. Converted effects must not use kinds 13 to 15.
 
 ## Force fields (list D)
 
@@ -375,8 +375,6 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 11. Keep every loader record and effect-set child record tag at 1, and the fade period non-zero.
 
 ## Unknown / unproven
-
-- **Unproven:** who calls the reference-counted setter that attaches a mesh to emission shape kinds 13 to 15, and so whether G1EM or G1M data can reach the 6-entry vertex-declaration copy. Settle it by tracing the vtable that holds the setter and its callers.
 
 - **Unproven:** which of packs 6737 and 11891 wins effect id 0x74A. Settle it by reading the registration order, or by spawning 0x74A and comparing the result with both files.
 - **Unproven:** what p means for packs 11504 + p (actor id, mount or Musou type), and what enables pack 11883. Settle by tracing the callers' arguments.

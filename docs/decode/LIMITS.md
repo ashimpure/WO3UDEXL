@@ -123,7 +123,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | effects | loop mode | 0 to 4 | 0xA38660 | mode 5 calls a destructor |
 | effects | curve kind | 0 to 11 | 0xA39BE0 | string data run as code |
 | effects | emission shape kind | 0 to 15 | 0x62DA00 | 16+ wild call |
-| effects | emission shape kinds 13 to 15 | never emit; if kept, +0x68 = 0 | 0x62DAE0 (only writer 0x62D380 stores NULL) | raw pointer from the file is dereferenced |
+| effects | emission shape kinds 13 to 15 | never emit; if kept, +0x68 = 0 | 0x62DAE0 (the engine only ever stores NULL there, via 0x62D380) | raw pointer from the file is dereferenced |
 | effects | force field kind | 0 to 19 | 0xA390E0 | wild call |
 | effects | motion kind | 0 to 10 | 0xA392C0 | 11 loops forever / stack overflow; 12+ wrong functions |
 | effects | field operator kind | 0 to 21 | 0xA39490 | wild call |
