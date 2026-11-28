@@ -178,6 +178,6 @@ The solve path:
 - **Unproven:** whether any stock motion targets a physics chain joint. If one does, the total joint count (not the main count) is the binding limit in practice.
 - **Unproven:** where op 0x1C is emitted. Its case is a no-payload model op, and no inline writer exists in the listed functions or the leaf code, so it is either written through a computed op byte or never emitted. Tracing who builds records that reach case 0x56A28A would settle it.
 - **Partly settled:** which leg is which. Live bone reads put 3/5/7/9 on the left and 4/6/8/10 on the right, assuming the model faces +Z.
-- **Unproven:** which system owns the 3-joint IK solver at 0x6AE440. Its helpers 0x6AFF00, 0x6AF750 and 0x6AF0F0 are steps called from inside its body. It is reached only through 0x6ABF00 from 0x6AA7C2, and no direct call edge links it to the unit two-bone path (IK_UpdateChain 0x4B2E50, callers 0x4B2750, 0x4B4A30, 0x4B5567, 0x4B82A0). 0x6B0790 is called only from 0x6B065C, which has no direct caller. Naming the owner of 0x6AA7C2 would settle it.
+- **Settled:** the 3-joint IK solver belongs to the player actor: CActPlayer vf101 (0x49E80) calls 0x6AA1E0, which reaches 0x6AE440.
 - **Unproven:** what the 612-entry motion slot lists index (motion entries per set is the likely reading).
 - **Unproven:** which of the 30 command-buffer budget fields belongs to which op. The values and weights are listed above; matching each field to the op whose payload it sizes would settle it, and with it whether cloth ops 0xD / 0xE have reserved space.

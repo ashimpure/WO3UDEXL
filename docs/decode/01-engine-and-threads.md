@@ -195,8 +195,8 @@ ktgl's own heaps share one allocator interface: heap class vtable 0x78C938 (free
 
 ## Unknown / unproven
 
-- **Unproven:** where the main heap's region and size are set. No code writes heap fields +0x18 / +0x20 / +0x28 directly, yet Heap_InitSub already allocates from it, so something seeds it before App_Boot. Tracing writes to 0xEFD818 from process start would settle it.
-- **Unproven:** the fps battles run at in practice. The code path gives 60 fps unless the 30 fps option is on, and the battle main routine writes step 2 under two flags that were not traced. An in-game frame-time measurement would settle it.
-- **Unproven:** whether the render thread runs commands on its own thread in the shipped setup. Device byte +0x75 is 1, which selects a shared immediate-context mode. Watching which thread calls the D3D11 context would settle it.
-- **Unproven:** how much work leaves the main thread. In battle, ThreadUpdate and ThreadRegister take the world update and draw registration, but whether the main thread waits on them every tick was not traced, and the users of the ktgl worker queues were not all traced. A list of every thread's CPU time during a crowded battle would settle it.
-- **Unproven:** the size of each ktgl arena under stock and under heavy added content (peak use per arena). Logging used and peak bytes of each heap object (+0x58 / +0x50) during a large battle would settle it.
+- **Settled:** the main heap is a 768 MiB GlobalAlloc block made in 0x2E1A80 (called from App_Main), which also allocates the 385 MiB engine block and the 40 MiB sub-allocator; the heap fields are written through Heap_Get() (0x2E1B9C to 0x2E1C18).
+- **Settled:** battles run at 60 fps offline. The 30 fps step is used only online, under mode bit 56 (0x1BF31C).
+- **Settled:** the render thread is always created (descriptor byte 1 at 0x278219) and replays the command ring on the immediate context; the deferred-context path is unused.
+- **Partly settled:** the main thread waits on ThreadUpdate and ThreadRegister every tick. The users of the other ktgl worker queues are not all traced.
+- **Unproven:** the size of each ktgl arena under stock and under heavy added content. Heap object +0x50 holds the peak use; logging +0x58 / +0x50 per arena during a large battle would settle it.

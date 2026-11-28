@@ -180,4 +180,4 @@ A packer that writes the real compressed byte count for every chunk, complete zl
 
 ## Unknown / unproven
 
-- **Unproven:** which part of the costume table fills the per-unit model file table at hub +0x4EBF6. The load itself is traced (BackRead jobs, File_LoadById); following the writer of that table back to the costume table would settle it.
+- **Partly settled:** the per-unit model file table comes from file 10102, a per-model table (flag word plus two file / G1T triples) loaded by 0x58390 into hub +0x4EBF4. (Older notes called it a motion-pack table; that was wrong.) How the costume table picks rows in it is still open.
