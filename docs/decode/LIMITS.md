@@ -178,6 +178,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | sound | KTAC frame size | 0x1200 bytes | 0x732B70 | ring descriptor overwritten |
 | sound | SE instances | 32 2D + 96 3D | 0x490905 / 0x490C9E | new cue dropped; flagged or looping cues steal a slot |
 | sound | character voice-set ids | 0 to 0xB3 | CharSound_Request 0x491A20 | 0xB4 and up refused (silent) |
+| sound | KOVS loop seek regions | 5 | 0x72D9E0 | a sixth region corrupts +0x428 (stock max 3) |
 | sound | KTAC channels | 6 | constructor 0x730400, rejected at 0x731083 (header check 0x730920 accepts 8) | stream refused, silence |
 | sound | PCM sample width | 16-bit or float | 0x6F9180 | 24-bit negative samples become loud distortion |
 | sound | output channels | 8 | 0x6EBBE0 | not supported |

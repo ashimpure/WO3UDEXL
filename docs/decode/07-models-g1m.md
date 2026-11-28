@@ -240,12 +240,12 @@ The NUNS cloth solver reads a per-LOD skip mask (+0x14) so it only writes the bo
 
 - Skeleton +0x1C is the LOD set's total palette-entry count (0x4FC690). The per-frame allocation is joint count x 0x40 plus palette entries x 0x30 (or 0x60).
 - When the 50-slot extra model list is full, vf1 writes through a NULL slot (0xAEF25 / 0xAEF6C) and the game crashes; it does not fail cleanly. The latest read of the list's id boundary gives 314-394 and 0xA0A up; that boundary is being re-checked.
+- The largest stock skeleton has 174 joints, across all 1,909 model entries (2,937 skeletons). That leaves 18 joints of headroom under the 192 limit.
 
 ## Unknown / unproven
 
 - **Unproven:** G1MG sub-section types 3, 4 and 9 and the meaning of types 2, 6, 7 and 8. Reading those cases of G1M_ParseGeometrySections in full would settle it.
 - **Unproven:** how much of the 0x19000-byte CPU heap a stock costume uses. Logging the heap cursor after each stock model loads would settle it.
-- **Unproven:** whether a stock skeleton outside entries 7795-8189 (weapons, horses, props) has more than 174 joints. A scan of every model entry would settle it.
 - **Unproven:** the exact layout of the object at model +0x40. The LOD walkers and the skeleton lookups both start there; the fields between +0x10 and +0x30 have not been mapped in full.
 - **Unproven:** the 50-slot extra list boundary. Reads of the comparisons have given 3083 up, 0xC0A to 0xE09, and most recently 0xA0A up; the low range 314-394 is settled. Reading the comparisons in vf1 (0xAEEA0) again would settle it.
 - **Unproven:** the per-slot model counts (8, 16, 20) by mode are known, but which mode uses which count has not been tied to game modes.

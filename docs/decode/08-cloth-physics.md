@@ -219,6 +219,7 @@ When the cloth set is built with its GPU flag, Nuno35Gpu_BuildBuffers (0x5D2450)
 - NUNO2 block +4 is the end-anchor bone (-1 = free end), read at 0x58A6E0.
 - The cloth factory 0x57AF40 creates no simulation from HAIR or SOFT groups; they are parsed and not simulated.
 - The only writer of the NUNO5 sibling index (+0x3F8) sets it to 0, so the missing checks cannot be reached by file data.
+- Stock cloth uses NUNO sub-sections 1 and 2 only.
 
 ## Unknown / unproven
 

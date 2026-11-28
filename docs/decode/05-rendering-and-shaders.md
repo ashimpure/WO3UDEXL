@@ -433,7 +433,8 @@ Most size readers use the slot table, not the device render size:
 
 ## Settled since first publication
 
-- The four views seeded with a fixed 16:9 aspect at 0x295550 are effect-layer cameras, used by effects that have no camera of their own. They are not event-scene cameras.
+- The four views seeded with a fixed 16:9 aspect at 0x295550 are effect-layer cameras, used by effects that have no camera of their own. Their projection is built once at seed time (0x4FE805) and never rebuilt (0x4FF3D0), so on a 21:9 screen those effects draw at 16:9. They are not event-scene cameras.
+- Render-state opcodes: the low 16 bits index a table of 106 handlers at 0x78AAD0, with no bound check.
 
 ## Unknown / unproven
 

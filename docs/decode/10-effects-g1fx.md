@@ -377,6 +377,7 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 ## Settled since first publication
 
 - Effect id 0x74A belongs to pack 11891 only: pack 6737 registers 0x734 to 0x749 and pack 11891 registers 0x74A to 0x793. The id ranges above were corrected.
+- Across 620 stock effects (13,159 operators), operator kinds 17 to 20 and 26 are never used. G1FX records are read in place (0x5ED4C0), and group emitters keep their operator list at +0x204 / +0x208.
 
 ## Unknown / unproven
 
@@ -384,7 +385,6 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 - **Unproven:** the source of the stage mask table, and the contents of file 6734 parts 1 and 2 beyond the sound byte, and of file 6735.
 - **Unproven:** the list A update, how the motion object applies force fields (to velocity or to position), and what a particle's w component holds in the force-field result.
 - **Unproven:** the fields of emitter kinds 12 to 14 and method slots 4 to 39 for most kinds. The draw switch on the shader index has about 92 cases that are not mapped.
-- **Unproven:** whether stock data uses operator kinds 17 to 20 and 26. A full walk of every stock G1FX would settle it.
 - **Unproven:** one reading lists a special curve kind 12 that copies a transform. The verified table has 12 rows, so treat 12 as invalid until its row is read.
 - **Unproven:** the owner of the 128 x 0x90 pool and of the 100-record block (one reading ties the 100 records to tracked bullet effects).
 - **Unproven:** which characters use body sections 0x41 to 0x68, and the meaning of motion-cue bytes +5 and +6.

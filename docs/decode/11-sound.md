@@ -221,10 +221,10 @@ Channel conversion kernels handle 1, 2, 6 or 8 source channels into 1, 2, 4, 6 o
 - The SE pool is 32 2D instances (cap at 0x490905) plus 96 3D instances (cap at 0x490C9E). When the pool is full a new cue is dropped, unless it is flagged or looping; those steal a slot.
 - The KWB2 loader does not cap a bank's sound count. The largest stock bank has 128.
 - CharSound_Request accepts voice-set ids 0 to 0xB3 (bank = id + 0x72). Id 0xB4 maps to bank 450, which is refused.
+- A looping KOVS stream can have at most 5 seek regions; a sixth corrupts +0x428. Stock looping tracks use at most 3. The seek routine 0x72D9E0 is ov_pcm_seek and matches libvorbis 1.3.x.
+- The battle BGM is D28+0x160FF0. It is set from scenario +0xBA (at most 0x11C) by 0x2616F0, by trigger action 70 or by event scripts, and reset to 0x11D. D28+0x1770D0 is never written.
 
 ## Unknown / unproven
 
 - **Unproven:** whether the XAudio2 path or the WASAPI output object plays on a given machine. Settle by tracing which output object the renderer creates at start-up.
-- **Unproven:** whether any stock looping KOVS stream reaches 6 seek regions.
 - **Unproven:** the contents of the five reverb presets, and the pairing of the two ducking flags used by the game's enter-duck and leave-duck functions.
-- **Unproven:** which scenario field holds a story battle's starting BGM; the value arrives through a block copy.

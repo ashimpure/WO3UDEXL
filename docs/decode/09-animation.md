@@ -169,13 +169,14 @@ The solve path:
 ## Settled since first publication
 
 - The constant at 0xADFCB8 is 60.0f. The / 30 reading came from a separate x0.5 at 0x248BE applied to unit +0xD8.
+- The three sampler functions at 0x4EEFF0, 0x4EFA90 and 0x4EFCA0 implement pose ops 3, 0x16 and 0x15.
+- The IK variants at 0x6AFF00, 0x6AF750, 0x6AF0F0 and 0x6B0790 are helpers of the 3-joint solver at 0x6AE440.
+- Pose op 0x1C has no payload. Where it is emitted is still open.
 
 ## Unknown / unproven
 
-- **Unproven:** what the three sampler functions at 0x4EEFF0, 0x4EFA90 and 0x4EFCA0 do. The stub at 0x501540 can be mistaken for a per-bone sampler; it is `ret 0`, so the samplers need a fresh read starting at 0x501550.
 - **Unproven:** whether any stock motion targets a physics chain joint. If one does, the total joint count (not the main count) is the binding limit in practice.
 - **Unproven:** where op 0x1C is emitted; a byte search found no writer, so it may be written through a register.
 - **Unproven:** which leg (3/5/7/9 or 4/6/8/10) is left and which is right.
-- **Unproven:** the IK chain solver at 0x6AE440 handles 3 joints and has variants at 0x6AFF00, 0x6AF750, 0x6AF0F0 and 0x6B0790; how they relate to the two-bone path has not been traced.
 - **Unproven:** what the 612-entry motion slot lists index (motion entries per set is the likely reading).
 - **Unproven:** the per-op budgets that size the command buffers have not been listed individually.
