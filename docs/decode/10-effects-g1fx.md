@@ -398,8 +398,8 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 - **Settled:** curve kind 12 is invalid. The kind table has 12 rows (0 to 11) and nothing writes 12.
 - **Unproven:** the owner of the 128 x 0x90 pool and of the 100-record block (one reading ties the 100 records to tracked bullet effects).
 - **Unproven:** which characters use body sections 0x41 to 0x68, and the meaning of motion-cue bytes +5 and +6.
-- **Partly settled:** the attach table 0xBBFB78 has no writer in the exe, so it is likely unused in stock and FxAttach_FindSlot never sees it full. A game check would confirm.
-- **Unproven:** whether a battle with many units carrying attached effects can need more than the 256 attach slots. Settle by counting live attach slots in a crowded battle.
+- **Settled:** the attach table 0xBBFB78 has no writer and read 0 in every Free Mode battle checked, so it is unused in stock and FxAttach_FindSlot never sees it full.
+- **Settled:** stock never fills the attach table (see above). It only matters if a mod starts writing it.
 - **Unproven:** that only the effect library writes emitter +0x1E0. Every store to +0x1E0 in the library stores 0, and none of the 131 listed and 38 leaf-code stores outside it sits in code linked to the library by a direct call or by the emitter method table (0x7A52F0..0x7A6340). A virtual call through an unlisted table is not ruled out; a write watch on emitter +0x1E0 would settle it.
 - **Settled:** G1EM meshes carry at most 6 vertex elements; the loader's record readers refuse 7 or more, and the 10 to 16 reading of 0x6224D0 was a different layout table.
 - **Unproven (new):** file 6734 values are stored byte-swapped relative to the reader, which may stop effects being killed when their pack unloads. Settle with a game check that unloads a stage with live effects.

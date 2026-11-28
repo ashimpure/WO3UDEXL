@@ -446,5 +446,5 @@ Most size readers use the slot table, not the device render size:
 - **Settled:** a resize (0x278F70 to 0x279BF0 to ResizeBuffers) does not rebuild the post-effect targets (0x648250). They are rebuilt at the next battle or stage start, Gallery stop or camp set-up.
 - **Partly settled:** render opcodes are a table of 106 handlers indexed by the low 16 bits of each command dword (no bound check). Mapped so far: 0x2D to 0x33 and 0x66 draws, 0x34 draw with inline vertices, 0x37 Dispatch, 0x0F to 0x12 set the GS / HS / DS / CS stages. The rest are open.
 - **Unproven:** the field layout of the 0x440-byte stage lighting preset beyond the seven light-direction vectors at byte offsets 0x40 to 0x90 and 0x150.
-- **Unproven:** how often GpuTimer_EndFrame waits, and what it costs per frame.
+- **Settled:** GpuTimer_EndFrame never waits in practice: 0 Sleep(0) hits in 60 s of a crowded battle.
 - **Unproven:** which value each of the old blend-map terrain shader's constant slots 3 to 9 holds (matrices, blend-layer UVs, fog). Matching a captured constant buffer to the upload in RVA 0x5174E0 would settle it.

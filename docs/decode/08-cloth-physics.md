@@ -226,7 +226,7 @@ When the cloth set is built with its GPU flag, Nuno35Gpu_BuildBuffers (0x5D2450)
 
 ## Unknown / unproven
 
-- **Unproven:** what reads the HAIR (+0xD8) and SOFT (+0xE8) model fields at run time, if anything. The parsers are known and the cloth factory builds nothing from them; 190 untyped +0xD8 displacements in 0x4F0000..0x5E0000 remain. Finding a reader of those fields would settle it.
+- **Partly settled:** all 25 stock models with a HAIR section are sky and backdrop packs (12862 + m, 6693); no character uses it. What reads the field at run time is still open.
 - **Unproven:** the meanings of the NUNS, NUNO3 and NUNO4 element fields. The record and array layouts above are read from the parsers; stock files hold no such records, so the meanings need the solver code or Samurai Warriors 4 data.
 - **Unproven:** whether many cloth units can overflow the pose command queue. Cloth ops 0xD / 0xE are written inside the owning model's pose record with no capacity check; they are covered by the per-queue budget only if the budget fields map to op numbers, which is unproven ([09-animation.md](09-animation.md)).
 - **Unproven:** that nothing else writes the NUNO5 sibling index (+0x3F8). Only the base constructor writes it (0), in both the listed functions and the leaf code, and it is never checked against the sibling count (+0x3EC) or NULL-tested. A write through a computed address is not ruled out; a write watch during a NUNO5 battle would settle it.

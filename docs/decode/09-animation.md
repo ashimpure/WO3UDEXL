@@ -176,8 +176,8 @@ The solve path:
 
 - **Unproven:** the per-track math of the three samplers (ops 3, 0x15 and 0x16). Their op numbers, payloads and target pose buffers are known; reading 0x5020E0, 0x502790 and 0x502650 would settle the rest.
 - **Unproven:** whether any stock motion targets a physics chain joint. If one does, the total joint count (not the main count) is the binding limit in practice.
-- **Unproven:** where op 0x1C is emitted. Its case is a no-payload model op, and no inline writer exists in the listed functions or the leaf code, so it is either written through a computed op byte or never emitted. Tracing who builds records that reach case 0x56A28A would settle it.
-- **Partly settled:** which leg is which. Live bone reads put 3/5/7/9 on the left and 4/6/8/10 on the right, assuming the model faces +Z.
+- **Partly settled:** op 0x1C ran 0 times in a crowded battle, so it is likely never emitted in stock. A computed writer is not ruled out.
+- **Settled:** the model faces +Z (measured), so bones 3, 5, 7 and 9 are the left leg and 4, 6, 8 and 10 the right.
 - **Settled:** the 3-joint IK solver belongs to the player actor: CActPlayer vf101 (0x49E80) calls 0x6AA1E0, which reaches 0x6AE440.
 - **Unproven:** what the 612-entry motion slot lists index (motion entries per set is the likely reading).
 - **Unproven:** which of the 30 command-buffer budget fields belongs to which op. The values and weights are listed above; matching each field to the op whose payload it sizes would settle it, and with it whether cloth ops 0xD / 0xE have reserved space.

@@ -198,5 +198,5 @@ ktgl's own heaps share one allocator interface: heap class vtable 0x78C938 (free
 - **Settled:** the main heap is a 768 MiB GlobalAlloc block made in 0x2E1A80 (called from App_Main), which also allocates the 385 MiB engine block and the 40 MiB sub-allocator; the heap fields are written through Heap_Get() (0x2E1B9C to 0x2E1C18).
 - **Settled:** battles run at 60 fps offline. The 30 fps step is used only online, under mode bit 56 (0x1BF31C).
 - **Settled:** the render thread is always created (descriptor byte 1 at 0x278219) and replays the command ring on the immediate context; the deferred-context path is unused.
-- **Partly settled:** the main thread waits on ThreadUpdate and ThreadRegister every tick. The users of the other ktgl worker queues are not all traced.
-- **Unproven:** the size of each ktgl arena under stock and under heavy added content. Heap object +0x50 holds the peak use; logging +0x58 / +0x50 per arena during a large battle would settle it.
+- **Settled:** the main thread waits on ThreadUpdate and ThreadRegister every tick. Measured CPU in a crowded battle (ms per second): main 1031-1047 (one full core), render 0x549CE0 141-203, ThreadUpdate 94, ThreadRegister 78, pose 31-47, workers 0x568290 31-47, file and audio 62. The main thread is the bottleneck.
+- **Settled:** the main heap is 768 MiB and a crowded 1,000-unit battle peaks at about 237 MB. The 16 model-slot heaps peak at 0x7FD0 of 0x18FF0 each.

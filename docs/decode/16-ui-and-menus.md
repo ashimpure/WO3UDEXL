@@ -185,7 +185,7 @@ Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpProm
 ## Unknown / unproven
 
 - Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode. Gauntlet is now seen live: the battle HUD shows the minimap, three tactic icons, five party portraits with tactic labels, the Miasma level and the K.O. count. Which sub-panel draws each part, and the Duel HUD, are still open.
-- **Unproven:** whether the ASCII width tables baked at 1920 put text measuring off at other resolutions. Settle with a test at a non-1920 resolution.
+- **Partly settled:** a cold boot at 1280x720 scales the pre-battle text correctly. The battle message window was not captured.
 - **Settled:** HUD bit 8 is the button-mash meter, and message 0xA4 draws the beam prompt.
-- **Unproven (flagged for a game check):** a scene 6 request has no dispatcher case and could spin the main loop. Whether CMainRoutine exits while +8 still holds 6 needs a live check.
+- **Partly settled:** scene 6 was never requested in any check (CMainRoutine +8 seen as 0, 1, 3 and 0x200000000). A request would still have no dispatcher case.
 - **Settled:** file 14286 is the camp narration and 14287 the Gauntlet tutorial.
