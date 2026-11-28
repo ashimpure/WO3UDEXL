@@ -91,7 +91,7 @@ Unit_FallRecover 0x1BE40 runs only on map 0x5B. A unit below 4,260 units, or mor
 
 ### COLK file
 
-Header 'COLK0000', u32 count, then count u32 offsets from the file start (an empty entry has offset = next). Each entry: u32 vertex count, index count, plane count, unknown count, then offsets to a bbox (two float4), vertices (float4, w = 1), u16 indices and planes (float4 nx, ny, nz, d). A box hull has 8 vertices, 14 indices and 10 planes.
+Header 'COLK0000', u32 count at +8, u32 header size at +0xC, then count u32 offsets from +0x10, measured from the file start (an empty entry has offset = next). Each entry: u32 vertex count, index count, plane count, unknown count, then offsets to a bbox (two float4), vertices (float4, w = 1), u16 indices and planes (float4 nx, ny, nz, d). A box hull has 8 vertices, 14 indices and 10 planes.
 
 ### Physics shapes
 
@@ -213,12 +213,15 @@ Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes fro
 | Shadow cascades | <= 4 | 0x56CD60 | object tail overwritten |
 | Wind gimmicks | 10 | world +0x68 | dropped |
 
+## Settled since first publication
+
+- COLK has no entry cap. Stage_Load 0x4C5D10 loads file 0x3112 + m (DLC block 0x5301, extra block 0x30FC) and takes the entry count from header +8 unchecked; the reader 0x4D31B0 takes signed 16-bit indices. Header: magic, count, header size, offset table from +0x10. The 1280-entry cap at 0x4D2FC0 belongs to MDLK model groups. The largest stock file has 400 entries.
+- Scenario column 0 (map id) is an unchecked signed 16-bit value, so a scenario row can name any map id. Ids of 0x60 and up are then refused by the GTSO loader 0x4CDEB0, Stage_Load and the other per-map loaders, and their caller 0x4CEA30 ignores the failure. A new map id therefore needs code that serves it.
+- The GTSO loader does not cap the grid size, but every reader clamps cell coordinates to 0..255, so 256 x 256 cells is the effective limit. A cell is 500 units.
+- Cloth wind comes from the wind object at world +0x60.
+
 ## Unknown / unproven
 
-- **Unproven:** which function loads the COLK file and whether it caps the total entry count. One read named 0x4D2FC0 the COLK loader with a cap of 1280 entries; a full read shows that function loads MDLK model groups. Reading every reader of archive base 0x3112 would settle it.
 - **Unproven:** the meaning of region bytes +0xA4C and the area grid bytes +1 and +4..+6.
-- **Unproven:** whether a map id above 0x62 can be reached from the scenario and Free-mode selection once its files are served; the scenario table has 410 rows bounded at 0x199.
 - **Unproven:** the column meanings of the minimap table sheets.
 - **Unproven:** the meaning of the area level grid inputs at 0xBC2CD0 +0x3514 / +0x351C and of the two option values that scale AreaGrid_Raise.
-- **Unproven:** whether the GTSO grid size read from the file has any cap.
-- **Unproven:** whether cloth simulation reads the stage wind objects; no direct read was found.

@@ -278,12 +278,15 @@ Other pools shared by all units:
 | Simultaneous attackers per target (trees) | 8 | target record +0x30 | AI refused |
 | AI order 0x14 | never use | 0xEB490 | call to address 0 |
 
+## Settled since first publication
+
+- When all 128 unit groups are in use, the allocators (0x94070, 0x94290, 0x94560) return without creating a group. Group_IndexOfUnit then gives -1 and its callers check for it, so a full pool is harmless.
+- Mount kinds: 0 to 8 are horses, 9 and 13 are elephants, 14 is the falcon.
+- The 20 formation-guard records at AI manager +0x3C040 are written with 0xB4 but never read back, so AI slot 180 does not collide with that value.
+
 ## Unknown / unproven
 
-- **Unproven:** what the unit-group allocator does when all 128 groups are in use. Reading the group allocator's callers when the pool is full would settle it.
 - **Unproven:** the meaning of most of the 105 classic AI state ids and of weight indices in AI_ActionWeights 0x14DED0. The handler map is complete; names need the handlers read one by one.
 - **Unproven:** what the AI data files 14120..14127, 14294 and 14295 tune beyond the level range. Reading the files against their readers would settle it.
 - **Unproven:** the meaning of tactic part-1 sub-records (128 x 0x22). They are read by the ability sum routines; a read of those routines would name the fields.
-- **Unproven:** which mount type number is horse, elephant or other, beyond the kind-to-class mapping in Animal_Alloc.
 - **Unproven:** the meaning of the slot value (0..5) in formation records; it is probably the unit class that takes the slot.
-- **Unproven:** whether the 20 formation-guard records at AI manager +0x3C040 hold an AI slot in their middle u16, which would make slot 180 collide with the 0xB4 "none" value.

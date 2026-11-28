@@ -212,6 +212,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | hits | hit memory | 192 bits + timer byte per slot | Attack_TestTarget 0xD3F70 | sized for 180 slots |
 | hits | victim list | 60 | HitList_AddVictim 0x64E30 | entry not added |
 | stage | map size | 0..128000 on x and z | all grids | queries fail outside |
+| stage | COLK collision entries | no cap; indices are signed 16-bit (stock max 400) | Stage_Load 0x4C5D10, reader 0x4D31B0 | entries past 32767 cannot be indexed |
+| stage | GTSO grid size | 256 x 256 cells of 500 units | readers clamp cells to 0..255 | cells past 255 fold onto the edge |
 | stage | map ids | < 0x60 | per-map loaders, Stage_LoadFileTable 0x4AEEC0 | rejected; header loader reads a wrong file |
 | stage | minimap / stage effect ids | <= 0x62 | Minimap_Load 0x154CD0 | no minimap or stage effects |
 | stage | sky pack ids | < 0x30 | Stage_LoadSkyPack 0x4B8470 | no sky pack |
