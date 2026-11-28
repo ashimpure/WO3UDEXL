@@ -111,7 +111,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | Animation | pose queues used for model records | 3 of 4 | 0xBC210 | about 639 records per frame total |
 | Animation | per-frame pose buffer | 0x400000 bytes (main mode) | 0xBADF0, 0xE6F00, 0xB1620 | NULL returned, copy crashes |
 | Animation | frame arena for Skel_BeginFromModelPose | bones x 0x34 bytes per call | 0x6A90C0 | bone records written through NULL |
-| Animation | op slots per pose record | 8 (a cloth model in a cross-fade uses all 8) | 0x569D20 | no check; a 9th op would write past the record |
+| Animation | op slots per pose record | 8 (a cloth model in a cross-fade uses all 8) | pose record writers | no check; a 9th op would write past the record |
 | Animation | loaded motions per cartridge | 612 (stock maximum 142) | 0xE03C0, 0xE04D0 | load fails |
 | Animation | motion pack entries | 511 | cartridge entries (u16, 0x1FF = empty) | entry 511 read as empty |
 | Animation | motion allocator block records | 120 | 0xC6410 | unit waits to spawn |
