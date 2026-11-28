@@ -19,7 +19,7 @@ All chunk readers share one pattern: a u32 chunk size, a u32 group count (0 mean
 |---|---|---|---|---|---|
 | NUNO1 | 0x4F82D0 | +0xA0 | 0xA0 | sheet cloth, 0x440 bytes | 0x584E90 / 0x586E50 |
 | NUNO2 | 0x4FA120 | +0x98 | 0x70 | bone chain | 0x589B70 / 0x58C300 |
-| NUNO3 | 0x4F7E80 | +0xF0 | 0x118 | "Nuno35", 0x560 bytes | 0x5A99B0 / 0x5BA680 |
+| NUNO3 | 0x4F7E80 | +0xF0 | 0x118 | "Nuno35", 0x560 bytes | 0x5AA240 / 0x5BA680 |
 | NUNO4 | 0x4F9C50 | +0xF8 | 0xA0 | elastic rod / cloth, 0x3D0 bytes | 0x5C50B0 / 0x5D07A0 |
 | NUNO5 | 0x4F7580 | +0x108 | 0x30 per group, 0xB0 per entry | "Nuno35", 0x560 bytes | 0x5A99B0 / 0x5BA680 |
 | NUNV | 0x4FBEF0 | +0xB0 | 0x98 | sheet cloth | 0x58E150 / 0x58F2C0 |
@@ -227,7 +227,7 @@ When the cloth set is built with its GPU flag, Nuno35Gpu_BuildBuffers (0x5D2450)
 ## Unknown / unproven
 
 - **Partly settled:** all 25 stock models with a HAIR section are sky and backdrop packs (12862 + m, 6693); no character uses it. What reads the field at run time is still open.
-- **Unproven:** the meanings of the NUNS, NUNO3 and NUNO4 element fields. The record and array layouts above are read from the parsers; stock files hold no such records, so the meanings need the solver code or Samurai Warriors 4 data.
-- **Unproven:** whether many cloth units can overflow the pose command queue. Cloth ops 0xD / 0xE are written inside the owning model's pose record with no capacity check; they are covered by the per-queue budget only if the budget fields map to op numbers, which is unproven ([09-animation.md](09-animation.md)).
-- **Unproven:** that nothing else writes the NUNO5 sibling index (+0x3F8). Only the base constructor writes it (0), in both the listed functions and the leaf code, and it is never checked against the sibling count (+0x3EC) or NULL-tested. A write through a computed address is not ruled out; a write watch during a NUNO5 battle would settle it.
+- **Partly settled:** most NUNS, NUNO3 and NUNO4 fields are now named from their readers. The NUNO3 creator is 0x5AA240 (0x5A99B0 creates NUNO5), and the NUNO4 parameters start at +0x28.
+- **Partly settled (crash risk):** cloth has no budget of its own in the pose queue. A full queue writes op bytes near NULL, and a record that just fits writes payloads past the buffer toward the queue vtable. Each record has 8 op slots with no check, and a cloth model in a cross-fade uses all 8; whether any path adds a 9th is still open.
+- **Unproven:** that nothing else writes the NUNO5 sibling index (+0x3F8). Only the base constructor writes it (0). No stock or ported costume checked so far carries NUNO5 (SW4 costumes use NUNV), so a live check waits for one that does. The cloth set is reached as model = [unit +0x10], set = [model +0x248] (built by 0x57AF40); count / array pairs: NUNO1 +0x1C / +0x40, NUNO2 +0x20 / +0x48, NUNV +0x24 / +0x50, NUNS +0x2C / +0x60, NUNO3 and NUNO5 +0x30 / +0x70 (one vtable, exe+0x78DD80), NUNO4 +0x34 / +0x78.
 - **Unproven:** cloth from games other than Samurai Warriors 4 has not been checked.

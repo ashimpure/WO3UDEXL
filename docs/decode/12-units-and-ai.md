@@ -303,8 +303,8 @@ Other pools shared by all units:
 
 ## Unknown / unproven
 
-- **Unproven:** the meaning of most of the 105 classic AI state ids and of weight indices in AI_ActionWeights 0x14DED0. The handler map is complete; names need the handlers read one by one.
-- **Unproven:** what the fields of the AI data files 14120..14125, 14127, 14128, 14294 and 14295 tune beyond the level range, and what file 14126 is for. Where each file lands and which code reads it through the global are listed above; readers that take the AI object as a parameter are not covered. Reading the fields against those readers would settle it.
+- **Settled:** all 105 classic AI states are named from their handlers: idle router 0; interrupts 1-13 and 26-28; gimmick watch 15-23 and 43-45; no-ops 24, 29, 37, 63, 95; siege 46 / 47; combo continue 58 / 85; duel handshake 67-72; ranged loop 75-79; rally 91 / 92; opening waits 98-104; the rest are engage deciders and button states. States 0x69-0x77 belong to a separate Duel-unit AI at 0x10DEA0 (tables 0xA5C0A0 / 0xA5C120 / 0xA5C0F8). AI_ActionWeights 0x14DED0 serves that Duel AI: weights 0-0x1D and 0x20 come from the moveset's own AI file, 0x1E / 0x1F / 0x21 / 0x22 are generic sequences (14121 / 14120), 0x23-0x36 come from 14123 / 14122, 0x37-0x3D are non-attack orders, and gauge gates come from 14128. 0x147E00 checks whether the AI's own unit is mounted.
+- **Partly settled:** 14120 / 14122 are 12-byte input steps, 14121 / 14123 sequence indexes, 14124 condition rows with weights, and 14294 the Gauntlet lottery weights. Each moveset has its own AI file at 0x373A + moveset (loaded by 0x54DC0). Files 14126 and 14127 have no reader.
 - **Partly settled:** tactic part 1 u16 is a bullet-hub entry id, +4 is the duration, +0x1E the gauge cost and +0x20 the target. The meaning of each effect kind is still open.
 - **Settled:** mount kind 7 is Red Hare, 8 is Matsukaze, 9 is the elephant and 13 is the bear; the rest are generic horses by stat tier.
-- **Unproven:** the meaning of the slot value (0..5) in formation records. No reader of record +0x50..+0x77 exists among the Formation_Get callers, and nothing else addresses the table, so the values may be unused. A read watch on the table during a formation spawn would settle it.
+- **Unproven:** the meaning of the slot value (0..5) in formation records. No reader of record +0x50..+0x77 exists.

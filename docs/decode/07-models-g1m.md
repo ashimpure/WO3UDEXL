@@ -259,5 +259,5 @@ The NUNS cloth solver reads a per-LOD skip mask (+0x14) so it only writes the bo
 
 - **Partly settled:** G1MG type 5 holds the input-layout lists. Types 1, 2 and 7 are still open; reading the consumers of model +0x70, +0x80 and +0x48 would settle them.
 - **Partly settled:** CPU heap use per stock costume. Measured live in the Gallery, the model-slot manager ([world +0x10] +0xD0, 16 slots, heap at +0x30, cap 0x18FF0) shows 0x5460 to 0xA2C0 bytes in use per stock officer (+0x58). Field +0x50 read 0xA360 and is probably the high-water mark; that is unproven.
-- **Unproven:** the fields of the model +0x40 objects not listed in the LOD container table. Reading every reader of the LOD set and group records would settle it.
+- **Partly settled:** the model +0x40 layout is read from its builder 0x4FB6D0. Fields no reader touches are still open.
 - **Settled:** the 8-slot model manager mode is used by the camp frames (0x416A9C, 0x42DC45, 0x456877).

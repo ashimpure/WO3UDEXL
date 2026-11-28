@@ -253,4 +253,4 @@ Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 cas
 - **Partly settled:** bit 43 (+0x64 bit 11, mask 0x80000000000) means never hit a target whose motion has flag bit 20. Bits 0x200 / 0x400 / 0x800 / 0x1000 in 0xD6000 / 0xD73E0 pick the launch direction. 0x8000 is still open.
 - **Settled:** camera mode 1 is unreachable. Live, the mode field +0x44 is written 3 then 0 every frame and never 1.
 - **Settled:** in Weapon_RollDrop, f is the online flag and mode +0x30 is the battle level (file 50 column 1).
-- **Unproven:** what attack kind 0x5F is; it grabs the player in motion 0x109 after the melee loop.
+- **Settled:** attack kind 0x5F belongs to Katsuie Shibata (section 95): the grab in motion 0x109.

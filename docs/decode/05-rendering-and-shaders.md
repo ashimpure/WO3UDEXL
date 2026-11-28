@@ -442,9 +442,9 @@ Most size readers use the slot table, not the device render size:
 
 - **Unproven:** the stock per-view model limit of the shadow-caster cull worker and the stock size of the shadow cull list. ActorCullCoord_Init (RVA 0x4673E0) sets up a 0x300000-byte job heap and a culler of 0xD30 + ((cfg +8 + cfg +0xC) x 0x80 + 0x7F, rounded down to 16) bytes (cfg at RVA 0x786590), and ShadowCuller_Ctor (RVA 0x529DA0) sets the view mask (+0x22C) but no model limit. Vtable slot 13 (RVA 0x52A300) writes the render commands and loops 0x10 times over an 8-step index, which is not shown to be a model limit. Reading vtable slots 13, 14 and 18 (RVA 0x52A300, 0x52B480, 0x52B8B0) for the per-view list writer and its capacity would settle it.
 - **Settled:** stock skinned shaders declare at most 32 bones (mL2W float4[96]), and the palette is uploaded again only when it changes (0x500410).
-- **Unproven:** who writes op 0x34 (inline user vertices) and its maximum vertex count.
+- **Partly settled:** no writer of op 0x34 exists in the exe, so stock likely never emits it. Its maximum vertex count is still open.
 - **Settled:** a resize (0x278F70 to 0x279BF0 to ResizeBuffers) does not rebuild the post-effect targets (0x648250). They are rebuilt at the next battle or stage start, Gallery stop or camp set-up.
 - **Partly settled:** render opcodes are a table of 106 handlers indexed by the low 16 bits of each command dword (no bound check). Mapped so far: 0x2D to 0x33 and 0x66 draws, 0x34 draw with inline vertices, 0x37 Dispatch, 0x0F to 0x12 set the GS / HS / DS / CS stages. The rest are open.
 - **Unproven:** the field layout of the 0x440-byte stage lighting preset beyond the seven light-direction vectors at byte offsets 0x40 to 0x90 and 0x150.
 - **Settled:** GpuTimer_EndFrame never waits in practice: 0 Sleep(0) hits in 60 s of a crowded battle.
-- **Unproven:** which value each of the old blend-map terrain shader's constant slots 3 to 9 holds (matrices, blend-layer UVs, fog). Matching a captured constant buffer to the upload in RVA 0x5174E0 would settle it.
+- **Partly settled:** 0x5174E0 is a light-constant packer, not the terrain upload, so the slot 3 to 9 reading that rested on it is withdrawn. The real upload is still open.

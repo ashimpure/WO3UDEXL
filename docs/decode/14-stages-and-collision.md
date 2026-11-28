@@ -230,7 +230,7 @@ Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes fro
 
 ## Unknown / unproven
 
-- **Unproven:** the meaning of region bytes +0xA4C and the area grid bytes +1 and +4..+6. Live reads: +0xA4C is 0xFF in every region except one in scenarios 338 and 32; grid bytes +4 and +5 are bit flags, +6 runs 0 to 5 and +1 runs 0 to about 120. None of them change during play.
-- **Unproven:** the column meanings of the minimap table sheets.
-- **Unproven:** what sets area grid +0x3514 (the 500-point raise). Every access found only reads, clears or restores it from a suspend save, so the raise looks dormant in stock play; a write through a computed address is not ruled out. A write watch during a Gauntlet battle would settle it. A live Gauntlet mission (scenario 380, map 60) did not set it either.
+- **Settled:** region +0xA4C is a map-area id 0-4 (0xFF = none) used by script actions 330 / 340 / 350; the area owner sits at BD +0x114054 + area x 0x20. Area grid bytes: +0 / +1 region ids, +4 / +5 exit masks, +6 cell class.
+- **Partly settled:** minimap sheet 5 holds 80 markers and sheet 4 holds 16 object rows. The other sheets are still open.
+- **Unproven:** what sets area grid +0x3514 (the 500-point raise). No static writer exists; a write-watch through a Gauntlet mission clear would settle it.
 - **Partly settled:** the world +0x60 wind object was never written in a battle on scenario 32. Other wind stages are not checked.

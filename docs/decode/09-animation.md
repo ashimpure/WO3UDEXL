@@ -102,7 +102,7 @@ size = (cfg +0x18 + 2) x 0x30 + ((2 x command bytes + 0x57) rounded down to 16)
 
 The 30 budget fields are built at 0xBB0CC..0xBB15D and passed to the constructor. Stock values: 0xD5 for fields 0, 5, 7, 8, 12, 13 and 18; 0x1AA for fields 14 and 16; 0x27F for fields 10 and 17; 5 for field 9; 2 for field 11; 0 for the rest. The constructor weighs each field in 8-byte units (0x569AD3..0x569B78): field 0 by 6 (0x30 bytes, the record header), field 3 by 5, fields 2, 16 and 21 by 4, fields 5, 15 and 24 by 3, fields 8, 19 and 29 by 1, fields 9 and 11 by 0, every other field by 2. That gives (sum x 8 + 15) & ~15 = 0x11790 (71,568) bytes per command buffer. Which field belongs to which op is not proven.
 
-With the stock 192, the scratch is 192 x 0x30 = 0x2400 bytes per queue. A joint transform record ("TRS") is 0x30 bytes: position at +0, rotation quaternion at +0x10, scale at +0x20.
+With the stock 192, the scratch is 192 x 0x30 = 0x2400 bytes per queue. A joint transform record ("TRS") is 0x30 bytes: scale at +0, rotation quaternion at +0x10, translation at +0x20.
 
 ### Running a record
 
@@ -174,10 +174,10 @@ The solve path:
 
 ## Unknown / unproven
 
-- **Unproven:** the per-track math of the three samplers (ops 3, 0x15 and 0x16). Their op numbers, payloads and target pose buffers are known; reading 0x5020E0, 0x502790 and 0x502650 would settle the rest.
-- **Unproven:** whether any stock motion targets a physics chain joint. If one does, the total joint count (not the main count) is the binding limit in practice.
-- **Partly settled:** op 0x1C ran 0 times in a crowded battle, so it is likely never emitted in stock. A computed writer is not ruled out.
+- **Settled:** ops 3, 0x15 and 0x16 read a packed cubic-spline motion format: 16.16 time, binary key search, coefficients c0..c3 packed as three 20-bit values plus a 4-bit exponent, and track types rotation (axis x angle), translation and scale. Op 3 pairs joints by index, 0x16 uses a mask byte (2 overwrite, 3 blend) and 0x15 blends all. Nothing in the exe writes ops 3, 0x15, 0x16, 0x1B, 0x1D or 0x1F, so stock never runs them.
+- **Partly settled:** 277 of 61,725 stock G1A motions (in 7 packs) drive bone ids of 114 or more, but on models whose main skeleton has 174 joints, so those are main joints there. Which models play those 7 packs is a game check.
+- **Partly settled:** op 0x1C is op 0x12 with the skeleton taken from runner state and a 16-byte payload. It ran 0 times in a crowded battle, so it is likely never emitted in stock.
 - **Settled:** the model faces +Z (measured), so bones 3, 5, 7 and 9 are the left leg and 4, 6, 8 and 10 the right.
 - **Settled:** the 3-joint IK solver belongs to the player actor: CActPlayer vf101 (0x49E80) calls 0x6AA1E0, which reaches 0x6AE440.
-- **Unproven:** what the 612-entry motion slot lists index (motion entries per set is the likely reading).
-- **Unproven:** which of the 30 command-buffer budget fields belongs to which op. The values and weights are listed above; matching each field to the op whose payload it sizes would settle it, and with it whether cloth ops 0xD / 0xE have reserved space.
+- **Settled:** the 612-entry lists are per-cartridge loaded-motion tables (add 0xE03C0, find 0xE04D0). More than 612 fails the load; the stock maximum is 142.
+- **Settled:** the budget fields at 0xBB0CC only size the buffer (0x11790 bytes). No field maps to an op at run time.
