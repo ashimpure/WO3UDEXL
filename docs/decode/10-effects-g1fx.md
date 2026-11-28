@@ -93,7 +93,7 @@ Emitter fields used by the generic update:
 | +0x208 / +0x20C | operator list 1: count / table; runs every frame per particle |
 | +0x210 | flags: bit 0 kill when age >= life, bit 1 kill when alpha < 2, bit 3 kill when off screen, bit 16 hide (not kill) when alpha < 2 |
 | +0x214 / +0x218 | operator list 2: count / table |
-| +0x21C | per-emitter transform helper |
+| +0x21C | per-emitter block; in particle emitters it holds the inline emission shape at +0x180 |
 | +0x220 | force field (list D item) |
 | +0x228 | depth bias added to the sort depth |
 | +0x230 onward | kind-specific fields |
@@ -198,7 +198,9 @@ Fx_ShapeBind 0x62DA00 binds a shape record by its kind at +4 into the shape tabl
 
 Row 16 starts with the float 2 pi, so the valid range is 0 to 15. Stock list A shapes use kinds 3, 4, 8 and 10; no stock G1FX uses 11 to 15.
 
-Kinds 13 to 15 sample a mesh through the pointer at +0x68. FxMeshSrc_SetResource 0x62D380 (shape table slot 12) has no direct caller; it is reached only through `[[shape +8] + 0x60]` from four forward-event sites (FxEmitter_ForwardEvent 0x5F2AA0, FxEmitter_ForwardEventB 0x5F4620 and FxGroup_ForwardEvent 0x63B6C0, two calls). Their only source is FxSet_ResetAll 0x5ECAB0, which passes 0, so the engine only ever stores NULL there (a reset that releases a held mesh). FxCache_CreateObject copies the G1FX body verbatim and Fx_ShapeBind sets only +8 and +0x64, so any other value comes straight from the file bytes and is used as a raw pointer. The add-ref in slot 14 runs on every list A shape at instance creation (0x613000) and dereferences it, so a non-zero +0x68 in list A crashes as soon as the effect is created; elsewhere it crashes when FxCurve_Sample or the mesh copy dereferences it. G1M and G1EM data cannot reach this path. A G1FX with one of these kinds is either inert (+0x68 = 0) or a crash. A scan of 2,526 G1FX in entries 11270-13000 found only shape kinds 0 to 10 at list A +0x80, list B +0x2C / +0x30 / +0x38 and emitter +0x228 entries.
+Kinds 13 to 15 sample a mesh through the pointer at +0x68. FxMeshSrc_SetResource 0x62D380 (shape table slot 12) has no direct caller; it is reached only through `[[shape +8] + 0x60]` from four forward-event sites (FxEmitter_ForwardEvent 0x5F2AA0, FxEmitter_ForwardEventB 0x5F4620 and FxGroup_ForwardEvent 0x63B6C0, two calls). Their only source is FxSet_ResetAll 0x5ECAB0, which passes 0, so the engine only ever stores NULL there (a reset that releases a held mesh). FxCache_CreateObject copies the G1FX body verbatim and Fx_ShapeBind sets only +8 and +0x64, so any other value comes straight from the file bytes and is used as a raw pointer. The add-ref in slot 14 runs on every list A shape at instance creation (0x613000) and dereferences it, so a non-zero +0x68 in list A crashes as soon as the effect is created; elsewhere it crashes when FxCurve_Sample or the mesh copy dereferences it. G1M and G1EM data cannot reach this path. A G1FX with one of these kinds is either inert (+0x68 = 0) or a crash. A scan of 2,526 G1FX in entries 11270-13000 found only shape kinds 0 to 10.
+
+Shapes are bound at these places: list A +0x80 (always) and +0x84 (when non-zero); list B +0x2C / +0x30 / +0x38 (when non-zero); group emitters (types 3 and 8) at +0x218 / +0x228 (holder +0x10) and at +0x180 of the +0x210 block; particle emitters (types 0-2, 4-7, 9 and 12-14) inline at +0x180 of the block at +0x21C (0x5ED907, bound at 0x62E4A0). Types 10 and 11 bind no shape. A validator should check every one of these sites, and reject kinds 13 to 15 and anything above 15. A non-zero +0x68 only matters on kinds 13 to 15; in other kinds that offset is ordinary data or lies past the end of the record.
 
 ## Force fields (list D)
 
