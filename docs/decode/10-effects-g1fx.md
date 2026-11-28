@@ -185,7 +185,7 @@ Fx_ShapeBind 0x62DA00 binds a shape record by its kind at +4 into the shape tabl
 
 Row 16 starts with the float 2 pi, so the valid range is 0 to 15. Stock list A shapes use kinds 3, 4, 8 and 10; no stock G1FX uses 11 to 15.
 
-Kinds 13 to 15 sample a mesh through the pointer at +0x68. The only engine code that writes that field (FxMeshSrc_SetResource 0x62D380) stores NULL, so any other value comes straight from the file bytes and is used as a raw pointer. G1M and G1EM data cannot reach this path. A G1FX with one of these kinds is either inert (+0x68 = 0) or a crash.
+Kinds 13 to 15 sample a mesh through the pointer at +0x68. With +0x68 = 0 the sampler returns no point, so the shape is inert. FxMeshSrc_SetResource 0x62D380 clears the field to NULL, but a second, reference-counted setter also stores a real mesh pointer. It has no direct callers and is probably reached through a vtable, so which data can attach a mesh is not settled yet (see Unknown below). When a mesh is attached, its vertex declaration is copied into a 6-entry stack buffer with no bound, so a mesh with 7 or more vertex elements crashes. No stock G1FX uses these kinds, and the safe choice for converted effects is to avoid kinds 13 to 15.
 
 ## Force fields (list D)
 
@@ -375,6 +375,8 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 11. Keep every loader record and effect-set child record tag at 1, and the fade period non-zero.
 
 ## Unknown / unproven
+
+- **Unproven:** who calls the reference-counted setter that attaches a mesh to emission shape kinds 13 to 15, and so whether G1EM or G1M data can reach the 6-entry vertex-declaration copy. Settle it by tracing the vtable that holds the setter and its callers.
 
 - **Unproven:** which of packs 6737 and 11891 wins effect id 0x74A. Settle it by reading the registration order, or by spawning 0x74A and comparing the result with both files.
 - **Unproven:** what p means for packs 11504 + p (actor id, mount or Musou type), and what enables pack 11883. Settle by tracing the callers' arguments.
