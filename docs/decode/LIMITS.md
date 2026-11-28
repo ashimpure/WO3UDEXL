@@ -80,7 +80,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | G1M | CPU heap per unit model slot (parse arena) | 0x19000 bytes | 0xAE8E0 | not measured |
 | G1M | bone points per piece | 16 | 0xB4460 | heap write past the model |
 | G1M | extra model list (ids 314-394, 2570 up) | 50 slots | 0xAEEA0 (write at 0xAEF25) | writes through a NULL slot, crash |
-| G1M | unit model manager slots | 16; 20 in Duel and Gauntlet; 8 with a system-config flag | 0xAE8E0, kind from 0x4C9D0 (write at 0xAEF6C) | writes through a NULL slot, crash |
+| G1M | unit model manager slots | 16; 20 in Duel and Gauntlet; 8 in camp frames | 0xAE8E0, kind from 0x4C9D0 (write at 0xAEF6C) | writes through a NULL slot, crash |
 | G1M | model group cache | 10 groups x 32 models | 0x57190 | not traced |
 | G1M | model references | 192 | resource table | request dropped |
 | G1M | weapon models / weapon texture sets referenced per hub | 128 each | 0x57540 | load returns 0 |

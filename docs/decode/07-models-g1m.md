@@ -168,7 +168,7 @@ Besides the vertex pools, the engine caps how many models and related resources 
 
 | Table | Capacity | Behaviour when full |
 |---|---|---|
-| Unit model manager slots | 16; 20 in Duel and Gauntlet; 8 with the system-config flag | write through a NULL slot, crash (0xAEF6C) |
+| Unit model manager slots | 16; 20 in Duel and Gauntlet; 8 in camp frames | write through a NULL slot, crash (0xAEF6C) |
 | Extra model list (ids 314-394, 2570 up) | 50 | write through a NULL slot, crash (0xAEF25) |
 | Model group cache | 10 groups x 32 models | |
 | Model references | 192 | dropped |
