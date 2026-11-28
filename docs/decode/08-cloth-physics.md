@@ -24,8 +24,8 @@ All chunk readers share one pattern: a u32 chunk size, a u32 group count (0 mean
 | NUNO5 | 0x4F7580 | +0x108 | 0x30 per group, 0xB0 per entry | "Nuno35", 0x560 bytes | 0x5A99B0 / 0x5BA680 |
 | NUNV | 0x4FBEF0 | +0xB0 | 0x98 | sheet cloth | 0x58E150 / 0x58F2C0 |
 | NUNS | 0x4FA970 | +0xD0 | 0x100 | sheet cloth with angle limits | 0x598270 / 0x5993B0 |
-| HAIR | 0x4F95F0 | +0xD8 | 0x68 | no simulation | |
-| SOFT | 0x4FAE90 | +0xE8 | 0x90 | no simulation | |
+| HAIR | 0x4F95F0 | +0xD8 | 0x68 | not traced | |
+| SOFT | 0x4FAE90 | +0xE8 | 0x90 | not traced | |
 
 NUNO3 and NUNO5 share one solver. NUNO4 also reads the model's COLL chunk (+0x90) for its collision groups.
 
@@ -57,6 +57,8 @@ The NUNV creator copies the record's bytes +0x14 to +0x73 into the sim's paramet
 
 Groups are zero-filled, then get a 0xC0-byte header. Arrays: [3] x 0x10 from the tail at [0x32], [3] x 0x20 at [0x34], [3] x 4 at [0x36], an optional [5] x 4 at [0x38], [6] x 0x30 at [0x3A], [7] x 0x10, and more (not fully read). A count of 0 clears model +0xA0 instead of +0xD0. The creator copies record +0x30 to +0x8F onward into the sim's parameters.
 
+In memory (reader 0x4FA970, every read length-checked) a group is 0x100 bytes with the 0xC0-byte header at +8. Its counts are N (+0xC), R (+0x10), A (+0x14), B (+0x18), C (+0x1C), D in bytes (+0x20) and E (+0x24). The arrays are N x 0x10 from the tail (+0xC8), N x 0x20 (+0xD0), N x 4 (+0xD8), A x 4 (+0xE0), B x 0x30 (+0xE8), C x 0x10 (+0xF0), D raw bytes from the tail (+0xF8) and E x 8 ranges (+0x100). When E is 0 the reader stores one default range {0, R - 1} (0x4FAC67).
+
 ### NUNO2 (bone chain)
 
 Header: 0x40 bytes before version 0x30303234, 0x50 bytes before 0x30303238, else 0x5C (older versions clear [0x12..0x15] and copy [9..0xB] into [0x16..0x18]). Arrays: [4] x 0x20 bone records from the tail at [0x1A], [5] x 4 at [0x1C].
@@ -66,7 +68,7 @@ Fields the NUNO2 sim reads from the block:
 | Offset | Meaning |
 |---|---|
 | +0 | joint (bone id) the chain hangs from |
-| +4 | a second bone id, -1 = none (see Unknown) |
+| +4 | end-anchor bone id, -1 = free end |
 | +8 | node count |
 | +0x14 | scaled into sim +0x190 |
 | +0x18 | float; when above 0, collider types from +0x37 are enabled |
@@ -81,13 +83,19 @@ Fields the NUNO2 sim reads from the block:
 
 The sim's size is nodes x 0xE0 + 0x230 bytes, plus 0x40 per extra node when +0x35 is set, 0x40 when +4 is not -1, and 0x20 per enabled collider type.
 
+Block +4 pins the end of the chain. The creator (0x589B70) uses it only to add the 0x40 bytes. Each step (0x58C300) calls 0x58A6E0 when sim +0x1C0 is set and +4 differs from sim +0xC4. That routine looks the bone up through the bone-id table, multiplies its world matrix by the 0x40-byte offset matrix kept in the extra bytes (sim +0x1C0) and by sim +0x60, and applies the result to the last node (index node count - 1; nodes at sim +0x1A8, 0xE0 bytes each). With -1 the end hangs free.
+
 ### NUNO3
 
-Before version 0x3030323A: a 0xD8-byte header ([9] and [0x38..0x39] cleared). From that version on: a 0x28-byte header plus a size-prefixed parameter block whose 0x10-byte rows are copied into [0xC..0x37], with the block pointer kept at [0x38]. Node arrays follow.
+Before version 0x3030323A: a 0xD8-byte header ([9] and [0x38..0x39] cleared). From that version on: a 0x28-byte header plus a size-prefixed parameter block whose 0x10-byte rows are copied into [0xC..0x37], with the block pointer kept at [0x38]. The copy always takes 11 rows (0xB0 bytes), whatever size the block declares (0x4F8041..0x4F80B0). Node arrays follow.
+
+Records are 0x118 bytes in memory (reader 0x4F7E80). Counts: N (+0xC), M (+0x10), K (+0x14), L (+0x1C), Q (+0x20), R (+0x24). Arrays: N x 0x10 from the tail (+0xE8), N x 0x18 (+0xF0), M x 0x30 from the tail (+0xF8), K x 4 (+0x100), L x 8 ranges (+0x108, default {0, N - 1}), Q x 0xC (+0x110) and R x 8 (+0x118, NULL when R is 0).
 
 ### NUNO4
 
 Before version 0x30303331 the header is 0x14 bytes and [7..0xB] / [0x1C..0x1D] are cleared; from that version on it is 0x28 bytes. Before 0x3030323A a fixed 0x40-byte parameter block goes to [0xC..]; later versions use a size-prefixed block whose fields are copied into [0xC..0x1B], with the block pointer at [0x1C]. Node and chain arrays follow.
+
+Records are 0xA0 bytes in memory (reader 0x4F9C50). Counts: N (+0xC), M (+0x10), A (+0x14), B (+0x18), C (+0x1C). Arrays: M x 4 chain starts (+0x78), M x 0x24 chain records (+0x80), N x 0x1C per-node records (+0x88), A x 4 COLL group ids (+0x90), B x 8 pins (+0x98) and C variable-length records (+0xA0: 0x10-byte heads from the tail, each with an 8-byte head, the total length as a u16 at +6 and the data pointer at +8).
 
 At creation (Nuno4Sim_Build, 0x5C50B0) the record gives: [0] the root bone, [1] the node count (below 2 refuses the record), +0x30 to +0x67 the parameter block (or a longer block from +0x68, capped at 0x94 bytes), +0x70 the chain start table, +0x80 per-node chain links, +0x88 the COLL group list, +0x90 the pin bone indices. The sim keeps nodes at +0x2F8 (0xE0 bytes each, the same node size as NUNO2), chain starts at +0x300, links at +0x380, pins at +0x368, 0x58-byte constraint records at +0x370 and 0x38-byte records at +0x378.
 
@@ -119,11 +127,13 @@ HAIR: entries of 0x68 bytes; header 0x30 / 0x34 / 0x4C bytes for versions 0x3030
 
 SOFT: entries of 0x90 bytes; versions 0x30303130 to 0x30303135 accepted. Parameter sets of 0x60 bytes (count [0xD], forced to 1 except in version 0x30303135); nodes [3] x 0x68 bytes at [0x12] (version 0x30303130 stores 0x28 bytes per node and derives the rest).
 
-The cloth factory (0x57AF40) creates no simulation from either group.
+G1M_ParseChunks parses both: HAIR in its case at 0x4F7310, which reads sub-sections of type 1 with 0x4F95F0 and skips the rest, and SOFT at 0x4F6FDB. The cloth factory (0x57AF40) builds sims from model +0xA0, +0xB0, +0x98, +0xD0, +0xF0, +0x108 and +0xF8, and never loads the HAIR (+0xD8) or SOFT (+0xE8) pointer, so neither gets a sim from it. In stock data 25 models carry HAIR (all with G1MF 0023) and none carries SOFT.
+
+Stock cloth uses only two chunk types: NUNO version 0026 (1,024 models, 901 unique chunks) and HAIR version 0011 (25 models). No stock model has a NUNS, NUNV or SOFT chunk. Inside the NUNO chunks the sub-sections are 0x30001 (NUNO1, 2,044 records), 0x30002 (NUNO2, 1,614 records) and 0x30003 (NUNO3) with 0 records in every model; no 0x30004 (NUNO4) sub-section exists. The NUNS, NUNO3 and NUNO4 element meanings can therefore come only from the code or from Samurai Warriors 4 source data.
 
 ## The worker pool and the frame step
 
-The scene's worker set-up (0xBADF0) creates the cloth worker pool: 4 threads at priority 3, each with a 64 KB scratch arena (the size constant is at 0xBB18A), and a ring of 749 jobs. A sender waits when the ring is full. Cloth jobs reach the pool as ops 0xD and 0xE inside the pose command queues (see [09-animation.md](09-animation.md)).
+The scene's worker set-up (0xBADF0) creates the cloth worker pool: 4 threads at priority 3, each with a 64 KB scratch arena (the size constant is at 0xBB18A), and a ring of 749 jobs. A sender waits when the ring is full. Cloth jobs reach the pool as ops 0xD and 0xE inside the pose command queues (see [09-animation.md](09-animation.md)). The model's own pose writer (0xB4F20, the only caller of 0xE6870 and 0xE6690) writes them for the model's one cloth set (+0x248): per model record, op 0xF with an 8-byte payload when +0x57C bit 17 is set, then op 0xD + op 0xA or op 0xE with payloads. None of these writes checks capacity, so the cloth op count grows with model records (at most 0xD5 per queue), not separately with cloth units.
 
 The cloth driver (0x57CD90) steps every sim whose guard bit for the current layer is clear (sim +0x14 >> layer & 1). Before a sheet sim steps, ClothSim_PreStepPose (0x57EE90) reads the parent joint matrix, stores it and its inverse, and works out the frame acceleration from how far the root moved. It returns whether the sim should step; 0 sends the sim to its reset path.
 
@@ -131,7 +141,7 @@ Each sheet step (NUNO1, NUNV, NUNS) runs under the sim's lock. The first step af
 
 Collision: ClothCollide_AllShapes (0x5D98F0) tests nodes against the bound colliders, with ClothCollide_Capsule (0x580150) for capsules. The NUNO2 and sheet solvers use collider type 0 (sphere), 1 (capsule), 3 (half-space push) and 4 (keep inside a sphere). NUNO4 uses types 2 (box), 5 (capsule), 6 and 8 (flat cylinder) and ignores the others. Collider groups come from the cloth data through ClothSim_BindColliderGroups (0x57EAD0).
 
-Wind: ClothSet_SetWind (0x57C520) writes a per-sim wind vector (sim +0x100), which is combined with a global wind before each step. Cloth_PerlinNoise3 (0x5D6F60) adds turbulence for every cloth type, but only while wind is active: NUNO1 needs a wind length above a small threshold and a strength above 0, NUNO3/5 need their turbulence flag. With no wind there is no noise.
+Wind: ClothSet_SetWind (0x57C520) writes a per-sim wind vector (sim +0x100), which is combined with a global wind before each step. Its input is the gameplay wind object at world +0x60 (see [14-stages-and-collision.md](14-stages-and-collision.md)). Cloth_PerlinNoise3 (0x5D6F60) adds turbulence for every cloth type, but only while wind is active: NUNO1 needs a wind length above a small threshold and a strength above 0, NUNO3/5 need their turbulence flag. With no wind there is no noise.
 
 ## Solver behaviour by type
 
@@ -155,7 +165,7 @@ After the step the driver writes every node into the pose. The node's joint id i
 
 ### NUNO3 and NUNO5
 
-One 0x560-byte object handles both. Update (0x5BA680) skips when dt <= 0 or the sim is disabled. It can double-buffer the pose (bit 10 of +0xC0). Mode +0xC8 picks the step: 0 a simple path, 1 a single step with pre-step, post-step, link solve and collision passes, anything else the substep path (0x5B4EA0). The substep path splits dt into floor(dt / max) + 1 equal steps (or fixed-size steps), capped by +0x2C4 when positive, and slerps the root pose across the substeps when the root moved. NUNO5 can copy node ranges from a sibling sim. The solver has links, bend triangles, tethers, edge loops, spline groups, volume groups and its own collider passes.
+One 0x560-byte object handles both. Update (0x5BA680) skips when dt <= 0 or the sim is disabled. It can double-buffer the pose (bit 10 of +0xC0). Mode +0xC8 picks the step: 0 a simple path, 1 a single step with pre-step, post-step, link solve and collision passes, anything else the substep path (0x5B4EA0). The substep path splits dt into floor(dt / max) + 1 equal steps (or fixed-size steps), capped by +0x2C4 when positive, and slerps the root pose across the substeps when the root moved. NUNO5 can copy node ranges from a sibling sim. The group builder (0x5A3FB0) writes +0x3EC (group count), +0x3F0 (group head index) and +0x3F4 (group +0x10) and fills +0x508[i] for every i except the head. The sibling index +0x3F8 is written only by the base constructor (0x59ADA8, zero), so the sibling read at 0x5B3CF0 always takes +0x508[0]. The solver has links, bend triangles, tethers, edge loops, spline groups, volume groups and its own collider passes.
 
 ### NUNO4
 
@@ -214,15 +224,10 @@ These apply to any cloth data you build or convert. The engine checks none of th
 ### GPU cloth objects
 When the cloth set is built with its GPU flag, Nuno35Gpu_BuildBuffers (0x5D2450) builds an adjacency buffer from link and triangle node indices without checking them against the node count.
 
-## Settled since first publication
-
-- NUNO2 block +4 is the end-anchor bone (-1 = free end), read at 0x58A6E0.
-- The cloth factory 0x57AF40 creates no simulation from HAIR or SOFT groups; they are parsed and not simulated.
-- The only writer of the NUNO5 sibling index (+0x3F8) sets it to 0, so the missing checks cannot be reached by file data.
-- Stock cloth uses NUNO sub-sections 1 and 2 only.
-
 ## Unknown / unproven
 
-- **Unproven:** the full NUNS, NUNO3 and NUNO4 node record layouts after the fields listed here.
-- **Unproven:** whether many cloth units can overflow the pose command queue. Cloth ops 0xD / 0xE are appended with no capacity check; whether their space is reserved inside the model-record budget has not been read.
+- **Unproven:** what reads the HAIR (+0xD8) and SOFT (+0xE8) model fields at run time, if anything. The parsers are known and the cloth factory builds nothing from them; 190 untyped +0xD8 displacements in 0x4F0000..0x5E0000 remain. Finding a reader of those fields would settle it.
+- **Unproven:** the meanings of the NUNS, NUNO3 and NUNO4 element fields. The record and array layouts above are read from the parsers; stock files hold no such records, so the meanings need the solver code or Samurai Warriors 4 data.
+- **Unproven:** whether many cloth units can overflow the pose command queue. Cloth ops 0xD / 0xE are written inside the owning model's pose record with no capacity check; they are covered by the per-queue budget only if the budget fields map to op numbers, which is unproven ([09-animation.md](09-animation.md)).
+- **Unproven:** that nothing else writes the NUNO5 sibling index (+0x3F8). Only the base constructor writes it (0), in both the listed functions and the leaf code, and it is never checked against the sibling count (+0x3EC) or NULL-tested. A write through a computed address is not ruled out; a write watch during a NUNO5 battle would settle it.
 - **Unproven:** cloth from games other than Samurai Warriors 4 has not been checked.

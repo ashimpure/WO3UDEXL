@@ -50,7 +50,7 @@ Before a unit spawns, Spawn_ResourcesReady (0x5BAC0) asks the motion slot tables
 
 ## Timing
 
-Actions run on a 60 Hz clock: the unit's current motion frame is unit +0x78 and its end frame +0x7C. Samurai Warriors 4 uses the same 60 Hz action clock, so frame counts carry over one for one (checked in both games). When the engine samples a motion it divides the frame by a constant at RVA 0xADFCB8 to get seconds. A motion header whose +0xD low nibble is 1 stores its length in seconds, and the engine multiplies it by 60.
+Actions run on a 60 Hz clock: the unit's current motion frame is unit +0x78 and its end frame +0x7C. Samurai Warriors 4 uses the same 60 Hz action clock, so frame counts carry over one for one (checked in both games). When the engine samples a motion it divides the frame by 60.0, the float at RVA 0xADFCB8 (bytes 00 00 70 42; 82 code sites read it), to get seconds. Every pose writer does this, the animal and vehicle writer (0x24430) included: it loads the constant at 0x24463, 0x24671 and 0x248AD and divides at 0x24511, 0x24595, 0x245FA and 0x24BF0. The 0.5 it multiplies by at 0x248BE scales unit +0xD8. A motion header whose +0xD low nibble is 1 stores its length in seconds, and the engine multiplies it by 60.
 
 ## Building a pose: commands and ops
 
@@ -59,9 +59,12 @@ Each frame, every model with a pose source adds one record to a pose command que
 | Op | Meaning | Written by |
 |---|---|---|
 | 0x17 | sample a motion at a time into the pose | model objects, animals |
-| 0x14 | blend-sample a motion with a weight (24 bytes) | model objects |
+| 0x14 | blend-sample a motion with a weight (24 bytes) | model objects (0x467F3..0x469ED) |
+| 3 | two-motion blend into pose buffer A (payload 0x20: two pointers, three floats), body 0x4EEFF0 | |
+| 0x16 | sample into pose buffer B (payload 0x18: two pointers, two floats), body 0x4EFA90 | |
+| 0x15 | sample into pose buffer B (payload 0x10: one pointer, two floats), body 0x4EFCA0 | |
 | 0x13, 0x1A | blend steps (0x1A takes a pointer to a saved pose) | animals and vehicles |
-| 0x12, 0x1C | copy joint transforms between the scratch and a caller buffer | per-frame emitters |
+| 0x12, 0x1C | copy joint transforms between the scratch and a caller buffer | per-frame emitters (0x12); no writer of 0x1C found |
 | 0x19 | copy the skeleton's bind pose into the scratch | record runner |
 | 10 | skeleton step, no extra tracks | 0xE6870 |
 | 0xD, 0xE | cloth steps sent to the cloth worker pool | 0xE6870, 0xE6690 |
@@ -93,15 +96,17 @@ size = (cfg +0x18 + 2) x 0x30 + ((2 x command bytes + 0x57) rounded down to 16)
 | Part | Size |
 |---|---|
 | "OM00" header | 0x48 bytes |
-| two command buffers | command bytes each (a weighted sum of 30 per-op budgets x 8, rounded to 16) |
+| two command buffers | command bytes each (a weighted sum of 30 budget fields x 8, rounded to 16) |
 | queue object | 0x58 bytes in a 0x60-byte slot (the "+ 2" records) |
 | joint transform scratch | cfg +0x18 x 0x30 bytes, pointer stored at queue object +0x50 |
+
+The 30 budget fields are built at 0xBB0CC..0xBB15D and passed to the constructor. Stock values: 0xD5 for fields 0, 5, 7, 8, 12, 13 and 18; 0x1AA for fields 14 and 16; 0x27F for fields 10 and 17; 5 for field 9; 2 for field 11; 0 for the rest. The constructor weighs each field in 8-byte units (0x569AD3..0x569B78): field 0 by 6 (0x30 bytes, the record header), field 3 by 5, fields 2, 16 and 21 by 4, fields 5, 15 and 24 by 3, fields 8, 19 and 29 by 1, fields 9 and 11 by 0, every other field by 2. That gives (sum x 8 + 15) & ~15 = 0x11790 (71,568) bytes per command buffer. Which field belongs to which op is not proven.
 
 With the stock 192, the scratch is 192 x 0x30 = 0x2400 bytes per queue. A joint transform record ("TRS") is 0x30 bytes: position at +0, rotation quaternion at +0x10, scale at +0x20.
 
 ### Running a record
 
-The queue thread (0x56A3F0) runs its records one after another through PoseCmd_RunRecord (0x569D20), 16 per pass with a yield between passes. One thread per queue means one record at a time per queue, and every record reuses the same scratch. The 192-joint limit therefore applies per skeleton; the number of models on screen does not use it up.
+The queue thread (0x56A3F0) runs its records one after another through PoseCmd_RunRecord (0x569D20), 16 per pass with a yield between passes. PoseCmd_RunRecord switches on op byte - 1 through a 33-entry table at 0x56A360 (bound test at 0x569E70). Op 0x1C (case 0x56A28A) has no payload: it reads the record's model (record +0 -> +0x40 -> +0x10) and LOD word +0x20, like op 0x12. One thread per queue means one record at a time per queue, and every record reuses the same scratch. The 192-joint limit therefore applies per skeleton; the number of models on screen does not use it up.
 
 For each record the runner binds two views of the scratch to the record's skeleton (skeleton index = record u16 +0x20, model = record +0):
 
@@ -122,14 +127,15 @@ The appender (0xB16F0) checks only the 0x30-byte record header against the capac
 - Anim_EvaluateTRS (0x4EF4D0) writes a joint's transform at buf + local index x 0x30.
 - AnimTrack_Evaluate (0x4FD420) stores the joint's local index as its output slot.
 - Anim_SampleScaleKey (0x502650) fills the whole 0x30-byte transform record (position, rotation and scale).
-- The function at 0x501540 is an empty stub that returns 0. The real sampler code starts at 0x501550. Anim_BlendMotionPair (0x4EEFF0), Anim_SampleMotion (0x4EFA90) and Anim_SampleRotationTrack (0x4EFCA0) call the stub.
+- The function at 0x501540 is an empty stub that returns 0. The real sampler code starts at 0x501550. Anim_BlendMotionPair (0x4EEFF0), Anim_SampleMotion (0x4EFA90) and Anim_SampleRotationTrack (0x4EFCA0) call the stub first.
+- Those three are the bodies of pose ops 3, 0x16 and 0x15, each with one caller in PoseCmd_RunRecord (0x569F50, 0x56A1F9, 0x56A1CF). Op 3 runs the motion path (0x502650 -> 0x501EA0 -> 0x5028E0 -> 0xE8580) twice, which fits a two-motion blend into pose buffer A. Ops 0x16 and 0x15 use 0x5020E0 (0x4EFA90 also 0x502790) into pose buffer B.
 
 ## Per-frame pose buffers
 
 The same set-up also allocates three per-frame pose buffers, each a {pointer, used, capacity} triple at manager +0x0, +0x18 and +0x30. Each buffer is 0x400000 bytes (4 MiB) in the main mode and 0x100000 or 0x80000 bytes in the other modes. Posed models take space from them with a bump allocator:
 
 - ModelList_AddModel (0xB1620): for player-type models, jc x 0x30 bytes for a saved pose (stored at model +0x5A8), used as the destination of op 0x12.
-- DynMesh_AllocVerts (0xE6F00): jc x 0x40 bytes of bone matrices plus (skeleton +0x1C) x 3 or 6 x 0x10 bytes.
+- DynMesh_AllocVerts (0xE6F00): jc x 0x40 bytes of bone matrices plus, per LOD set, (palette total, LOD set +0x1C) x 0x30 bytes, or x 0x60 when the set's skin mode is 1 and the record asks for two ([07-models-g1m.md](07-models-g1m.md)).
 
 Both return NULL when the buffer is full, and the callers do not handle the NULL: the copy still runs and the game crashes. A 192-joint model takes at least 12 KB of matrices (21 KB if it is a player-type model); a 114-joint model takes about 7.3 KB. The sum over every model drawn in a frame has to fit in one buffer.
 
@@ -166,17 +172,12 @@ The solve path:
 | Motion cartridges held | 96 | resource table | request dropped |
 | Foot IK leg bones | 3/5/7/9 and 4/6/8/10 | 0x49C30 | wrong joints bent |
 
-## Settled since first publication
-
-- The constant at 0xADFCB8 is 60.0f. The / 30 reading came from a separate x0.5 at 0x248BE applied to unit +0xD8.
-- The three sampler functions at 0x4EEFF0, 0x4EFA90 and 0x4EFCA0 implement pose ops 3, 0x16 and 0x15.
-- The IK variants at 0x6AFF00, 0x6AF750, 0x6AF0F0 and 0x6B0790 are helpers of the 3-joint solver at 0x6AE440.
-- Pose op 0x1C has no payload. Where it is emitted is still open.
-
 ## Unknown / unproven
 
+- **Unproven:** the per-track math of the three samplers (ops 3, 0x15 and 0x16). Their op numbers, payloads and target pose buffers are known; reading 0x5020E0, 0x502790 and 0x502650 would settle the rest.
 - **Unproven:** whether any stock motion targets a physics chain joint. If one does, the total joint count (not the main count) is the binding limit in practice.
-- **Unproven:** where op 0x1C is emitted; a byte search found no writer, so it may be written through a register.
+- **Unproven:** where op 0x1C is emitted. Its case is a no-payload model op, and no inline writer exists in the listed functions or the leaf code, so it is either written through a computed op byte or never emitted. Tracing who builds records that reach case 0x56A28A would settle it.
 - **Unproven:** which leg (3/5/7/9 or 4/6/8/10) is left and which is right.
+- **Unproven:** which system owns the 3-joint IK solver at 0x6AE440. Its helpers 0x6AFF00, 0x6AF750 and 0x6AF0F0 are steps called from inside its body. It is reached only through 0x6ABF00 from 0x6AA7C2, and no direct call edge links it to the unit two-bone path (IK_UpdateChain 0x4B2E50, callers 0x4B2750, 0x4B4A30, 0x4B5567, 0x4B82A0). 0x6B0790 is called only from 0x6B065C, which has no direct caller. Naming the owner of 0x6AA7C2 would settle it.
 - **Unproven:** what the 612-entry motion slot lists index (motion entries per set is the likely reading).
-- **Unproven:** the per-op budgets that size the command buffers have not been listed individually.
+- **Unproven:** which of the 30 command-buffer budget fields belongs to which op. The values and weights are listed above; matching each field to the op whose payload it sizes would settle it, and with it whether cloth ops 0xD / 0xE have reserved space.

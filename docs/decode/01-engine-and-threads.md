@@ -32,11 +32,11 @@ The compiler also generates two kinds of tiny code that show up between function
 4. The C runtime runs the static initializers. Many of them build a global object and register its destructor with `atexit` (0x741B38).
 5. `__scrt_common_main_seh` calls App_Main (0x277980).
 6. App_Boot (0x2DF210) seeds the game's random number generator at 0xC0746C from `GetSystemTime` (the low word of the FILETIME), gets the memory-block static (0x4E1670), sets up the 40 MB sub-allocator on the main heap (Heap_InitSub, 0x4E1900), creates the input globals (0x4E2F40: the 0x918-byte pad block, two pads x 0x3C entries) and then allocates the global managers from the main heap.
-7. File_MountAll (0x2DDF30) opens the archives, loads their indexes and starts the FileReader and FileWriter threads (02-archives-and-files.md).
-8. The start-up station (0x2E1F30) builds the remaining globals and loads file 43 as an offset table (Boot_LoadFile43, 0x2E7390).
-9. The scene dispatcher (0x2E08C0, 11 scene slots, slot 6 unused) runs the title screen, and from then on every scene through Scene_RunLoop.
+7. File_MountAll (0x2DDF30) opens the archives, loads their indexes and starts the FileReader, FileWriter and BackRead threads (02-archives-and-files.md). It runs inside step 6: App_Boot calls it at 0x2DF2C4, after Heap_InitSub, the input globals and the copy of the language setting into scene manager +0x24, and before it allocates the global managers. If it returns false, App_Boot fails (0x2DF2CB).
+8. The start-up station (0x2E1F30) builds the remaining globals and loads file 43, the battle notice templates (Boot_LoadFile43, 0x2E7390, called at 0x2E26EE). It runs later, as a background job: a frame method (0x2E4D20) queues the station with Job_Add at 0x2E4DC2 when frame +0x15628 is 1, waits under Scene_RunLoop for job state 3, then removes it.
+9. The scene dispatcher (0x2E08C0, 11 scene slots; it has no case for scene 6, see 16-ui-and-menus.md) runs the title screen, and from then on every scene through Scene_RunLoop.
 
-At exit, App_Main calls App_Shutdown (0x2E1D40). It runs 0x2118F0, then App_FreeWorldGlobals (0x2E0290), then App_FreeGlobals (0x2DFB20), which waits for background jobs, stops the static job worker, frees the net system object and the global blocks, and ends on a job wait. The CRT `exit` (0x751AA0) then walks the onexit table (0x75AAE8) and runs the exit-time destructors. Those stop and join the file worker threads, free the eight archive readers, shut down the net system, release the main heap and its sub-allocator, stop the three save-data workers, unregister the four Steam stats callbacks and reset the post-effect creator singletons. None of them touches unit, character, weapon or costume tables.
+At exit, App_Main calls App_Shutdown (0x2E1D40). It runs 0x2118F0, then App_FreeWorldGlobals (0x2E0290), then App_FreeGlobals (0x2DFB20), which waits for background jobs, calls into the DLC content registry (0x2739F0), frees the net system object and the global blocks, and ends on a job wait. The CRT `exit` (0x751AA0) then walks the onexit table (0x75AAE8) and runs the exit-time destructors. Those stop and join the file worker threads, free the eight archive readers, shut down the net system, release the main heap and its sub-allocator, stop the three save-data workers, unregister the four Steam stats callbacks and reset the post-effect creator singletons. None of them touches unit, character, weapon or costume tables.
 
 ## Main loop and frame timing
 
@@ -72,6 +72,12 @@ After copying the step, Scene_RunLoop passes it to ktgl (0x5443F0), which sets t
 
 FrameRate_SetMode (0x27B810) holds the graphics option: VideoSettings +0x38 is 0 for 60 fps or 1 for 30 fps, and VideoSettings +0x78 forces 30 fps when set. The battle loader (0x1C4E90) writes step 1 unless the 30 fps option is active. Other writers of step 2 are the battle main routine (0x1BEBF0, only under two flags), 0x1C08E0, short events, movies (0x2ECDA0), 0x2CB2F0 and 0x485680.
 
+A second timer helper (init 0x27C510, delta 0x27C570) is a plain QueryPerformanceCounter wrapper with no vtable: init stores 1 / frequency at +0x2C, delta returns ticks at +0x20 and seconds (double) at +0x30. It has exactly four callers, all in the two input device objects that Input_UpdateAll updates (0x275750 / 0x276CF0 for init, 0x275B10 / 0x276E10 for delta), and no pointer to it exists outside `.pdata`.
+
+At the end of every CMainRoutine tick (17 tail jumps, 0x1C5544..0x1C592C) the game calls 0x33C940. It acts only while the online flag 0xBED97C is set and the battle object 0xBC8118 exists with +0x3E0 set or state +0x20 not 0 or 6. While Mode bit 9, 23 or 26 is set (mask 0x4800200), it sets battle +0x388, moves +0x08 into +0x129A90 and clears 0xBC4D00 +0x2BC0; when all three are clear it restores them. Bit 23 marks online play, bit 26 a short event (set by CShortEvCommon vf3 0x1A1E30), and bit 9 an in-battle movie.
+
+The Mode object (getter 0x1BBC30, static block 0xC75340) holds the current flags (u64 at +0), a pending set mask (+8), a pending clear mask (+0x10) and the previous flags (+0x18). Each commit (for example 0x1C5794, 0x2D3E56, 0x45A9E5) copies current to previous, applies set and clear, and zeroes both masks. The movie bits work as a chain. Trigger actions 60 and 80 store a movie id at 0xBC80E0 +8, start a 15-frame fade and request bit 10. The ThreadUpdate job 0x1C08E0 waits for the fade and the back-read thread, then clears bit 10 and sets bit 9 (0x1C13BE). CMainRoutine vf1 case 4 runs the movie, and when it ends clears bit 9 (0x1C5703), sets bit 11 and calls 0x2F8A90; 0x1C08E0 clears bit 11 after the fade.
+
 The GPU timer at 0x5429A0 also spins on `Sleep(0)`, but only when the GPU is a full ring of timestamp queries behind.
 
 ## Threads
@@ -81,24 +87,25 @@ The engine starts its threads through ktgl_CreateThread (0x566BA0). Thread names
 | Thread | Created or run by | Job |
 |---|---|---|
 | FileReader, FileWriter | File_MountAll 0x2DDF30, 0x8000-byte stack each | Archive reads and writes |
+| BackRead | File_MountAll 0x2DDF30 | Runs the 8-slot job table at 0xC07040: unit models, weapon packs, event-scene motions (02-archives-and-files.md) |
 | ktgl file system worker | 0x561290 | Queued async file requests and the disk read cache |
 | Save workers | Three save-data objects at 0xBD4808, 0xBD4888, 0xBD4908 | SAVEDATA.BIN load, save and check |
 | ATStreamEngine | 0x4958C0 | Streamed sound and BGM |
 | KtslImsUpdate | 0x6CD800 | Sound stream player for BGM, voice lines and event-scene sound (1 to 4 tracks) |
 | KTSL2_Render | sound renderer code near 0x6BC530 | Mixes the sound graph into a PCM ring for XAudio2 |
 | WASAPI output | 0x6EBBE0 | Audio output, 2 / 4 / 6 / 8 channels |
-| Priority 15 (time critical) | 0x6A8A80 | The movie player's 30 ms clock |
+| Priority 15 (time critical) | Started by 0x6A8A80, body 0x6A8D30, stack 0x10000 | The movie player's 30 ms clock: a waitable timer ticks every 30 ms, storing QPC at +0x60 and counting ticks at +0x68. Reader 0x6A84D0 returns ticks x 300000 + min(elapsed, 299999) in 100 ns units. Started from 0x6A43E0, 0x6A5C00 and 0x6A6130 |
 | Movie decode | Media Foundation / DXVA2 player | Movie frames |
-| bCheckDLC | 0x45B7F0 | DLC check at start-up |
-| CheckBundle | 0x273710 | Bundle / install check |
-| ThreadUpdate, ThreadRegister | created by 0x457330 at battle start | Battle workers |
+| bCheckDLC | 0x45B7F0 | DLC check at start-up; fills the DLC content registry |
+| CheckBundle | 0x273710 | Resets the DLC content registry and loads file 6733 into it |
+| ThreadUpdate, ThreadRegister | Created on worker body 0x4E3160 by every main routine that runs a battle (0x1BEBF0, 0x2D3C10, 0x457330) | Battle workers. ThreadUpdate (stack 0x10000, priority 3) runs the world, unit and action-manager update; ThreadRegister (0x8000, priority 2) runs camera, draw-list and effect registration |
 | Render thread | set up by 0x548EE0, body 0x549B50 | Runs the render command ring (see below) |
 | Cloth workers (4) | 0xBADF0 | Cloth simulation steps |
 | Pose queues (4) | double-buffered queues at scene +0x68..+0x80 | Per-model pose records ("OM00" command queues) |
 | Effect workers (3) | 0x2D28E0 | Effect contexts, 0x80-command ring each |
 | Shadow-caster cull worker | coordinator built at 0x4673E0 | Shadow-caster culling per view |
 
-The main thread runs the scene update, so game logic and the decision code for computer-controlled units run there.
+The main thread runs the scene update. In battle the main routine hands the world, unit and action-manager update to ThreadUpdate and the camera and draw registration to ThreadRegister (in 0x457330: callbacks 0x458530 and 0x458990).
 
 Background jobs on the main thread go through an 8-slot job table at 0xC07040, guarded by the critical section at 0xC07020. Each slot is 0x20 bytes:
 
@@ -114,7 +121,7 @@ Job_Add (0x2DC8F0) puts a job in the first empty slot and sorts the table. Job_R
 
 Worker threads use a small signal pair: Job_Signal (0x4E3280) clears a done flag under the job's critical section and sets its event, and Job_Wait (0x4E32C0) spins on `Sleep(0)` until the done flag is set. Worker_Stop (0x4E31E0) waits for the job, sets the quit byte +0x19, signals, joins the thread and clears the handles, so calling it twice is safe. The worker body is 0x4E3160.
 
-The DLC content registry, a table of 6,129 records of 0xF4 bytes (0x183A00 bytes in all), is built and returned by 0x2739F0.
+0x2739F0 is the getter (thread-safe static init) of the DLC content registry, a 0x183A00-byte object at 0xC7E040 used from about 85 call sites (the DLC frames, bCheckDLC, App_Boot, App_FreeGlobals, Stage_NameMsgId 0x2E8170 and more). It holds 6,129 (0x17F1) records of 0xF4 bytes at +0x20 and a u16 key map of 15,317 (0x3BD5) slots at +0x16D1D4, filled with 0xFFFF. The low 16 bits of a record's first dword are its own index; a DLC item counts as present when bits 30 and 31 are both set (readers 0x274180, 0x2E8170). Keys must stay below 0x3BD5 and records below 0x17F1.
 
 ### Render command ring
 
@@ -186,18 +193,10 @@ ktgl's own heaps share one allocator interface: heap class vtable 0x78C938 (free
 - `clock()` returns -1 after 2^31 ms of uptime (about 24.8 days). Clock_Now only uses it when the performance counter flag is off.
 - A failed `inflate` inside the archive loader is not checked (02-archives-and-files.md).
 
-## Settled since first publication
-
-- File_MountAll (0x2DDF30) is called from inside App_Boot.
-- The priority 15 thread at 0x6A8A80 is the movie player's 30 ms clock. 0x457330 runs at battle start and creates the ThreadUpdate / ThreadRegister workers; it is not part of the network code.
-- The 6,129-record table built at 0x2739F0 is the DLC content registry (its getter is 0x2739F0), not a job worker.
-
 ## Unknown / unproven
 
 - **Unproven:** where the main heap's region and size are set. No code writes heap fields +0x18 / +0x20 / +0x28 directly, yet Heap_InitSub already allocates from it, so something seeds it before App_Boot. Tracing writes to 0xEFD818 from process start would settle it.
 - **Unproven:** the fps battles run at in practice. The code path gives 60 fps unless the 30 fps option is on, and the battle main routine writes step 2 under two flags that were not traced. An in-game frame-time measurement would settle it.
 - **Unproven:** whether the render thread runs commands on its own thread in the shipped setup. Device byte +0x75 is 1, which selects a shared immediate-context mode. Watching which thread calls the D3D11 context would settle it.
-- **Unproven:** that nothing heavy besides cloth, poses, effects and culling leaves the main thread. A crowd test found the main thread to be the limit, which fits, but the users of the ktgl worker queues were not all traced. A list of every thread's CPU time during a crowded battle would settle it.
-- **Unproven:** the second timer class (init 0x27C510, delta 0x27C570) is referenced only from input code by direct references; an indirect call would not show. A scan for its vtable or a breakpoint-free memory read of its fields during menus would settle it.
+- **Unproven:** how much work leaves the main thread. In battle, ThreadUpdate and ThreadRegister take the world update and draw registration, but whether the main thread waits on them every tick was not traced, and the users of the ktgl worker queues were not all traced. A list of every thread's CPU time during a crowded battle would settle it.
 - **Unproven:** the size of each ktgl arena under stock and under heavy added content (peak use per arena). Logging used and peak bytes of each heap object (+0x58 / +0x50) during a large battle would settle it.
-- **Unproven:** which mode bits suspend a battle in the pause / menu check at 0x33C940. Reading the writers of the mode set / clear words for the pause menu would settle it.

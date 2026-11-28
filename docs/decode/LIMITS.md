@@ -10,9 +10,10 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | file system | open files / requests | 64 / 64 | config 0xAE1870 | 65th open returns an error |
 | file system | path length | 0x400 characters (roots 1023) | file system 0x55F2F0..0x563640 | longer roots copied unchecked |
 | Gauntlet files | rows in 14284 / 14291 / 14285 | 160 / 200 / 100 | Gauntlet_LoadTables 0x266540 | short file over-read; extra rows ignored |
-| archives | file ids | 0 to 36,199 (0x8D68 entries) | File_LoadById 0x2DDCD0 (signed test at 0x2DDD11) | id refused, load fails; -1 reads before the table |
+| archives | file ids | 36,200 (0x8D68) | merged index 0xE28CC8; File_LoadById 0x2DDCD0 | id refused, load fails; more ids need a larger table and patches to File_LoadIndex, File_LoadById and the weapon-pack loader 0x5B410 |
+| archives | negative file id | not refused | File_LoadById 0x2DDD11 (signed test) | reads before the merged table |
 | archives | reader slots | 8 (000-003 plus language archives) | 0xE282C0 | no slot for another archive |
-| archives | index file length | 0x8D68 x 0x20 bytes | File_LoadIndex 0x2DD9C0 | a short index is read past its end |
+| archives | index file length | 0x8D68 x 0x20 bytes | File_LoadIndex 0x2DD9C0 | a short index is read past its heap block; garbage records merged |
 | archives | compressed chunk size | 1 to 1 MB | File_ReadCompressed 0x2DD440 | 0 or above 1 MB divides by zero |
 | archives | compressed chunk count | 509 (fits the 0x800-byte header) | File_ReadCompressed 0x2DD440 | reads past the header buffer |
 | archives | compressed total size | must equal index size | File_ReadCompressed 0x2DD440 | heap overflow of the destination buffer |
@@ -22,7 +23,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | copy protection | debugger at start | none | unpacker 0xFAC3D0 | process terminated (code T) |
 | online | leaderboard detail ints | 64 | 0x6B7CE0 | only Steam's own cap protects the 0x40-int buffer |
 | online | ranking rows | 100 | TusMgr_EnumStep 0x27FCA0 | rows past 100 ignored |
-| online | invasion data buffer | 0x944 bytes | 0xE27020 (filled by 0x27DEB0) | the queuer 0x42B0A0 accepts up to 0x1400 bytes; the game's own records are always 0x944 (0x2676D0), larger data would overflow |
+| online | invasion data buffer | 0x944 bytes | 0xE27020 (filled by 0x27DEB0) | size comes from the request; every share record the game builds is exactly 0x944 bytes, so only a foreign size could overflow toward 0xE27A20 |
+| online | TUS browse list | 300 x 0x40 | CTusManager +0x12588 (TusStorage_Sync 0x27EFB0) | stock bug: the cap is tested before each group of up to 3 records, so records 300-301 overwrite the count at +0x17088 |
 | online | pong samples | 10 | pong handler 0x2FD490 | writes past the 0xB0-byte object |
 | online | achievement officer range | ids 0..0x90, Gauntlet members up to 0x95 | 0x4EC950..0x4ED5CE | added characters are never counted |
 | render command buffer | buffer size | 8 MiB (0x800000) | 0x5487E0 (RenderCmd_Submit) | commands are recorded into this buffer and replayed by the render thread |
@@ -51,7 +53,9 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | G1T | extended header size | 0xC..0x14 | 0x53FFF9 (read in G1T_DecodeAndCreateTextures) | no bound, no stack cookie: loop index, record pointer, output pointer, return address |
 | G1T | offset-table offset | at least the header size | 0x543380 (G1T_ReadHeader) | wraps to a huge unsigned skip |
 | G1T | extra-data view array | matches per-texture counts | 0x53FE80 | writes past the extra-data buffer |
-| G1T | format code | below 0x80 | 0x78BD70 (bpp table) | reads past the 128-entry table |
+| G1T | format code | below 0x80, listed in the SRV table 0x78B350 | 0x78BD70 (bpp table) | reads past the 128-entry table; an unlisted code creates DXGI_FORMAT_UNKNOWN |
+| G1T | texture type (dword 0 bits 0-3) | 0 to 4 | 0x540067 | types 5-15 skipped silently, no texture created |
+| G1T | platform | 0 or 10 | G1T_ReadHeader 0x543419 | the whole G1T fails to load |
 | G1T | mip count | 15 | 0x542F80 | 4-bit field |
 | G1T | power-of-two side | 1 << 15 | 0x53E0E0, 0x53F7A0 | 4-bit log2 field |
 | G1M | accepted G1M version | 0x30303333 to 0x30303338 | 0x4F6A30 | model refused |
@@ -75,7 +79,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | G1M | vertices per vertex buffer | 65535 | 16-bit indices | triangles address wrong vertices |
 | G1M | CPU heap per unit model slot (parse arena) | 0x19000 bytes | 0xAE8E0 | not measured |
 | G1M | bone points per piece | 16 | 0xB4460 | heap write past the model |
-| G1M | extra model list (ids 314-394 and a high range) | 50 slots | 0xAEEA0 (0xAEF25 / 0xAEF6C) | writes through a NULL slot, crash |
+| G1M | extra model list (ids 314-394, 2570 up) | 50 slots | 0xAEEA0 (write at 0xAEF25) | writes through a NULL slot, crash |
+| G1M | unit model manager slots | 16; 20 in Duel and Gauntlet; 8 with a system-config flag | 0xAE8E0, kind from 0x4C9D0 (write at 0xAEF6C) | writes through a NULL slot, crash |
 | G1M | model group cache | 10 groups x 32 models | 0x57190 | not traced |
 | G1M | model references | 192 | resource table | request dropped |
 | G1M | weapon models / weapon texture sets referenced per hub | 128 each | 0x57540 | load returns 0 |
@@ -101,7 +106,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | Cloth | worker arena per thread | at least 0x10000 bytes, reserved once per sim | 0x57FBF0 | colliders added later overrun the bump arena |
 | Cloth | cloth job ring | 749 jobs | 0xBADF0 | sender waits |
 | cloth workers | job ring | 749 jobs, 4 threads | 0xBADF0 | sender waits (stall, no crash) |
-| Animation | joints per animated skeleton | 192 | 0xBB174, 0x569D20 | pose scratch (0x2400 bytes per queue) overrun |
+| Animation | joints per animated skeleton | 192 (stock maximum 174, entries 8104 and 24177) | 0xBB174, 0x569D20 | pose scratch (0x2400 bytes per queue) overrun |
 | Animation | model records per pose queue | about 213 | 0xB16F0 | op byte written near NULL, crash |
 | Animation | pose queues used for model records | 3 of 4 | 0xBC210 | about 639 records per frame total |
 | Animation | per-frame pose buffer | 0x400000 bytes (main mode) | 0xBADF0, 0xE6F00, 0xB1620 | NULL returned, copy crashes |
@@ -123,7 +128,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | effects | loop mode | 0 to 4 | 0xA38660 | mode 5 calls a destructor |
 | effects | curve kind | 0 to 11 | 0xA39BE0 | string data run as code |
 | effects | emission shape kind | 0 to 15 | 0x62DA00 | 16+ wild call |
-| effects | emission shape kinds 13 to 15 | never emit; if kept, +0x68 = 0 | 0x62DAE0 (the engine only ever stores NULL there, via 0x62D380) | raw pointer from the file is dereferenced |
+| effects | emission shape kinds 13 to 15 | never emit; if kept, +0x68 = 0 | 0x62DAE0 (only writer 0x62D380 stores NULL) | raw pointer from the file is dereferenced |
 | effects | force field kind | 0 to 19 | 0xA390E0 | wild call |
 | effects | motion kind | 0 to 10 | 0xA392C0 | 11 loops forever / stack overflow; 12+ wrong functions |
 | effects | field operator kind | 0 to 21 | 0xA39490 | wild call |
@@ -142,8 +147,9 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | effects | trail ring length (+0x232) | 1 to 255, fits the particle record | 0x608400 / 0x609820 / 0x60AF90 | write before the ring; divide by zero |
 | effects | trail time per segment (+0x234) | > 0 | 0x600700 | broken U step |
 | effects | group trail capacity (+0x242) | >= all child particles and >= 2 | 0x5F4200 | heap overflow |
-| effects | effect mesh vertex elements | <= 6 | geometry reader and curve converter (G1EM readers allow < 7) | stack buffer overflow |
-| effects | attach slots | 256 | 0x611E30 | -1 stored unchecked; aliases slot 255 |
+| effects | effect mesh vertex elements | <= 6 | geometry reader 0x5FF940 and curve converter 0x6427D0 | stack buffer overflow; reachable only through a mesh-source shape holding a mesh resource, which the engine never creates |
+| effects | attach slots | 256 | 0x611E30 | -1 stored unchecked; lands as attach byte 255 |
+| effects | pack 6737 items | 23 (ids 0x734-0x749) | Fx_LoadPack6737 0x299200 | 24 or more collides with pack 11891's id 0x74A; 6737's copy wins |
 | effects | motion-frame cue slots | 50 | manager +0x78E30 | cue skipped |
 | effects | unit-kind cue slots | 50 | manager +0x79B08 | cue skipped |
 | effects | motion-frame cue body sections | 0x41 to 0x68 | 0x2A0180 | no cues for other sections |
@@ -171,15 +177,15 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | sound | bank / stream header size | >= header length (0xC / 0x18) and true | 0x6544B0 / 0x6545D0 / 0x654CB0 | read length wraps |
 | sound | MS-ADPCM channels | 2 | 0x72BC60 | stack cookie overwritten |
 | sound | MS-ADPCM samples per block | 2 to 512 | 0x6E7A30 / 0x72C180 | heap and stack overflow; 1 loops about 2^31 times |
-| sound | MS-ADPCM coefficients | 15 | 0x6E9CC0 | voice refused (silent) |
+| sound | MS-ADPCM coefficients | 15 | 0x6E9CC0 | voice refused (silent); the RIFF parser 0x709780 refuses more than 16 |
 | sound | RIFF stream channels | 8 | 0x6CBBD0 | send-matrix copy overruns the stack |
 | sound | Ogg / KOVS channels | 6 | 0x708400 | stream refused |
 | sound | KOVS loop-segment table | 5 entries | 0x70B740 | count and reader pointer overwritten; wild call |
 | sound | KTAC frame size | 0x1200 bytes | 0x732B70 | ring descriptor overwritten |
-| sound | SE instances | 32 2D + 96 3D | 0x490905 / 0x490C9E | new cue dropped; flagged or looping cues steal a slot |
-| sound | character voice-set ids | 0 to 0xB3 | CharSound_Request 0x491A20 | 0xB4 and up refused (silent) |
-| sound | KOVS loop seek regions | 5 | 0x72D9E0 | a sixth region corrupts +0x428 (stock max 3) |
-| sound | KTAC channels | 6 | constructor 0x730400, rejected at 0x731083 (header check 0x730920 accepts 8) | stream refused, silence |
+| sound | KTAC channels | 6 | KtacHdr_Parse 0x731083 on the decode thread (header check 0x730920 accepts 8) | stream stops in its error state, no sound |
+| sound | KWB2 sounds per bank | 128 in practice | play path 0x7051D3 (u8 index < count) | no loader cap; stock maximum 128 |
+| sound | SE instances | 32 2D + 96 3D | Sound_PlayCue 0x4907D0 / 0x490A80 | new cue dropped silently unless flagged (then a slot is stopped) |
+| sound | voice-set ids | 0 to 0xB3 | CharSound_Request 0x491A20 | refused |
 | sound | PCM sample width | 16-bit or float | 0x6F9180 | 24-bit negative samples become loud distortion |
 | sound | output channels | 8 | 0x6EBBE0 | not supported |
 | sound | voice ids | 0x84CA | 0x49E1D0 | refused |
@@ -202,7 +208,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | units | per-unit-type battle list | 0x89E | battle data +0x16BF50; 0x224070 | capacity fixed |
 | units | squad kind | < 37 | table 0x243660 | unbounded read |
 | units | animal (mount) pool | 100 x 0x500, unit numbers 180..279 | world +0x18 +0x619F0; Animal_Alloc 0x336F0 | allocation fails |
-| units | unit groups | 128 x 0x128, 5 members | world +0xA8; Group_SetLeader 0x93340 | allocator behaviour when full unproven |
+| units | unit groups | 128 x 0x128, 5 members | world +0xA8; allocators 0x94070, 0x94290, 0x94560 | no group created; the unit has none (Group_IndexOfUnit returns -1) |
+| units | mount kinds | 0..9, 13, 14 | Animal_Alloc 0x336F0 | kinds 10..12 and 15 build no animal |
 | units | Gauntlet tactics | 256 x 0xA6 + 128 x 0x22 | file 14283; GauntletTactics_Load 0x2643A0 | enlarged file overwrites part 1 and the next block |
 | units | formations | 12 records; file 40 <= 9 rows | 0xC76E30; Formation_LoadTables 0x228900 | writes past the static array |
 | units | clone pools | 30 / 120 / 30 | Clone_Spawn 0x17000 | null write when full |
@@ -215,14 +222,15 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | hits | hit memory | 192 bits + timer byte per slot | Attack_TestTarget 0xD3F70 | sized for 180 slots |
 | hits | victim list | 60 | HitList_AddVictim 0x64E30 | entry not added |
 | stage | map size | 0..128000 on x and z | all grids | queries fail outside |
-| stage | COLK collision entries | no cap; indices are signed 16-bit (stock max 400) | Stage_Load 0x4C5D10, reader 0x4D31B0 | entries past 32767 cannot be indexed |
-| stage | GTSO grid size | 256 x 256 cells of 500 units | readers clamp cells to 0..255 | cells past 255 fold onto the edge |
-| stage | map ids | < 0x60 | per-map loaders, Stage_LoadFileTable 0x4AEEC0 | rejected; header loader reads a wrong file |
+| stage | map ids | < 0x60 | per-map loaders, Stage_LoadFileTable 0x4AEEC0 | rejected before a file id is built (the failure is ignored at 0x4CEA30); header loader reads a wrong file. The scenario sheet's s16 map id is unchecked |
 | stage | minimap / stage effect ids | <= 0x62 | Minimap_Load 0x154CD0 | no minimap or stage effects |
 | stage | sky pack ids | < 0x30 | Stage_LoadSkyPack 0x4B8470 | no sky pack |
 | stage | regions | 128, 8 links each | battle data +0x9E020 | region byte must be < 0x80 |
 | stage | region-cell memberships | 19660 | battle data +0x162534; Region_BuildCellLists 0x2207F0 | overwrites area groups and the unit-type list |
 | stage | stage model groups (MDLK) | <= 5 | 0x4D2FC0 | slot arrays overwritten |
+| stage | stage model (MDLK) entries | 1280 across all 5 groups | 0x4D2FC0 | the group gets 0 entries; load fails |
+| stage | COLK entries | no cap; usable 0..32767 (s16 index) | Stage_Load 0x4C5D10, map-object init 0x4D31B0 | entries past 32767 cannot be named |
+| stage | GTSO grid | 256 x 256 cells of 500 units | 0x4CDEB0 and readers | cells clamp to 0..255; a file shorter than 0xD0 + W x H x 8 is read past its end |
 | stage | object placements | x, z >= 500, inside grid, index < 2400 | Stage_PlaceObjects 0x4C7250 | out-of-bounds nav write |
 | stage | object radius | <= 128000 / 256000 | ObjGrid_InsertObject 0x4C1830 / 0x4C0D70 | grid cell head corrupted |
 | stage | event points | <= 50 rows | ScnPoints_Load 0x1AA560 | heap write |
@@ -344,6 +352,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | resolution | fullscreen size | exact table size the monitor can show | 0x27A570 | other sizes refused at boot |
 | resolution | display-mode search | adapter 0, output 0 only | 0x278B40 (DXGI_FindDisplayMode) | other monitors and GPUs not checked |
 | resolution | 2D virtual space | 1280 x 720 | 0x1E6D90 (2D flush) | UI stretches to any aspect |
+| resolution | effect-layer view aspect | 16:9, baked at battle start | Fx_BattleStart 0x295550, 0x4FE805 | effects drawn through the four fixed views stretch on 21:9 and other non-16:9 screens |
 | resolution | swap-chain MSAA index | 0..2 | 0x53D590 (SwapChain_Create) | index 3 gives 0 samples and CreateSwapChain fails |
 | scenarios | scenario ids | 410 (0x19A) | Story_PostBattle 0x417340 | stage clear table and event block B end |
 | shadows | cascaded shadow map | 2048 x 4096, 2 cascades | 0x4687E0 | fixed target size |

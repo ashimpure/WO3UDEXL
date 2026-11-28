@@ -6,7 +6,7 @@ Porting steps (skeleton layout, costume slots, splitting pieces, cloth shaders) 
 
 ## How a model gets loaded
 
-Character and unit models go through the unit model manager (`CUnitModelDataSetMgr`, vf1 at 0xAEEA0). Model ids 0-313 and most higher ids load into the manager's own slot array (0x90 bytes per slot). Ids 314-394 and a high range (see Unknown) go to a separate list of 50 slots that uses a small shared allocator. Both paths call Model_LoadG1M (0xAE790), which calls G1M_ParseChunks (0x4F6A30) under the loader lock. Weapon models use the same loader through `CWeaponModelDataSetMgr` (set up at 0xAF080) with smaller pools.
+Character and unit models go through the unit model manager (`CUnitModelDataSetMgr`, vf1 at 0xAEEA0). Model ids 0-313 and 395-2569 load into the manager's own slot array (0x90 bytes per slot). Ids 314-394 and 2570 (0xA0A) up go to a separate list of 50 slots at manager +0x28 that uses a small shared allocator (vf1 compares at 0xAEEC9 and 0xAEED9: id >= 0x13A and (id - 0x18B) > 0x87E unsigned). When either list is full the code writes through a NULL slot (0xAEF25 for the extra list, 0xAEF6C for the main list) and the game crashes. Both paths call Model_LoadG1M (0xAE790), which calls G1M_ParseChunks (0x4F6A30) under the loader lock. Weapon models use the same loader through `CWeaponModelDataSetMgr` (set up at 0xAF080) with smaller pools.
 
 A second route loads model groups. Hub_LoadModelGroup (0x57190) keeps a reference-counted cache of 10 groups at hub +0x6D040. Each slot is 0x120 bytes: refs at +0, group id at +4 (above 9 means free), up to 32 model pointers from +8, the count at +0x108 and a fail flag at +0x118. A miss loads archive entry 8190 + group as a pack (count, size table, aligned items) and parses each item with G1M_ParseChunks. A parse failure releases the models parsed so far and marks the slot -1.
 
@@ -28,7 +28,7 @@ G1M_ParseChunks dispatches each chunk to a reader. The reader stores its result 
 |---|---|---|---|
 | G1MF | 0x4FC9F0 | (arena size) | Summary totals that size the parse arena |
 | G1MS | 0x4FA7A0 | skeleton table | Joints, bone-id table, joint groups, bind pose |
-| G1MG | 0x4F8EC0 | +0x40, +0x48, +0x68, +0x70, +0x88 | Geometry sub-sections, see below |
+| G1MG | 0x4F8EC0 | +0x40, +0x48, +0x50, +0x58, +0x68, +0x70, +0x78, +0x80, +0x88 | Geometry sub-sections, see below |
 | COLL | 0x4F85B0 | +0x90 | Collision shapes; used by NUNO4 cloth |
 | NUNO1 | 0x4F82D0 | +0xA0 | Sheet cloth |
 | NUNO2 | 0x4FA120 | +0x98 | Bone-chain cloth |
@@ -69,22 +69,23 @@ The bone-id table maps a global bone id to a local joint index. A lookup checks 
 
 The G1MS reader keeps the chunks it has seen in an 8-entry list on the stack and does not bound it. A model with 9 or more G1MS chunks overwrites the stack and the game fast-fails when the reader returns.
 
-Stock data: in character model entries 7795 to 8189 (395 skeletons) the largest jc is 174 (entry 8104, all main joints). Humanoid characters have 114 main joints plus chain joints, for example entry 8044 has 114 + 58.
+Stock data: across all 1,909 model entries that hold a G1M (2,937 G1MS chunks, all version 0032) the largest jc is 174, in entries 8104 and 24177 (all main joints, one layer). The next largest are 172 (entry 8044), 166 (22310) and 160 (8045). No stock skeleton has more than 174 joints, so stock data stays 18 joints under the pose scratch of 192 bone records ([09-animation.md](09-animation.md)). Humanoid characters have 114 main joints plus chain joints, for example entry 8044 has 114 + 58. The largest bone-id table is 302 entries (entry 10130, 2 joints).
 
 ## G1MG: geometry
 
-G1M_ParseGeometrySections (0x4F8EC0) reads count sub-sections. Each starts with an 8-byte header and the reader switches on its type:
+G1M_ParseGeometrySections (0x4F8EC0) reads count sub-sections. Each starts with an 8-byte header; the reader takes the type from its first u16, subtracts 1, refuses anything above 8 and jumps through the 9-entry table at 0x4F95C8. Each case returns a bool, and false fails the load.
 
 | Type | What the reader does | Stored at |
 |---|---|---|
-| 1 | count, then count x 0x40-byte records | model +0x70 |
-| 2 | count, then a 0x10 header and 12-byte entries per item | |
-| 3, 4 | own cases (not decoded) | |
-| 5 | attribute lists: 4-byte buffer indices plus 8-byte elements | input layouts |
-| 6 | a counted table | |
-| 7 | | model +0x48 |
-| 8 | 0x24-byte headers plus data | |
-| 9 | own case (not decoded) | |
+| 1 | count, then count x 0x40-byte records (0x4F8F82) | model +0x70 |
+| 2 | count, then a 0x10 header and 12-byte entries per item; kept as 0xC8-byte records (0x4F8FF3) | model +0x80 |
+| 3 | 0x4FA370, 0x20-byte records | model +0x78 |
+| 4 | G1MG_ReadVertexBuffers (0x4FC320) | model +0x50 |
+| 5 | attribute lists: 4-byte buffer indices plus 8-byte elements (0x4F912D) | model +0x58, input layouts |
+| 6 | the bone-palette table; each palette starts with a u32 entry count (0x4F9265) | model +0x68 |
+| 7 | (0x4F9332) | model +0x48 |
+| 8 | the submesh table, 0x24-byte headers plus data; submesh +8 is the palette index (0x4F947C) | model +0x88 |
+| 9 | G1MG_ReadMeshGroups (0x4FB6D0), the LOD container | model +0x40 |
 
 Helpers: G1MG_ReadMeshGroups (0x4FB6D0), G1MG_ReadVertexBuffers (0x4FC320), G1M_ComputeMeshPaletteOffsets (0x4FC690) and InputLayout_FindOrCreate (0x540A80).
 
@@ -100,7 +101,23 @@ G1MG_ReadVertexBuffers does not bound the shared-buffer index a mesh names. A ba
 
 ### Submeshes, mesh groups and LOD levels
 
-Model +0x40 holds the LOD container: its sets start at +0x10, with the count at +4. Each LOD level has two group counts (+0x14 and +0x18) and a pointer to its groups at +0x30. A group lists submesh indices (count at +0x10, list at +0x14).
+Model +0x40 holds the LOD container, read by G1M_ComputeMeshPaletteOffsets and DynMesh_AllocVerts:
+
+| Object | Offset | Field |
+|---|---|---|
+| Container | +4 | LOD set count |
+| Container | +8 | Linked (shadow) set count |
+| Container | +0x10 / +0x18 | LOD set array / linked set array |
+| LOD set | +0 | Skeleton header pointer (its u16 at +4 is jc) |
+| LOD set | +0x10 | Low nibble: skinning mode |
+| LOD set | +0x14 / +0x18 | Group counts |
+| LOD set | +0x1C | Palette total (see Per-frame matrix space) |
+| LOD set | +0x20 / +0x24 | Lowest palette joint / span |
+| LOD set | +0x28 / +0x2C | Lowest high-bit (0x80000000) entry / span. +0x20 to +0x2C are filled only for versions 0x30303431 and below |
+| LOD set | +0x30 | Group array |
+| Group | +6 | Type (type 3 is skipped) |
+| Group | +0xC | Matrix offset |
+| Group | +0x10 / +0x14 | Submesh count / submesh index list |
 
 G1M_ComputeMeshPaletteOffsets runs at load. For each LOD level and each group it walks the group's submeshes, reads each submesh's bone palette (submesh +8 points into the palette table at model +0x68; the palette's first u32 is its entry count) and adds the palette sizes up into the group's matrix offset at group +0xC, with the running total at +0x1C. A second loop handles the linked shadow levels (container +0x18, count +8). Each shadow group copies +0xC from the main level's group whose number is in the shadow group's byte +9. That byte is the high byte of the LOD record field: a shadow level stores index << 8.
 
@@ -115,7 +132,7 @@ One more LOD rule: if the LOD entry does not match the final number of joints th
 
 ## Vertex and index pools
 
-Unit and weapon models upload their GPU buffers through a callback object, `CActCreateModelDataCallBack` (vtable at RVA 0xAB7F68, 0x38 bytes). Each slot of the unit model manager (8, 16 or 20 slots depending on mode) gets fixed pools from 0xAE8E0:
+Unit and weapon models upload their GPU buffers through a callback object, `CActCreateModelDataCallBack` (vtable at RVA 0xAB7F68, 0x38 bytes). Each slot of the unit model manager gets fixed pools from 0xAE8E0. The slot count follows a kind passed in r8d: 16 for kind 0, 8 for kind 1, 20 for kinds 2 and 3, 16 otherwise; UnitTexSet_Init (0xCF380) gets the same kind. 0x4C9D0 picks the kind: 1 when a system-config flag is set (SysCfg_Get() +0x18 -> +0xC bit 4), else 2 in Duel (Mode byte +7 bit 0), else 3 in Gauntlet (Mode bit 32), else 0. Kind 1 also lowers the model heap from 0x9600000 to 0x5000000 bytes (0x4CA3D..0x4CA47).
 
 | Pool | Unit model slot | Weapon slot |
 |---|---|---|
@@ -151,8 +168,8 @@ Besides the vertex pools, the engine caps how many models and related resources 
 
 | Table | Capacity | Behaviour when full |
 |---|---|---|
-| Unit model manager slots | 8, 16 or 20 by mode | slot taken per model |
-| Extra model list (ids 314-394 and a high range, see Unknown) | 50 | writes through a NULL slot, crash |
+| Unit model manager slots | 16; 20 in Duel and Gauntlet; 8 with the system-config flag | write through a NULL slot, crash (0xAEF6C) |
+| Extra model list (ids 314-394, 2570 up) | 50 | write through a NULL slot, crash (0xAEF25) |
 | Model group cache | 10 groups x 32 models | |
 | Model references | 192 | dropped |
 | Weapon models (resource table) | 96 | dropped |
@@ -195,7 +212,7 @@ NUNO2 submeshes draw with the ordinary skinned vertex shader. Their palette entr
 
 ### Per-frame matrix space
 
-Each posed model takes jc x 0x40 bytes of bone matrices, plus (skeleton +0x1C) x 3 or 6 x 0x10 bytes, from one of three per-frame pose buffers (DynMesh_AllocVerts, 0xE6F00). The buffers are 4 MiB each in the main mode. When a buffer is full the function returns NULL and its callers copy into it anyway. See [09-animation.md](09-animation.md) for the buffer layout.
+Each posed model takes jc x 0x40 bytes of bone matrices plus, per LOD set, (LOD set +0x1C) x 0x30 bytes of skinning matrices, from one of three per-frame pose buffers (DynMesh_AllocVerts, 0xE6F00). LOD set +0x1C is the sum of the entry counts of every distinct palette the set's groups use, written by G1M_ComputeMeshPaletteOffsets (0x4FC851; linked sets copy it at 0x4FC8EC). The 0x30 doubles to 0x60 when the set's mode nibble (+0x10) is 1 and the model record's byte +0x61 is 1. The buffers are 4 MiB each in the main mode. When a buffer is full the function returns NULL and its callers copy into it anyway. See [09-animation.md](09-animation.md) for the buffer layout.
 
 ## LOD
 
@@ -232,20 +249,15 @@ The NUNS cloth solver reads a per-LOD skip mask (+0x14) so it only writes the bo
 | Mesh group | not empty | 0x501110 | crash at 0x501150 |
 | Shadow LOD links | renumbered with main groups | 0x4FC690 | crash at 0x4FC920 |
 | Mesh-group skeleton index | 0 or 1 | 0x4FB6D0 | heap overwrite |
+| Unit model manager slots | 16 / 20 / 8 by kind | 0xAEF6C | NULL write, crash |
+| Extra model list (ids 314-394, 2570 up) | 50 | 0xAEF25 | NULL write, crash |
 | Bone points per piece | 16 | 0xB4460 | heap overwrite |
 | Shader registry | 255 | | handle wraps |
 | Shader slot index + base | 0..511 | | heap write, wild call |
 
-## Settled since first publication
-
-- Skeleton +0x1C is the LOD set's total palette-entry count (0x4FC690). The per-frame allocation is joint count x 0x40 plus palette entries x 0x30 (or 0x60).
-- When the 50-slot extra model list is full, vf1 writes through a NULL slot (0xAEF25 / 0xAEF6C) and the game crashes; it does not fail cleanly. The latest read of the list's id boundary gives 314-394 and 0xA0A up; that boundary is being re-checked.
-- The largest stock skeleton has 174 joints, across all 1,909 model entries (2,937 skeletons). That leaves 18 joints of headroom under the 192 limit.
-
 ## Unknown / unproven
 
-- **Unproven:** G1MG sub-section types 3, 4 and 9 and the meaning of types 2, 6, 7 and 8. Reading those cases of G1M_ParseGeometrySections in full would settle it.
+- **Unproven:** what G1MG sub-section types 1, 2, 5 and 7 mean. Their readers and store targets are known (table above), not the meaning of the records. Reading the code that consumes model +0x70, +0x80, +0x58 and +0x48 would settle it.
 - **Unproven:** how much of the 0x19000-byte CPU heap a stock costume uses. Logging the heap cursor after each stock model loads would settle it.
-- **Unproven:** the exact layout of the object at model +0x40. The LOD walkers and the skeleton lookups both start there; the fields between +0x10 and +0x30 have not been mapped in full.
-- **Unproven:** the 50-slot extra list boundary. Reads of the comparisons have given 3083 up, 0xC0A to 0xE09, and most recently 0xA0A up; the low range 314-394 is settled. Reading the comparisons in vf1 (0xAEEA0) again would settle it.
-- **Unproven:** the per-slot model counts (8, 16, 20) by mode are known, but which mode uses which count has not been tied to game modes.
+- **Unproven:** the fields of the model +0x40 objects not listed in the LOD container table. Reading every reader of the LOD set and group records would settle it.
+- **Unproven:** which setting raises the system-config flag (SysCfg_Get() +0x18 -> +0xC bit 4) that gives the unit model manager 8 slots and the smaller model heap. Finding its writer would settle it.

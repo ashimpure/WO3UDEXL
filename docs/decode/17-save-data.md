@@ -8,7 +8,7 @@ Addresses are RVAs (offsets from the start of the loaded exe); they match a dump
 
 The save folder is `Documents\KoeiTecmo\WARRIORS OROCHI 3 Ultimate\SAVEDATA\` (`Save_BuildDocumentsPath`, 0x27C450, CSIDL My Documents). It holds:
 - SAVEDATA.BIN, the whole save;
-- inputmap0.dat and inputmap1.dat, one 0xC0-byte key map per player slot. They are written right after a successful SAVEDATA write (0x282A50) and read back after a load (0x282970); a file whose size is not 0xC0 is reset to defaults.
+- inputmap0.dat and inputmap1.dat, one 0xC0-byte key map per player slot: inputmapN.dat belongs to player N + 1 (format "inputmap%d.dat" with %d = slot, buffer input +0x18 + slot x 8). They are written right after a successful SAVEDATA write (0x282A50) and read back after a load (0x282970); a file whose size is not 0xC0 is reset to defaults. The keyboard binding readers always use slot 0, so inputmap0.dat also holds the keyboard layout.
 
 The save manager is the object at RVA 0xBC4D30 (+0x28 buffer, +0x38 size). A request (0x26F610) with kind 0, 2 or 5 serializes first; a worker thread then saves (0 / 2), loads (1 / 3) or checks (7) through the CWINSaveDataSave / Load / Check classes. `SaveJob_WriteFile` (0x27B9E0) hands the buffer to `SaveFile_Write` (0x274F90), a plain WriteFile plus flush.
 
@@ -55,7 +55,15 @@ The working copy of the same block is at GD+0x33B60; add 0x33B60 to a block offs
 
 | Block offset | Count x size | Meaning |
 |---|---|---|
-| +0x2D20 | 145 x 145 u16 | bond values (working GD+0x36880) |
+| +0x08 | 42 bits | story flag bits (read by 0x25F960; a new game sets bits 0, 1, 2 and 30) |
+| +0x10 | bits | BGM unlock bits for ids below 0x11D except 0xB8-0xD6 and 0xE2-0xEA (0x25FA70; a new game sets 0-2) |
+| +0x10DC | 0xB96 bits | bit set read by 0x25F410 (a new game sets 2903-2908) |
+| +0x125C | u32 | play time |
+| +0x1260 | u32 | lifetime KOs |
+| +0x1378 | u32 | pooled EXP |
+| +0x137C | u32 | gold |
+| +0x1380 / +0x19E8 / +0x2050 / +0x26B8 | 410 x u32 each | per-stage bests: KOs, clear time (starts at 216,000 frames), party EXP, gold; written by `BattleResult_Compute` 0x30AB20 |
+| +0x2D20 | 145 x 145 u16 | bond values (working GD+0x36880); every pair starts at 0 and only `Bond_Add` 0x252BB0 raises it |
 | +0xD162 | u16 | story chapter 0-5 |
 | +0xD258 | 150 x u32 | per section |
 | +0xD4B0 | 150 x u16 | per section |
@@ -64,7 +72,12 @@ The working copy of the same block is at GD+0x33B60; add 0x33B60 to a block offs
 | +0xDAA0 | 0x27 x u32 | bond conversation seen bits (1,221) |
 | +0xDC1A | 0x4C5 x u8 | bond conversation cooldowns |
 | +0xE0E2 / +0xE0EC | 5 x u16 each | saved camp list rows |
+| +0xD5DC | u16 | second currency (cap 999) |
+| +0xD5DE | | set to 30 at a new game |
 | +0xE110 | struct | covers the story clear bits (working GD+0x41C70) |
+| +0xE7B0 | | lifetime gold |
+
+A new game is seeded at the end of `GameData_LoadEntry32` 0x247000: the working block is zeroed, the bits above are set, stage 0's clear value becomes 1, and characters 30, 47 and 101 are unlocked (0x251E00).
 
 The rest of the block (header, a 0x427 x u32 array at +0x34, lists from +0xE144) has a known element layout but no named meaning.
 
@@ -138,7 +151,9 @@ The load path recognises two foreign save sizes:
 | 1 | 0xDB955 | `SaveImport1_Run` 0x24D7E0 -> 0x24D450 | 0x11011200 | Warriors Orochi 2 (RTTI OO2_*) |
 | 2 | 0x74B49 | `SaveImport2_Run` 0x251BC0 -> 0x251830 | 0x12052000 | Warriors Orochi 2 Special (RTTI OO2SP_*) |
 
-Both use the same element stream as the progress serializer. Top-level order: Magic, a large struct block, a second block, 149 records of 0x40, then a u32. Their per-record shape is one 0x9AC (kind 1) or 0x9C8 (kind 2) record: small fields, 300 x u16, 38 bytes, 100 records of 18 bytes; kind 1 has one extra u16. The kind 2 importer parses the file and frees it without applying anything. On success the load path commits.
+Both use the same element stream as the progress serializer. Top-level order: Magic, a large struct block, a second block, 149 records of 0x40, then a u32. Their per-record shape is one 0x9AC (kind 1) or 0x9C8 (kind 2) record: small fields, 300 x u16, 38 bytes, 100 records of 18 bytes; kind 1 has one extra u16.
+
+Neither importer applies anything. Both parse into a temporary heap object (0xDB960 / 0x78888 bytes), store one byte back onto itself (0x24D92B) and free the object; their sub-serializers touch no globals. The dispatcher 0x248810 then only calls `Progress_Commit` 0x248C60 and the volume apply 0x49D4C0, so the load path commits the current state. No imported field reaches game data, and the field maps (and the 149-record list) have no effect in this build.
 
 ## Keying summary
 
@@ -173,15 +188,10 @@ Both use the same element stream as the progress serializer. Top-level order: Ma
 | Shorter rewrite | | old tail stays in the file |
 | inputmap files | 0xC0 bytes | other sizes reset to defaults |
 
-## Settled since first publication
-
-- inputmapN.dat holds the key map for player slot N.
-- The old-save importers read their files but apply nothing to the current save.
-
 ## Unknown / unproven
 
-- Field meanings of most of the progress block, the profile block's first 0x14 bytes, the 0x2E4 block, the 100-byte raw block and the 5 x u32 block.
-- **Unproven:** what the 150 x 4 records at the Gauntlet block +0x79E (file 0xD8716) hold; no reader was found, so their keying is open.
-- The 1022-byte array at Gauntlet block +0x2EC and the 128 bytes at +0x70A.
+- Field meanings of the progress block not listed in its table (the per-section arrays, most of the header and the 0x427 x u32 array at +0x34, the lists from +0xE144), the profile block's first 0x14 bytes, the 0x2E4 block, the 100-byte raw block and the 5 x u32 block.
+- **Unproven:** what the 150 x 4 records at the Gauntlet block +0x79E (file 0xD8716) hold. Each record is u8, u8, u16 (serializer 0x2656D0); only the constructor, destructor, `GauntletProgress_Reset` (zeroes 600 bytes), `Save_Serialize` and the whole-block commit and rollback copies touch them, so their keying is open. A write watch during a Gauntlet run, or a save diff after Gauntlet play, would settle it.
+- **Unproven:** what the 1022-byte array at Gauntlet block +0x2EC and the 128 bytes at +0x70A hold. `SaveBlk79E_Serialize` 0x264D40 writes both as plain byte arrays, and no reader exists in the listed functions or the leaf code (the only hits in that range are the owned-tactics reads at +0x6EA). The same write watch or save diff would settle it.
 - Which of the two Customize stores (20 or 30 slots) is own data and which is downloaded.
 - What the per-character rank bytes at character block +0xD2 / +0xD3 count (thresholds 0, 1000, 2200, 3640, 5360, 7430, 9910, 12890).

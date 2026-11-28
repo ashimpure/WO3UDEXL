@@ -29,8 +29,8 @@ XL items go through the XL reader (0x2703D0) first. Several loaders stop at a fi
 | 1 | 91 x u8 | +0x42758 | only byte 0 is copied (a default flag) |
 | 2 | 150 x 160 | +0x51740, stride 0x628 | character master table |
 | 3 | 1400 x 18 | +0x8B2B8, stride 0x48 | weapon table |
-| 4 | 100 x 6 | +0xA3C80 | weapon type table (CAllWeaponTypeData); the loader copies 120 byte pairs |
-| 5 | 94 x 7 | | not unpacked by the loader |
+| 4 | 100 x 6 | +0xA3C80 | weapon type table (CAllWeaponTypeData); the loader ignores the 6-byte rows and copies the first 240 bytes as 120 byte pairs (see below) |
+| 5 | 94 x 7 (u16, s16, s16, s8) | | not unpacked by the loader |
 | 6 | 16 x 23 | +0xA47C8, stride 0x20 | animal / mount data; fields 0-2 become actor stats |
 | 7 | 73 x 2 | +0xA49D0 | skill table: effect id and value slot |
 | 8 | 145 x 9 u16 | +0x1450C8, stride 0x134 | bond partner lists |
@@ -50,6 +50,10 @@ XL items go through the XL reader (0x2703D0) first. Several loaders stop at a fi
 
 Fixed loader counts: units 0x89E, characters 0x96, weapons 0x578, item 4 0x78 pairs, item 6 0x10, item 7 0x49, bonds 0x91 x 9, item 16 0x11D.
 
+Item 4 in stock data is 100 rows of 6 bytes (u16, u8, u8, u16). The loader runs 120 times, copying 2 bytes from the XL body and advancing 2 bytes each time, into GD+0xA3C88 + i x 0x18 (+8 = index). It therefore reads rows 0-39 as 120 byte pairs. No code touches GD+0xA3C80..0xA3C9F besides the constructor (0x246F46) and the loader (0x2475C0), so the in-memory copy has no known reader.
+
+Item 5 (stock: 94 rows, for example 300, -1, -1, 2) is skipped: the loader goes from item 4 to item 6. `GameData_LoadEntry32` is the only code found that loads file 32, and it frees the buffer at its end.
+
 The game-data constructor (0x2466E0) gives each block a class: CAllUnitTypeData (+0x18), CCommonData (+0x33B60), CSaveCommonData (+0x42760), CAllMusouBushouData (+0x51738), CAllWeaponData (+0x8B2B0), CAllWeaponTypeData, CAllAnimalData, CAllSkillData, CSuspendData (+0xA50B0), CBond (+0x1450C0), CItemData, CMissionFix, CMissionDefine, CBGMSourceData (+0x34A450).
 
 ## Unit table (item 0)
@@ -59,6 +63,20 @@ The game-data constructor (0x2466E0) gives each block a class: CAllUnitTypeData 
 - Rows 0-144 are the playable characters in section order (136-144 are the later additions, Xu Shu to Sophitia).
 - Fields include name, voice, model, moveset, life, parameters, jump, speed, behaviour level, weapon (a weapon-table row) and costume. Model and moveset are independent fields; 15 stock characters use another model's moveset.
 - Officer tests treat unit types below 0x60E as officers; generic officers are ids 150..0x60D.
+
+Row loader 0x26A900 places the file fields in the 0x30-byte record:
+
+| Record offset | File field | Meaning |
+|---|---|---|
+| +0x00 | | u32 row index |
+| +0x04..+0x24 | f0-f16 (u16) | f5 / f6, f7 / f8, f9 / f10 and f11 / f12 are four stat pairs; in officer rows the second value is the first + 588 (98 levels x 6). f16 is the rank (0 / 3 / 5 / 7) |
+| +0x1C, +0x1E, +0x20 | f13, f14, f15 | tenths turned into actor floats by Unit_InitNormal 0x38C50: f13 / 10 clamped to 0..50 -> actor +0x1C0, f14 / 10 capped at 50 -> +0x1B8, f15 / 10 capped at 25 -> +0x1BC (f11 feeds the +0x198 block) |
+| +0x26 | f17 (u8, 0-23) | value 1 makes the unit spawn (0x1D9600) use 100.0 instead of 20.0 |
+| +0x27 | f18 (u8) | AI type |
+| +0x28 | f19 (u8) | mount kind (0xFF = none; 12-units-and-ai.md) |
+| +0x2A | f20 (u16) | weapon row |
+| +0x2C | f21 (u8, 0-9 in stock, 2,188 rows 0) | model variant: stored at actor +0x4C next to the model id (+0x48) and passed to the model lookup 0x5F7C0 (from 0x3BB90) |
+| +0x2E | | runtime flags (u16) set by 0x26B2F0; bit 0 = named (name id below 0x61C or 0x708-0x76B, not 0x616; names 0x319 / 0x63F / 0x643; rows 0x337-0x339) |
 
 ## Character master table (item 2)
 
@@ -103,7 +121,7 @@ Not a pack item. Each of 145 officers has a 0x6C0-byte store at GD+0x1DAD90 + of
 
 `GauntletTactics_Load` (0x2643A0) loads archive file 14283 and memcpys its two parts using the file's own sizes, with no cap:
 - part 0 to GD+0x35B700: 256 tactic records of 0xA6. Row index = tactic id = s16 +0. Rows 0-79 are used; 80-255 are placeholders. Names are text 0x37C1 + id.
-- part 1 to GD+0x365D00: 128 sub-records of 0x22, s16 +0 = row id.
+- part 1 to GD+0x365D00: 128 per-slot ability records of 0x22, s16 +0 = row id. A tactic points to one through +0x86 (getters 0x2ACF0, 0x90E50). Each row holds an s16 scale at +4 and up to three (kind, value, value) effects of 8 bytes from +6, plus an s16 at +0x1E; the effects apply to units in Gauntlet only (details in 12-units-and-ai.md).
 
 | Tactic record offset | Meaning |
 |---|---|
@@ -126,7 +144,9 @@ An enlarged file 14283 overflows part 0 into part 1 and then the memory after GD
 |---|---|---|---|
 | 14284 | 160 x 0x14 | +0x366E00 | stage rows (+6 / +8 pick the start area level) |
 | 14291 | 200 x 0x0E | +0x367A80 | pool records; the first 100 fill 96 cell lists |
-| 14285 | 100 x 0x22 | +0x368570 | |
+| 14285 | 100 x 0x22 | +0x368570 | Gauntlet missions: +2 type (1 KO a unit type, 2, 3 capture points), +4 target; the active mission index is at GD+0x3705AE (< 100) and progress counts in team block +0x1950 |
+
+For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO of the unit type at +4 when the row type is 1, `ScnPoint_Capture` 0x1AC140 raises it on a point capture for type 3, and 0x250080 handles type 2.
 
 ## Growth and EXP
 
@@ -140,7 +160,7 @@ An enlarged file 14283 overflows part 0 into part 1 and then the memory after GD
 
 `AlchemyRecipes_Load` (0x2573E0) loads archive file 14119, two XL sheets, into the recipe table (pointer at RVA 0xBC4D40):
 - sheet 0: reads exactly 145 (0x91) rows of 0x12 bytes, whatever the sheet holds (the stock sheet has 150; rows 145-149 are -1);
-- sheet 1: reads 26 (0x1A) rows into table +0xA32 (item alchemy).
+- sheet 1: reads 26 (0x1A) rows into table +0xA32 (= 145 x 0x12) with the same row reader (0x257080) and the same 12 field types as sheet 0. It is item (accessory) alchemy for item ids 32-57: `CItemAlchemyWin` vf5 0x43AEE0 and 0x43B410 use row = item id - 0x20 (below 0x1A), +2..+8 material ids, +0x0E gold (from GD+0x34EDC) and +0x10 second currency (GD+0x4113C). All 32 stock rows are placeholders (ids 32-63, no materials).
 
 | Sheet 0 offset | Meaning |
 |---|---|
@@ -155,9 +175,10 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 ## Bonds
 
 - Partner lists: item 8, 145 rows x 9 u16 at GD+0x1450C8 (stride 0x134). The Bonds Info special relations list reads the first 9 of a row.
-- Bond matrix: 145 x 145 u16 at GD+0x36880 (index a x 0x91 + b), committed copy GD+0x45480. Rank 0 up to 332, rank 1 333-665, rank 2 above 665 (`Team_PairBond`, `Bond_Rank` 0x25F5E0).
+- Bond matrix: 145 x 145 u16 at GD+0x36880 (index a x 0x91 + b), committed copy GD+0x45480. Rank 0 up to 332, rank 1 333-665, rank 2 above 665 (`Team_PairBond`, `Bond_Rank` 0x25F5E0). No data seeds it: a new game zeroes the whole working progress block (memset GD+0x33B60, 0xEBF8 bytes) and copies it to the committed copy, so every pair starts at 0. The only writer is `Bond_Add` 0x252BB0 (clamped to 0-999, writes both a,b and b,a), called from battle and camp code (0x3029B0, 0x307AC0, 0x315820, 0x3EFA80, 0x3F01C0).
 - A 150-byte bond-item table at GD+0x369308 lies inside the Gauntlet block.
 - Camp tables: 14103 (222 camp events), 14106 (1,221 bond conversations), companions 14104 / 14105 and 14107 / 14108, and 14102 (145 four-byte entries, one per character). See file 15 for how the camp reads them.
+- File 14102 gives each character's camp idle motion. 0x45FB60 loads it into camp event data +0x14E0 (145 x {u16, s8, s8}); 0x462590 plays motion u16 + 700 on a camp actor in state 3 (rows below 0x91; -1 = none). Stock values are 35, 41, 47 and 53; both s8 are 0 or 1.
 
 ## Other per-character and story files
 
@@ -190,16 +211,11 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 | Level | 99 | EXP stops |
 | BGM ids | 0x11D (285) | |
 
-## Settled since first publication
-
-- Nothing fills the bond matrix at a new game: it starts at zero, and Bond_Add 0x252BB0 is its only writer.
-
 ## Unknown / unproven
 
-- Item 5 is not unpacked by the loader; another reader is not ruled out.
-- Item 1 beyond byte 0, and how item 4's 6-byte rows map onto the 2-byte loader stride.
+- Item 5 (94 x 7) is not unpacked by the loader, and the only load of file 32 frees the buffer afterwards; no other reader was found, but one is not ruled out.
+- Item 1 beyond byte 0.
 - Which of the four stats is attack, defence, life or Musou; the exe has no labels.
-- Meaning of tactic part 1 (128 x 0x22, probably tactic skill / ability rows).
-- Meaning of item 10's three values, file 14102's per-character value and file 14285's rows.
-- The full field layout of the unit table and the meaning of the 16 / 11 split in the weapon store.
-- **Unproven:** the recipe sheet 1 field layout (stock sheet has 32 rows, ids 32-63).
+- Meaning of the tactic part 1 effect kinds and of fields +4 and +0x1E (12-units-and-ai.md).
+- Meaning of item 10's three values, of the two flag bytes per character in file 14102 (no reader of camp data +0x14E2 / +0x14E3 found), of mission type 2 in file 14285 and of its other fields.
+- Readers of the actor floats that unit table f13-f15 feed (+0x1C0, +0x1B8, +0x1BC), the meaning of f17, and the 16 / 11 split in the weapon store.

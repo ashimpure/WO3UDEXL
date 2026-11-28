@@ -11,8 +11,8 @@ Addresses are RVAs (offsets from the start of the loaded exe). "Game data" means
 | Layer | Global | What it is |
 |---|---|---|
 | Steam glue | Steam context at 0xBAFF18 | Direct Steamworks calls: callbacks, stats, achievements, overlay |
-| ktol core | context at 0xBC1318 (0x58 bytes) | Koei Tecmo online library: allocators, module list, error state |
-| ktol Steam back end | context at 0xBC1358 | Leaderboards (CLeaderboards) and Remote Storage / UGC (CRemoteStorage) |
+| ktol core | pointer at 0xBC1318 to a heap context (0x58 bytes) | Koei Tecmo online library: allocators, module list, error state |
+| ktol Steam back end | pointer at 0xBC1358 to a heap context | Leaderboards (CLeaderboards) and Remote Storage / UGC (CRemoteStorage) |
 | TUS manager | CTusManager at 0xBD4970 | Title user storage: customize slots, ranking lists, shared Gauntlet records |
 | Net system | object at 0xBED930 | Lobbies, peers and game packets for online Duel and Gauntlet |
 
@@ -28,7 +28,7 @@ The Options and briefing menus can open a Steam overlay web page (0x3225B0, thro
 
 ## ktol core
 
-The core context (0xBC1318) holds three heap alloc / free pointer pairs, a list of modules (0x48-byte nodes: id, three callbacks, a tick) and an error code at +0x38 with a detail at +0x3C. A new error overwrites the old one only while the detail is 0. Context +0x50 defaults to 6 and the game sets 5.
+The core context (0xBC1318) holds three heap alloc / free pointer pairs, a list of modules (0x48-byte nodes: id, three callbacks, a tick) and an error code at +0x38 with a detail at +0x3C. A new error overwrites the old one only while the detail is 0. Context +0x50 is set to 6 by KtolCore_Init (0x6B72AF) and to 5 by the setter 0x6B71D0, which the net start code (0x2FC400, call at 0x2FC5D5) and the Duel online frame (CDuelOnlineFrame vf13 0x3B60A0) call. The context pointer is read only inside 0x6B6D00..0x6B7400, and its getter's only caller (0x6B7390) discards the result.
 
 | Function | RVA |
 |---|---|
@@ -68,15 +68,29 @@ CTusManager is built at start-up (0x27C800):
 | +0x08, +0x0C | Two dwords, 0 |
 | +0x10 | Five 0x28-byte request slots (first byte 0xFF = empty) |
 | 0xBD4ABC | Three 0x6168-byte slot objects |
-| near 0xBE6EF8 | 300 records of 0x40 |
-| 0xBEBA3C | 100 records of 0x34 (a ranking list) |
+| +0x12588 (0xBE6EF8) | 300 records of 0x40: the browse list of downloaded Musou Battlefield slots |
+| +0x17088 | Browse list count and ranking state |
+| 0xBEBA3C | 100 records of 0x34 (a ranking list, shown by the Duel online screen) |
 | 0xBECE9C | 100 records of 0x18 (rows around the player's own entry) |
 
-The local file is `STORAGE.DAT`, 0x12438 bytes = the three 0x6168-byte slots. TusStorage_LoadLocal (0x27E400) reads it and converts the stored names between UTF-16 and UTF-8 for the chosen slot. TusStorage_Sync (0x27EFB0) is the online side of the same data. The slot routine at 0x27FAC0 uploads STORAGE.DAT to leaderboard 2. TusMgr_Update (0x27DEB0) drives the request ring and returns 0 busy, 1 done or 2 error; on an empty ring it returns 1, so a wait for a request that was never queued ends at once and reports success.
+The local file is `STORAGE.DAT`, 0x12438 bytes = the three 0x6168-byte slots. TusStorage_LoadLocal (0x27E400) reads it and converts the stored names between UTF-16 and UTF-8 for the chosen slot. TusStorage_Sync (0x27EFB0) is the online side of the same data, and it only downloads: it walks the board (0x6B8040), reads entry details (0x6B7CE0) and downloads other players' STORAGE.DAT files (0x6B7C00, 0x12438 bytes into 0xE14AB0). It never calls the upload routine 0x6B8180, whose only callers are TusMgr_Update (0x27E136, 0x27E235) and the slot routine at 0x27FAC0, which uploads STORAGE.DAT to leaderboard 2. Downloads also come from 0x27F880 and TusMgr_EnumStep.
 
-The ranking readers are four-state machines. TusMgr_EnumStep (0x27FCA0) fills up to 100 rows of {two values, 8-byte id, 0x21-byte name}; TusMgr_EnumNearStep (0x2802A0) asks for a window of rows centred on the player's own entry.
+Case 4 of TusStorage_Sync adds one browse record per downloaded slot whose language byte (+0x6155) matches the game, at CTusManager +0x12588 + n x 0x40 (n = global 0xC074F0):
 
-Case 7 of TusMgr_Update reads `UNLIMITED_INVASION` data into a 0x944-byte static buffer at 0xE27020, with the size taken from the queued request (+0x28).
+| Offset | Field |
+|---|---|
+| +0x00 | Slot header (u16) |
+| +0x02, +0x03 | Bytes |
+| +0x08 | Date (mktime of the slot's date fields) |
+| +0x10 | Uploader SteamID |
+| +0x18 | Uploader name (0x21 bytes) |
+| +0x3C | Board entry index |
+
+Case 5 stores the count at +0x17088 and sorts the list (comparator 0x27C7D0). The Customize online window code reads it (0x374860, 0x375230). This is a stock bug, reachable online only. The n < 300 test runs before case 4, and case 4 then adds up to 3 records with no test, so n can reach 302 and records 300-301 overwrite +0x17088 onward (the count and the ranking state). TusMgr_Update (0x27DEB0) drives the request ring and returns 0 busy, 1 done or 2 error; on an empty ring it returns 1, so a wait for a request that was never queued ends at once and reports success.
+
+The ranking readers are four-state machines. TusMgr_EnumStep (0x27FCA0) fills up to 100 rows of {two values, 8-byte id, 0x21-byte name}; TusMgr_EnumNearStep (0x2802A0) asks for a window of rows centred on the player's own entry. The Duel online screen shows the 100-row list: CDuelOnlineFrame vf1 (0x3B60F0) calls 0x3B7690, the only other reader of the row count (+0x18510), which adds rows +0x170C0 + i x 0x34 (i clamped to 0-99) to the list window at frame +0x35300.
+
+Case 7 of TusMgr_Update reads `UNLIMITED_INVASION` data into a 0x944-byte static buffer at 0xE27020, with the size taken from the queued request (+0x28); the download loop 0x6B84E0 writes up to that size. The buffer ends 0xBC bytes before the decompression context at 0xE27A20. The only kind-7 queuer is 0x42B0A0. It serializes the share record into a 0x1400-byte archive (0x42B430) and passes the returned size. GauntletShareRec_Serialize (0x2676D0) has only fixed-count loops and always writes exactly 0x944 bytes (a u32, 5 rival records of 80 bytes, the 1950-byte Gauntlet block, 2 bytes and 4 dwords), so every record the game builds fits. GauntletRival_LoadRecord (0x1AF400) also uses a 0x944-byte archive.
 
 ## Net system and packets
 
@@ -94,7 +108,7 @@ Online, Net_SendSync builds a CPacketArchive and serialises one packet class by 
 | 0x13 | CPacketKeySync |
 | 0x19 | Gauntlet / Duel set (CPacketUnlMiasmaArmy, CPacketUnlConstSync, CPacketStart, CPacketDuelPlayerInfo) |
 
-Kinds 3, 4, 7-10, 0x11, 0x12 and 0x14-0x17 go through helpers. The packet factory table has 0x80 slots; type 0x33 has no factory. Packet field layouts were not decoded.
+Kinds 3, 4, 7-10, 0x11, 0x12 and 0x14-0x17 go through helpers. The packet factory table is CPacketHandler (global 0xBED930) +0x08, 0x80 slots, filled by NetPacketHandler_Init (0x2FD150); type 0x33 has no factory. Packet field layouts were not decoded.
 
 ## What gets uploaded
 
@@ -125,15 +139,8 @@ All of these are stock and online only:
 | Duel ranking list line | 0x3B1D80 | Leaderboard name printed without a bound into a 128-byte stack buffer |
 | Downloaded battlefield | | A 0x6168 slot is written raw into game data +0x15A788; unit ids and slot codes inside are trusted |
 
-## Settled since first publication
-
-- ThreadUpdate / ThreadRegister are created at battle start by 0x457330 and are not part of the network code (see file 01).
-- The request kind 7 queuer 0x42B0A0 accepts sizes up to 0x1400 bytes, but the game's own serializer (0x2676D0) always writes exactly 0x944, so the game's own records never overrun the 0x944-byte invasion buffer at 0xE27020. Data from elsewhere with a larger size would.
-- All TUS uploads go through one function, 0x6B8180.
-- The 300-record TUS cap is checked before up to 3 records are added at a time.
-
 ## Unknown / unproven
 
-- **Unproven:** the meaning of the 300 x 0x40 TUS records and of ktol context +0x50. Reading their writers would settle it.
-- **Unproven:** the packet field layouts, and the bound check of the packet factory lookup. A read of each packet class's serialise method and of the factory lookup would settle it.
-- **Unproven:** which screen shows the 100-row ranking list. Finding the window that reads the 0x34-byte records would settle it.
+- **Unproven:** the reader of ktol context +0x50 (6 at init, 5 when online play starts). No read of +0x50 exists where the context pointer is used (0x6B6D00..0x6B7400), and the pointer is never copied out of ktol core, so a reader would need a computed address. A memory read watch on the field during online play would settle it.
+- **Unproven:** the packet field layouts. A read of each packet class's serialise method (vtable slot 3) would settle it.
+- **Unproven:** the bound check of the packet factory lookup. No static code indexes CPacketHandler +0x08 by a type: idiom scans of the whole image, the decompiled code, the factory functions (no reference besides the init store), the 18 references to 0xBED930 and the three functions that take it as `this` (0x2FC400, 0x2FC6B0, 0x2FC810) all came back empty. Received packets may be created without this table. Tracing a received buffer from the ktol Steam back end (the ReadP2PPacket wrapper) to the code that creates the packet object would settle it.

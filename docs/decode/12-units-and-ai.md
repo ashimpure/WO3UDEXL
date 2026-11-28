@@ -115,14 +115,18 @@ Unit groups: 128 records of 0x128 at world +0xA8, five member slots each. In Gau
 
 Member slots (+0x24) hold officer record ids below 0x25C. Roster_FindByMember 0x94950 skips groups whose group[0] is 0x100 or more (other than 0xFD..0xFF).
 
+All three allocators (Group_ResetForMember 0x94070 for the player, 0x94290 and 0x94560 for enemy groups) first call Roster_FindByMember. If that finds no group they walk the 128 records for a free one (group[0] of 0x100 or more and not 0xFD..0xFF; -1 after construction). When all 128 are taken they return at once: no group is set up, Group_SetLeader is not called, and the unit has no group. Group_IndexOfUnit 0x949C0 then returns -1, and its callers (0x2AAF0, 0x7C9A0) skip the unit. Nothing is overwritten.
+
 The tactic table is file 14283, loaded by GauntletTactics_Load 0x2643A0 to game data +0x35B700. It copies both parts with the file's own sizes and no cap.
 
 | Part | Rows x size | Contents |
 |---|---|---|
 | 0 | 256 x 0xA6 | tactic records; s16 +0 = row index = tactic id. +0x02 five formation slots (2 x s16 each); +0x16 five slot entries of 0xC; +0x52 five x 10 per-slot stat factors; +0x98 s16 kind 0..2 (-1 unused); +0x9A three (kind, value) s16 bonus pairs |
-| 1 | 128 x 0x22 | sub-records, s16 +0 = row id |
+| 1 | 128 x 0x22 | per-slot ability records, s16 +0 = row id (see below) |
 
-Rows 0..79 are used in stock data and rows 80..255 are placeholders (+0x98 = -1). The Gauntlet progress block at game data +0x3692B8 holds 256 x u16 tactic EXP at +0xEC (one per tactic). Readers include Unit_GetDuelRec 0x2ACB0 (index group[0]), Member_RebuildStats, CharBonus_Value 0x265480 (bonus pairs scaled by tactic level) and the tactic list windows.
+Rows 0..79 are used in stock data and rows 80..255 are placeholders (+0x98 = -1).
+
+A tactic points to a part-1 row through its record +0x86, indexed from the slot entry (+0x16 + slot x 0xC), read by the getters 0x2ACF0 and 0x90E50. A part-1 row holds +0 id, +4 an s16 used as a scale (0x919B0), three effect entries of 8 bytes from +6 (kind s16 at +6 + 8k, values at +8 + 8k and +0xA + 8k) and an s16 at +0x1E. The consumers run only in Gauntlet (mode bit 32): 0x95FE0 takes the largest kind-9 value over four unit lists, 0x95F20 returns the kind-0xC value, and 0x91440 / 0x919B0 are stat code. The Gauntlet progress block at game data +0x3692B8 holds 256 x u16 tactic EXP at +0xEC (one per tactic). Readers include Unit_GetDuelRec 0x2ACB0 (index group[0]), Member_RebuildStats, CharBonus_Value 0x265480 (bonus pairs scaled by tactic level) and the tactic list windows.
 
 ## The two AI systems
 
@@ -162,7 +166,21 @@ Each frame AI_UpdateUnitClassic releases dead units, counts down the stun timer,
 
 Action words come as bit pairs n and n + 27 (request and edge): 0x8000001 attack, 0x10000002 second attack button, 0x20000004 musou, and others. AI_PickEngageAction 0xF11A0 rolls engage actions from the rank table at AI manager +0x648D8 (row = (rank x 4 + tier) x 0x10, tier = level / 5 capped at 3). It caps simultaneous attackers per target with a list on the target record (+0x30, count +0x3C, capacity +0x38; the tree version refuses at 8).
 
-The AI level comes from AI data: file 14128 gives an s16 range at +0x64A / +0x64C and the row is low + (high - low) x skill / 14, so there are 15 levels. AI_LoadData 0x14E760 loads files 14120..14128, 14294 and 14295 into fixed slots of AI data and copies pack entries 0x372C / 0x372D / 0x37D6 by file size, so an enlarged pack overruns those slots.
+The AI level comes from AI data: file 14128 gives an s16 range at +0x64A / +0x64C and the row is low + (high - low) x skill / 14, so there are 15 levels. AI_LoadData 0x14E760 (called from 0x1BD52A) loads files 14120..14125, 14127, 14128, 14294 and 14295 into fixed slots of the AI object at 0xBC2BD0 and copies pack entries 0x372C / 0x372D / 0x37D6 by file size, so an enlarged pack overruns those slots. File 14126 is not loaded there.
+
+| File | Destination in the AI object |
+|---|---|
+| 14120, 14122 | Heap buffers at +0x628 / +0x630, sized from the file table |
+| 14121 | +0x678 (32 bytes) |
+| 14123 | +0x698 (40 bytes) |
+| 14124 (pack) | +0x1214, +0x125C, +0x129C, +0x135F + k x 0x2C0, +0x355E, +0x365E |
+| 14125 | +0x2EDF and +0x317E (32 x 0x21) |
+| 14127 | +0x6C0 (0xB54 bytes) |
+| 14128 | +0x638 (64 bytes) |
+| 14294 | +0x3A1E |
+| 14295 | Heap buffer at +0x43E0, plus +0x43E8..+0x4411 |
+
+Readers through the global: the AI module 0x109D50..0x10ECA0 plus 0x13A7C0, 0x146F30 and 0x14D860 read the 14128 fields, 0x10ABC0 and AI_ActionWeights 0x14DED0 the 14125 records, 0x10E630, 0x10E8B0 and 0x146F30 the 14124 data, and 0x1BE360 the two heap buffers and 14295.
 
 ### Behaviour trees (Gauntlet)
 
@@ -203,9 +221,9 @@ The unit move records are AI manager +0x6300 + id x 0xC0 (604 records): +0xA0 bi
 3. Officers send soldiers out through 0x1B7450, called from Officer_ReinforceTick 0x1B7900 and OfficerSlot_SquadSweep 0x1B7E70 when a slot's spawn bits are still clear.
 4. 0x1D9600 spawns a whole group in formation; its count is capped at 0x90.
 
-Formations come from files 39 and 40, read at boot by Formation_LoadTables 0x228900 into a static array of 12 records of 0xA0 at RVA 0xC76E30 (Formation_Get 0x228850). Each record has 10 x and 10 z offsets in units of 100 (clamped to -30..30) and 10 slot values below 6. File 39 fills records 0..2 and file 40 fills records 3 onward with no count check, so file 40 must have at most 9 rows.
+Formations come from files 39 and 40, read at boot by Formation_LoadTables 0x228900 into a static array of 12 records of 0xA0 at RVA 0xC76E30 (Formation_Get 0x228850). Each record has 10 x offsets (s32, +0x00) and 10 z offsets (s32, +0x28) in units of 100, clamped to -30..30, then 10 slot values at +0x50 (s32; a value of 6 or more becomes -1, and records from file 39 get -1 throughout), then +0x78..+0x9F copied raw. All four Formation_Get callers (0x1D9600, 0x112950, 0x1BA6B0, 0x1BA2A0) read only the x and z offsets, and nothing else addresses the table. File 39 fills records 0..2 and file 40 fills records 3 onward with no count check, so file 40 must have at most 9 rows.
 
-Every 6 frames one of 20 formation-guard records (0x24 bytes at AI manager +0x3C040) is reset to defaults. Those records store 0x25C, 0xB4 and 0x1E as packed "none" values.
+Every 6 frames one of 20 formation-guard records (0x24 bytes at AI manager +0x3C040) is reset to defaults. Each record holds four u16 triples (0x25C, 0xB4, 0x1E) at +0x00..+0x17 and an "active" qword at +0x1C. A scan of every instruction addressing +0x3C040..+0x3C30F (22 sites) finds only the constructor, destructor, suspend save and restore, the 6-frame reset (only when +0x1C is non-zero) and AI state 41, which writes the same defaults. No code reads the triples or sets +0x1C, so an AI slot of 180 cannot collide with the 0xB4 there.
 
 ## Mounts and horses
 
@@ -214,7 +232,11 @@ Mount_Call 0x69E90 is the shared input step (vf7) of every controllable actor cl
 - if the unit's own mount (actor +0x4B8, an animal slot below 100) exists and is free, the engine calls it back by writing the rider's id into the animal AI record (AI manager +0x38500 + slot x 0x80);
 - otherwise, on foot with no mount slot held, it spawns a new mount beside the unit. The kind comes from team +0x1624: 0 -> kind 8, 1 -> 7 (horses), 2 -> 0xD, 3 -> 9 (elephants).
 
-Animal_Alloc 0x336F0 hands out the 100 animal slots. It accepts character ids below 0x96, 0x96..0x60D, and the horse ids 0x7C2..0x7C3. It first reuses a free slot that already holds the same character, else takes the first empty one, and returns unit number 0xB4 + slot. Kinds 0..8 build CActHorse, 9 and 13 CActElephant, 14 CActFalcon; all get a reins attachment at +0x490. The animal AI record index is actor +0x60 - 0xB4. Animal_SpawnRiderless 0x3A8C0 places riderless mounts for stage set-up and event scenes.
+Animal_Alloc 0x336F0 hands out the 100 animal slots. It accepts character ids below 0x96, 0x96..0x60D, and the horse ids 0x7C2..0x7C3. It first reuses a free slot that already holds the same character, else takes the first empty one, and returns unit number 0xB4 + slot. Kinds 0..8 build CActHorse, 9 and 13 CActElephant, 14 CActFalcon; kinds 10..12 and 15 have no animal class and Animal_Alloc builds nothing for them. All built animals get a reins attachment at +0x490.
+
+The mount kind comes from unit table field f19 (record +0x28, read by 0x1D0FB0; 0xFF = none) or from the team choice (0x23E880). Mount_Spawn 0x3C220 stores the kind at actor +0x4EC and sets the actor class at +0x1D8: 0x14 for kind 9, 9 for 10, 8 for 11, 10 for 12, 0x15 for 13, 0x16 for 14, 0x13 otherwise. So kinds 0..8 are horses (class 0x13), 9 and 13 elephants (0x14 / 0x15) and 14 the falcon (0x16, also spawned directly at 0xAAC60). The model per kind is CAllAnimalData (entry 32 item 6) field f6 at game data +0xA47D4 + kind x 0x20 (read at 0x3A5D0): kinds 0..15 give models 140..154, then 140. The moveset is 0xAC for kinds 0..8, else kind + 0xA4. Stock unit table f19 values: 0 (820 rows), 1 (451), 2 (143), 3 (91), 4 (346), 5..8 (1-2 rows each), 9 (rows 41 and 59), 0xFF (347).
+
+The nine horse kinds form three tiers in CAllAnimalData: kinds 0..4 share one stat set (200, 90, 160, 10, 180, 10) and differ in f7 (0..4), kinds 5 and 6 a better set (220, 90, 160, 20, 190) with f8 = 0 / 1, and kinds 7 and 8 the best (260, 90, 160, 100, 200); f10 is 3000 for kinds 0..4 and 10000 for 5..8. Team choices 0 and 1 give kinds 8 and 7. The animal AI record index is actor +0x60 - 0xB4. Animal_SpawnRiderless 0x3A8C0 places riderless mounts for stage set-up and event scenes.
 
 Riding links: rider +0x390 = mount, mount +0x3A0 = rider. Actor +0x2E8 is the paired-attack partner. Mount type byte +0x4EC: 7 and 8 use a 210-unit body ellipse, the rest 160; 9 can stand riderless. Mount movesets must keep motion ids 5, 0x14B and 0x1CE.
 
@@ -266,7 +288,8 @@ Other pools shared by all units:
 | Per-character sub-tables | 145 (0x91) | switch pairs, costumes, AI data pointers, lists | rows beyond 145 are missing |
 | Officer test by type | type < 0x60E | Hit_BaseDamage and about 40 sites | soldier treatment |
 | Animal pool | 100 x 0x500 | world +0x18 +0x619F0 | Animal_Alloc fails |
-| Unit groups | 128 x 0x128, 5 members | world +0xA8 | allocator behaviour when full unproven |
+| Unit groups | 128 x 0x128, 5 members | world +0xA8 | no group is created; the unit has none (index -1) |
+| Mount kinds | 0..9, 13, 14 | Animal_Alloc 0x336F0 | kinds 10..12 and 15 build no animal |
 | Tactics | 256 x 0xA6 + 128 x 0x22 | file 14283, game data +0x35B700 | an enlarged file overwrites part 1 and then the next block |
 | Behaviour trees | 23 trees, 128 AI types, 5 overrides | BT_LoadTrees 0x134830 | hard-coded counts |
 | AI states | 105 | four handler tables | entries 0x69+ read the next table |
@@ -278,15 +301,10 @@ Other pools shared by all units:
 | Simultaneous attackers per target (trees) | 8 | target record +0x30 | AI refused |
 | AI order 0x14 | never use | 0xEB490 | call to address 0 |
 
-## Settled since first publication
-
-- When all 128 unit groups are in use, the allocators (0x94070, 0x94290, 0x94560) return without creating a group. Group_IndexOfUnit then gives -1 and its callers check for it, so a full pool is harmless.
-- Mount kinds: 0 to 8 are horses, 9 and 13 are elephants, 14 is the falcon.
-- The 20 formation-guard records at AI manager +0x3C040 are written with 0xB4 but never read back, so AI slot 180 does not collide with that value.
-
 ## Unknown / unproven
 
 - **Unproven:** the meaning of most of the 105 classic AI state ids and of weight indices in AI_ActionWeights 0x14DED0. The handler map is complete; names need the handlers read one by one.
-- **Unproven:** what the AI data files 14120..14127, 14294 and 14295 tune beyond the level range. Reading the files against their readers would settle it.
-- **Unproven:** the meaning of tactic part-1 sub-records (128 x 0x22). They are read by the ability sum routines; a read of those routines would name the fields.
-- **Unproven:** the meaning of the slot value (0..5) in formation records; it is probably the unit class that takes the slot.
+- **Unproven:** what the fields of the AI data files 14120..14125, 14127, 14128, 14294 and 14295 tune beyond the level range, and what file 14126 is for. Where each file lands and which code reads it through the global are listed above; readers that take the AI object as a parameter are not covered. Reading the fields against those readers would settle it.
+- **Unproven:** the meaning of the tactic part-1 effect kinds and of fields +4 and +0x1E. The row layout and the Gauntlet consumers are listed above; reading the stat code 0x91440 / 0x919B0 would name them.
+- **Unproven:** which horse each of mount kinds 0..8 is (models 140..148). The stat tiers are known; the rows carry no name text id, so the models or a text link would settle it.
+- **Unproven:** the meaning of the slot value (0..5) in formation records. No reader of record +0x50..+0x77 exists among the Formation_Get callers, and nothing else addresses the table, so the values may be unused. A read watch on the table during a formation spawn would settle it.

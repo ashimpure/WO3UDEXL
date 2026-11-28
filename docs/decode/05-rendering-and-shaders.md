@@ -382,6 +382,12 @@ The projection at RVA 0x4FEA60 builds `m[5] = 1 / tan(fov / 2)` and `m[0] = m[5]
 
 The split-screen view (RVA 0x2AE560) uses width / (height x 0.5).
 
+### Effect-layer views: fixed 16:9
+
+Fx_BattleStart (RVA 0x295550) seeds four effect-layer cameras at fx +0x850B0 + i x 0x1F0 through RVA 0x4FE9C0: fov +0x148 = 0.5236 (30 degrees), near +0x140 = 1.0, far +0x144 = 100000 and aspect +0x14C = 1.7778 (16:9, from RVA 0xADFAF0). The seed calls the camera update (RVA 0x4FE460), which builds the view matrix (+0x40), the projection from fov and aspect (+0xC0, aspect read at RVA 0x4FE805) and the view-projection (+0x100).
+
+RVA 0x29CE00 attaches an effect to view[layer - 1] (layers 1-4). RVA 0x29CFD0 instead stores a caller camera at fx +0x85868 + layer x 8, and the draw path (RVA 0x29BFF6) uses that camera when one is set and the fixed view otherwise. It passes the camera to RVA 0x4FF3D0, which copies 0x150 bytes, matrices included, into its context (+0x2860) and publishes it as the current camera without rebuilding the projection. Nothing writes a view's aspect after the seed (displacement scan of fx +0x850B0..+0x85870). Effects started without a camera of their own are therefore drawn with a 16:9 projection on any screen; at 21:9 they stretch. The only stock caller of both attach routines is RVA 0x2AE560 (layers 1 and 2, effect ids 0x4F2, 0x4F8, 0x4F4 / 0x4F9 and 0x55B / 0x43F).
+
 ### What reads the slot instead of the device
 
 Most size readers use the slot table, not the device render size:
@@ -430,19 +436,15 @@ Most size readers use the slot table, not the device render size:
 | Grass kinds | 32 | 33rd merges into slot 31 |
 | Grass items per kind | 32 | Stack overrun |
 | Resolution slots | 9 | Index 9 or more reads 1280 x 720 at every site |
-
-## Settled since first publication
-
-- The four views seeded with a fixed 16:9 aspect at 0x295550 are effect-layer cameras, used by effects that have no camera of their own. Their projection is built once at seed time (0x4FE805) and never rebuilt (0x4FF3D0), so on a 21:9 screen those effects draw at 16:9. They are not event-scene cameras.
-- Render-state opcodes: the low 16 bits index a table of 106 handlers at 0x78AAD0, with no bound check.
+| Effect-layer view aspect | 16:9, baked at battle start | Effects drawn through the four fixed views keep a 16:9 projection; on 21:9 and other non-16:9 screens they stretch |
 
 ## Unknown / unproven
 
-- **Unproven:** the stock per-view model limit of the shadow-caster cull worker and the stock size of the shadow cull list. Reading the capacities in ActorCullCoord_Init (RVA 0x4673E0) would settle it.
+- **Unproven:** the stock per-view model limit of the shadow-caster cull worker and the stock size of the shadow cull list. ActorCullCoord_Init (RVA 0x4673E0) sets up a 0x300000-byte job heap and a culler of 0xD30 + ((cfg +8 + cfg +0xC) x 0x80 + 0x7F, rounded down to 16) bytes (cfg at RVA 0x786590), and ShadowCuller_Ctor (RVA 0x529DA0) sets the view mask (+0x22C) but no model limit. Vtable slot 13 (RVA 0x52A300) writes the render commands and loops 0x10 times over an 8-step index, which is not shown to be a model limit. Reading vtable slots 13, 14 and 18 (RVA 0x52A300, 0x52B480, 0x52B8B0) for the per-view list writer and its capacity would settle it.
 - **Unproven:** the largest bone-palette array any stock skinned shader declares, and whether the palette is uploaded per draw. That decides how many skinned draws fit in 256 KiB between submits. Reading the character skinning upload path would settle it.
 - **Unproven:** who writes op 0x34 (inline user vertices) and its maximum vertex count.
-- **Unproven:** whether the post-effect pass load (RVA 0x648250, from RVA 0x284BB0) runs again on a resolution change. Until a reload path is found, changing resolution in game leaves the root post-effect targets at the old size.
-- **Unproven:** the meaning of most render-state opcodes beyond on / off (for example 0x17, 0x0B, 0x10015). The handler table at RVA 0x78AAD0 names the D3D11 calls behind each one.
+- **Unproven:** whether the post-effect pass load (RVA 0x648250, from RVA 0x284BB0) runs again on a resolution change. Its only path is RVA 0x2A7BE0, called from a battle / stage start loader (RVA 0x1C49C0), GalleryEvent_Stop (RVA 0x2D5740) and CWBCastleFrame vf12 (RVA 0x45A700); none of them is a display-reset handler. Until a reload path is found, changing resolution in game leaves the root post-effect targets at the old size. Following the swap-chain resize path (IDXGISwapChain::ResizeBuffers) to see whether it reaches RVA 0x648250 would settle it.
+- **Unproven:** the meaning of most render-state opcodes beyond on / off (for example 0x17, 0x0B, 0x10015). The interpreter (RVA 0x549BA7..0x549C34) takes the low 16 bits of each command dword as the opcode and calls one of 106 handlers (opcodes 0-0x69, code at RVA 0x544B10..0x546530) from the table at RVA 0x78AAD0; each handler returns the next command pointer. Decoding each handler's D3D11 calls would settle the meanings.
 - **Unproven:** the field layout of the 0x440-byte stage lighting preset beyond the seven light-direction vectors at byte offsets 0x40 to 0x90 and 0x150.
 - **Unproven:** how often GpuTimer_EndFrame waits, and what it costs per frame.
 - **Unproven:** which value each of the old blend-map terrain shader's constant slots 3 to 9 holds (matrices, blend-layer UVs, fog). Matching a captured constant buffer to the upload in RVA 0x5174E0 would settle it.

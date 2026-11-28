@@ -26,7 +26,7 @@ Attack_HitOfficers skips a target when:
 - it has status 15 or 25 (cannot be hit), or it plays motion 0x6C;
 - the coarse distance |dx| + |dy| + |dz| exceeds a constant, or the line between the two is blocked.
 
-Attack_TestTarget keeps a hit memory per channel of 0xD8 bytes: a 192-bit "already hit" set indexed by target slot, then one re-hit timer byte per slot at +0x18 + slot. The timer loads from attack record +0x16 (k = 0) or +0x26 (k = 1); 0xFF means "never re-hit". Hitboxes come from the hit context (count +0x1C, shape records from +0x54), scaled by the unit's rate and placed on bones from ctx +0x1C0. When a hitbox moved since the last frame a second, swept volume is tested too.
+Attack_TestTarget keeps a hit memory per channel of 0xD8 bytes: a 192-bit "already hit" set indexed by target slot, then one re-hit timer byte per slot at +0x18 + slot. The timer loads from attack record +0x16 (k = 0) or +0x26 (k = 1); 0xFF means "never re-hit". Attack record flag 0x1000000 (+0 bit 24, test 0xC3710) makes the two channels share hits: after a melee hit on channel k, Attack_TestTarget also marks the target in the other channel's hit set and loads that channel's re-hit timer, so two overlapping channels cannot hit the same target twice. Hitboxes come from the hit context (count +0x1C, shape records from +0x54), scaled by the unit's rate and placed on bones from ctx +0x1C0. When a hitbox moved since the last frame a second, swept volume is tested too.
 
 Height rule: when the attacker's motion record has flag bit 18 and the target's motion record has bit 20, the target is hit only if the hitbox's low point is at or below the target's height times a constant. Airborne and downed targets dodge low sweeps this way.
 
@@ -49,12 +49,21 @@ Attack_ApplyHit 0xD4C60 does nothing when:
 
 A clash happens when the target's motion has flag 0x200000000 and the attacker's motion has flag 4. The attacker recoils with motion 0x55 (0x54 when it is not riding). Otherwise the engine fills a CReceivedAttack with attacker, target, both records, channel, hit position, yaw and attacker position, and runs vf1.
 
-| Kind | Path |
-|---|---|
-| 0 | normal melee hit: damage 0xC7C00, switch roll, hit handler 0xC8640, kind-0 hit effects 0xCA240 |
-| 2 | damage, drop roll, forced reaction 0x180 + direction index, knockback from attacker +0x4E8 |
-| 4 | motion-event hit; drop roll and reaction pick when the victim is alive |
-| 5 | fall-off damage: 33.3 % of max life |
+| Kind | Built by | Path |
+|---|---|---|
+| 0 | Attack_ApplyHit | normal melee hit: damage 0xC7C00, switch roll, hit handler 0xC8640, kind-0 hit effects 0xCA240 |
+| 1 | 0xA6A90, from the bullet hit test 0xA4E40 | bullet hit on the Hydra (see below) |
+| 2 | 0xC6B40, from the body-contact test 0x21440 | ram by a ridden mount (classes 0x13..0x15 and 0x1F): damage, drop roll, forced reaction 0x180 + direction index (reaction byte 7, or 8 for elephants), knockback from attacker +0x4E8 |
+| 3 | 0xC6D70, from the body-contact test 0x21440 | ram by any other actor (reaction byte 6, see below) |
+| 4 | 0xC6F50, from Motion_FrameEvents 0xD2AF0 | motion-event hit against the Duel actors (world +0x18 +0x1050 + side x 0xF60); drop roll and reaction pick when the victim is alive |
+| 5 | 0xC7090, from 0x1BE40 (fall), 0x6A620, 0xC8640, 0x230320 | fall-off damage: 33.3 % of max life |
+| 6 and any other value | 0xC7150, from 0xC7C00 (secondary damage, flag 1) and the group code 0x93080 (flag 0) | plain damage (0xC7A10, see below) |
+
+Kind 1 (0xC7560) exists only for the Hydra (CActYouja, actor kind 0x1B, unit type 0x33A, an 8-slot pool at world +0x18 object +0x8E3F0, spawned by 0x3B820). Melee skips actor kind 0x1B, so bullets are the only way to hurt it. When victim +0x148 bit 47 is clear and the damage is non-zero, 0xA3BB90 applies it. On defeat the handler sets bit 47, sets +0x19C to min(+0x198, 2.0) and plays action 0x19 or 0x1E. Otherwise it plays a flinch (action 0xF, or 0xA when actor +0x498 is set) each time life crosses 80, 60, 40 or 20 % (float table 0xAE31F0), unless the current action is 10, 15, 20 or 21.
+
+Kinds 2 and 3 come from body contact: the attacker's vtable slot 0x270 returns true when its current action record has +4 bit 11 (animals also need a rider), and it rams the target. Kind 3 (0xC7830) gives the directional reaction 0x180 + direction (knock 15 / 12) when the attacker's class is 8, 9, 10, 0x16 or 0x1F. Otherwise it knocks the target down (action 0x54, knock 100), unless the target's action has +0 bit 13 or +4 bit 17, in which case it plays 0x180 + direction (knock 20 / 15).
+
+Kind 6 runs 0xC7A10. With damage above 0 it does nothing when victim +0x148 bit 33 is set, when a mount action has bit 10, when +0x148 bits 40-42 are set, when status 0x10 is on, or when the target is riding with timer +0x53C below 15. Otherwise 0xADA6C0 applies the damage, and when +0xA6 is set it also spawns the hit effect and plays action 0x47 (0x180 when the action has bit 13).
 
 ## Damage
 
@@ -98,16 +107,29 @@ Bullet data: BulletData_Get 0x58580 returns a 0xB0-byte record from three banks 
 | Offset | Field |
 |---|---|
 | +0x15 | lifetime multiplier (0xFF = 10,000) |
-| +0x60 bit 0 | snap spawn height to the ground |
+| +0x60 bit 0 | snap spawn height to the ground; in the hit test 0xA4E40 it also skips the target-height test when the shooter flag is set |
+| +0x60 bit 2 | gravity arc: velocity y drops each step and the bullet pitches to its velocity unless +0xA0 bit 7 (0xA0490..0xA04F7) |
+| +0x60 bit 5 | piercing: the bullet survives hits until the count at +0x7A runs out |
+| +0x60 bit 6 | skip the line-of-sight ray (0xA5E76, ray 0x4CFC90) when the target unit's +0x148 bits 0-1 are set |
 | +0x60 bit 8 | no initial velocity |
+| +0x60 bit 16 | second gravity constant (0xA04A6) |
+| +0x60 bit 17 | chain: spawn the bullet at +0x72 when this one ends |
+| +0x60 bit 18 | follow the owner (+0x160 / +0x180) instead of the normal pool move |
 | +0x60 bit 26 | at most 6 live per owner; the oldest is ended first |
 | +0x60 bit 27 | detonate the owner's planted bullets (spawns bullet 0x13 at them) |
 | +0x60 bit 30 | damage as a share of max life |
+| +0x64 bit 4 | range to player (Bullet_SetRangeToPlayer) |
+| +0x64 bit 13 | clear the second link at slot +0x1B8 when it is the target hit (0xA6780) |
 | +0x64 bit 18 | force a single shot |
+| +0x64 bit 19 | hit a target only when its unit +0x4D4 float is at or below the computed limit (0xA4E40) |
+| +0x64 bit 27 | look up hub entry +0x72 (0x68580) at the hit |
 | +0x68 | s16 radius / height offset for ground-following kinds |
 | +0x6D | speed |
+| +0x72 | follow-up bullet id for the chain (only when 5998 or less) |
 | +0x76 | hit sound (used when below 0x365) |
+| +0x7A | hit count of a piercing bullet (copied to slot +0x186) |
 | +0x82 / +0x84 / +0x86 | spawn offset forward / up / side |
+| +0x88 | chain count (copied to slot +0x19E) |
 | +0x89 | shot count (0xFF = 1) |
 | +0x8A | spread angle step |
 | +0xA0 bit 2 | id can be offset by status 76 |
@@ -136,6 +158,8 @@ Spawners:
 | Unit_FireBullet | 0x2AFE0 | unit wrapper; applies the status-76 id offset |
 | Bullet_SpawnUnowned | 0x96C80 | unowned bullet with fake owner 0xB4 + rand % 0x7F4A |
 | Unit_AimProjectile | 0x2E570 | aim solver (vf 0x56) for falcon and elephant: pitch -12 degrees in state 1, else clamped to +/-45 degrees with a ballistic solve under gravity |
+
+BulletDef_HasFlag 0xD190 tests the flags as one 64-bit mask over +0x60 (low dword) and +0x64 (high dword). The spawners (0xA2140, 0xA2850, 0xA99B0) copy +0x7A to slot +0x186 and +0x88 to slot +0x19E. In the hit test 0xA4E40 a piercing bullet decrements +0x186 on every hit and ends at 0; any other bullet ends on its first hit. When a bullet with +0x60 bit 17 ends, the pool update spawns the follow-up id from +0x72 through 0xA3120, only while +0x19E is not 0; the child gets +0x19E - 1, or the parent data's +0x88 again when the counter is 0xFF (0xA3AB4..0xA3AE5).
 
 Bullet_PoolUpdate 0xA1220 ticks the live list and frees finished bullets unless their data asks them to linger. Bullet_MoveCollide 0xA8850 snaps grounded bullets to the ground, tests walls and terrain, units and map objects, and ends the bullet. Ground-following kinds (ids 0xF5..0x107 by mask, plus 0x36D) are kept apart by Bullet_SeparateRolling 0xA45A0. Bullet_RemoveByOwner 0xA44F0 ends every bullet of an owner.
 
@@ -205,7 +229,7 @@ Mode 2 is set by Cam_CheckActionMode 0x480930 while the player's action has flag
 
 Event and script control (Cam_SetSmoothOrLetterbox 0x46BBB0, short-event op 14): values 0 / 1 / 3 set follow smoothing 0.1 / 0.05 / 0.03, 4 fixes the camera, 5 / 6 turn the letterbox off / on with an 18-frame fade.
 
-Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 casts rays between target and eye and pulls the eye in front of the first hit; Cam_KeepAboveGround 0x47E220 and Cam_PitchForSlope 0x47B440 handle slopes. Cam_UpdateLockOn 0x47F560 follows a locked target. Cam_TrackUnitTarget 0x483000 aims at a unit during KO presentations (called from the kill-reward path). CamSeq_Update 0x486FA0 runs scripted look-at sequences (states 9, 0xB, 10). Cam_InitViewProjection 0x468FB0 builds the viewport from the HUD width table at RVA 0xAC9D38 (9 entries, 640..3840; an index of 9 or more falls back to 1280).
+Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 casts rays between target and eye and pulls the eye in front of the first hit; Cam_KeepAboveGround 0x47E220 and Cam_PitchForSlope 0x47B440 handle slopes. Cam_UpdateLockOn 0x47F560 follows a locked target. Cam_TrackUnitTarget 0x483000 aims at a unit during KO presentations (called from the kill-reward path). CamSeq_Update 0x486FA0 runs scripted look-at sequences (states 9, 0xB, 10). Its object is controller +0xE40 (state at +0xE9C), and it is called only from 0x9B8B0, only in Duel layouts (mode byte +7 bit 0). State 9 is the Duel KO camera: 0x4859C0 sets it (0x1E instead when +0xF28 is set), stores attacker and victim and focuses on the victim when a Duel fighter is defeated, from the kill paths 0x6A620, 0xC8640, 0xCA6C0 and 0x230320. Cam_InitViewProjection 0x468FB0 builds the viewport from the HUD width table at RVA 0xAC9D38 (9 entries, 640..3840; an index of 9 or more falls back to 1280).
 
 ## Hard limits
 
@@ -224,15 +248,9 @@ Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 cas
 | Camera presets | 6 | RVA 0xAB5240 | fixed |
 | HUD width table | 9 entries | RVA 0xAC9D38 | falls back to 1280 |
 
-## Settled since first publication
-
-- CReceivedAttack kinds 0 to 6: Hydra bullet, mount ram, action-flag ram, Duel, fall damage (33.3 %), and plain / other.
-- Bullet data +0x7A is the pierce hit count and +0x88 the chain count. The flag masks tested through 0xD190 are still unread.
-- Attack record flag 0x1000000 is the cross-channel hit mark; it alternates the hit channel on a hit.
-- Camera sequence state 9 is the Duel KO camera.
-- Camera mode 1 (timed pull-back) is never stored by any code, so it cannot be reached in this build.
-
 ## Unknown / unproven
 
+- **Unproven:** the bullet flag masks not yet read: +0x64 bit 11 (0x80000000000 in 0xA4E40) and 0x200 / 0x400 / 0x800 / 0x1000 / 0x8000 in 0xD6000 / 0xD73E0. Reading those tests would settle them.
+- **Unproven:** whether camera mode 1 (timed pull-back, presets 1 and 2) is reachable in this build. Every store to the mode field found writes 0, 2, 3, 8, 10 or 11, the saved mode at +0x38 is never restored into +0x34, and the 20 stores of 1 to a +0x34 field elsewhere sit in functions that never load the camera global 0xBC8248. So it looks unused, but a store through a computed pointer is not ruled out; a write watch on controller +0x34 during play would settle it.
 - **Unproven:** the meaning of f (the global flag at RVA 0xBED97C) and mode +0x30 in Weapon_RollDrop; one live read would settle both.
 - **Unproven:** what attack kind 0x5F is; it grabs the player in motion 0x109 after the melee loop.

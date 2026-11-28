@@ -19,8 +19,8 @@ Global effect ids run from 0 to 0x7BD (1,982 ids). The per-id instance arrays at
 | any id named in the pack's id table | - | Fx_LoadPack 0x2971E0 | archive 11280 + p (p < 0x96) |
 | any id named in the pack's id table | - | Fx_LoadBattlePack 0x297F30 | archive 11591 + q (Duel only) |
 | 0x680 to 0x733 | 180 | Fx_LoadStagePack 0x299A70 | one per stage |
-| 0x734 + i | about 20 | Fx_LoadPack6737 0x299200 | archive 6737 |
-| 0x748 + i | about 78 | Fx_LoadPack11891 0x299610 | archive 11891 |
+| 0x734 to 0x749 | 22 | Fx_LoadPack6737 0x299200 | archive 6737 |
+| 0x74A to 0x793 | 74 | Fx_LoadPack11891 0x299610 | archive 11891 |
 | 0x796 to 0x7BD | 40 | Fx_LoadActorPack 0x298780 | archive 11504 + p |
 
 Every pack file is a plain list: u32 item count n, then n pairs of (u32 offset, u32 size), then the items back to back.
@@ -31,12 +31,12 @@ Every pack file is a plain list: u32 item count n, then n pairs of (u32 offset, 
 | 11280 + p, p 4 to 0x94 | on demand (characters and similar) | same as 11280. p 0x6E, 0x75 and 0x7C are skipped; p 2 and 3 load 11284; p 0x95 loads 11429 |
 | 11591 + q | battle setup, Duel mode only; q comes from the two 4-card decks; 9 slots, refcounted | same as 11280. In the PC files these are 16-byte stubs with one 4-byte item |
 | 11430 + s (s < 0x46), 11408 + s (s 0x5A to 0x5F), 21939 + s (s 0x46 to 0x59, DLC) | battle start, when the stage has an effect set | item 0 = G1T; items 1 to n-2 = G1FX for each id 0x680 to 0x733 whose byte is 1 in the stage's 180-byte mask; last item ME1G (empty in 11430 onward and 11498 to 11503) |
-| 6737 | battle setup | item 0 = G1T; items 1 to n-1 = G1FX for ids 0x734 + i (no id table) |
-| 11891 | battle setup | item 0 = G1T; item 1 = ME1G; items 2 to n-1 = G1FX for ids 0x748 + i |
+| 6737 | battle setup | item 0 = G1T; item i (1 to n-1) = G1FX for id 0x733 + i (no id table) |
+| 11891 | battle setup | item 0 = G1T; item 1 = ME1G; item i (2 to n-1) = G1FX for id 0x748 + i |
 | 11504 + p | on an actor request | item 0 = G1T; then G1FX for ids 0x796 + i, stopping at 0x7BD; last item may be a mesh |
 | 11883 | battle start, only when a size field in the system block is non-zero | G1T only; replaces 11281's textures |
 
-Pack 6737 registers ids 0x734 to 0x749 and pack 11891 registers 0x74A to 0x793; the ranges do not overlap. Fx_LoadStagePack refuses stage numbers above 0x62. The pack loaders choose between two pack variants through Fx_HighQualityEnabled 0x19830, which reads a config byte.
+Stock pack 6737 holds 23 items, so it registers ids 0x734 to 0x749 (0x2993BF, item count test at 0x29947C). Stock pack 11891 holds 76 items and registers 0x74A to 0x793 (first item 2 at 0x299788, id at 0x2997BF). Stock data has no overlap. If 6737 is given 24 or more items, its last id collides with 11891's first: both battle setups load 6737 first (0x2946F3 / 0x294703 and 0x295025 / 0x295035), FxResSlot_FindFree hands out the lowest free slot, and the only id search (0x29DEC0) returns the first used and enabled slot in index order, so 6737's copy wins. Fx_LoadStagePack refuses stage numbers above 0x62. The pack loaders choose between two pack variants through Fx_HighQualityEnabled 0x19830, which reads a config byte.
 
 Each loaded G1FX takes a resource slot record (+4 archive id, +0x10 global id, +0x14 size, +0x18 copied G1FX, +0x20 G1T pointer, +0x28 ME1G pointer). FxResSlot_FindFree 0x29DE70 hands out these records from a table of 0x400 at manager +0x8A338.
 
@@ -87,7 +87,7 @@ Emitter fields used by the generic update:
 | +0xC | particle capacity; sizes the particle and GPU buffers; must be non-zero |
 | +0x14 | offset to the draw record (trails: +0x26C). Draw record +0x3E = shader index, +0x98 = default colour ARGB |
 | +0x20 onward | particle layout table: the offset of each per-particle field, -1 = absent |
-| +0x1E0 | self-relative offset to the spawn source; the source's +0x80 is its emission shape (0 in every stock emitter) |
+| +0x1E0 | runtime only: zeroed for every emitter at instance creation (slot 23 ClearState 0x5F78E0 / 0x5F2B70 / 0x5EFD20 and Fx_EmitterInit 0x5FFC80), so the file value (0 in every stock emitter) is never used and the readers that start from it return early |
 | +0x200 | self-relative offset to the loop-mode / UV animator record |
 | +0x204 | motion object |
 | +0x208 / +0x20C | operator list 1: count / table; runs every frame per particle |
@@ -123,6 +123,19 @@ An operator record is: +0 size, +4 kind, +8 target field, +0xC flags (bit 0 writ
 | 27 | 625 | emitter colour channel x owner parameter |
 | 29, 30 | - | curve of the distance along another object's axis |
 | 31 to 37 | - | value from the owner's value table x an owner field |
+
+The stock counts above come from 423 G1FX in 52 archives. A later walk of the 620 unique stock G1FX in the 46 effect entries (6736, 6737 and 11280-11891) found 722 particle-system objects and 13,159 operators, with kinds 0 (4), 2 (301), 3 (5,176), 4 (2,790), 5 (7), 7 (320), 8 (1,345), 11 (4), 12 (6), 13 (114), 14 (1,392), 16 (52), 21 (10), 22 (284), 23 (9) and 27 (1,345). Kinds 17 to 20 and 26 occur in no stock effect, so they are untested by stock data.
+
+The engine walks G1FX records in place through self-relative tables (for example 0x5ED4C0), so the file layout is the runtime layout. The operator lists sit at:
+
+| Holder | Lists (count / table) |
+|--------|-----------------------|
+| Particle emitters, kinds 0-2, 4-7, 9 and 12 (method slot 36 = 0x5ED480) | +0x208 / +0x20C and +0x214 / +0x218 |
+| Groups, kinds 3 and 8 (0x5F3550), and controllers, kinds 10 and 11 (0x5F5E10) | +0x204 / +0x208 |
+| Group sub-objects (+0x224 / +0x234) and list D bodies, through 0x6304F0 | +0x14 / +0x18 |
+| List A items, when item +4 bit 4 is set (0x63B7A6) | +0x7C / +0x90 |
+
+Nested operators (kinds 7, 8, 13, 21 to 25, 28 and 33) keep their inner record at +0x10 and its kind at +0x14. In stock data list 2, list D, the group sub-objects and the kind 10 / 11 emitters are empty.
 
 Bursts (kinds 5 and 14 to 16) need a key count of at least 1. With 0 keys the code reads key[count - 1] with a zero-extended index, about 32 GB past the table.
 
@@ -185,7 +198,7 @@ Fx_ShapeBind 0x62DA00 binds a shape record by its kind at +4 into the shape tabl
 
 Row 16 starts with the float 2 pi, so the valid range is 0 to 15. Stock list A shapes use kinds 3, 4, 8 and 10; no stock G1FX uses 11 to 15.
 
-Kinds 13 to 15 sample a mesh through the pointer at +0x68. With +0x68 = 0 the sampler returns no point, so the shape is inert. The engine never attaches a mesh. The setter FxMeshSrc_SetResource 0x62D380 has no direct callers; it sits only in the three shape vtables for kinds 13, 14 and 15 (slot 12), and the one call chain that reaches it, from FxSet_ResetAll 0x5ECB98, passes 0. So +0x68 only ever holds NULL or whatever the file itself contains. The vertex-declaration copy behind it (a 6-entry stack buffer with no bound) takes its count from a mesh resource WO3U never creates, so no file format can drive it past 6. A non-zero +0x68 in a file is a raw pointer, and it crashes earlier, in the add-ref at 0x62D2C0 or the curve sampler at 0x62DAE0. A scan of archive entries 11270 to 13000 (2,526 G1FX files, 15,718 emitters) found shape kinds 0 to 10 only, and every emitter +0x1E0 at 0. Converted effects must not use kinds 13 to 15.
+Kinds 13 to 15 sample a mesh through the pointer at +0x68. FxMeshSrc_SetResource 0x62D380 (shape table slot 12) has no direct caller; it is reached only through `[[shape +8] + 0x60]` from four forward-event sites (FxEmitter_ForwardEvent 0x5F2AA0, FxEmitter_ForwardEventB 0x5F4620 and FxGroup_ForwardEvent 0x63B6C0, two calls). Their only source is FxSet_ResetAll 0x5ECAB0, which passes 0, so the engine only ever stores NULL there (a reset that releases a held mesh). FxCache_CreateObject copies the G1FX body verbatim and Fx_ShapeBind sets only +8 and +0x64, so any other value comes straight from the file bytes and is used as a raw pointer. The add-ref in slot 14 runs on every list A shape at instance creation (0x613000) and dereferences it, so a non-zero +0x68 in list A crashes as soon as the effect is created; elsewhere it crashes when FxCurve_Sample or the mesh copy dereferences it. G1M and G1EM data cannot reach this path. A G1FX with one of these kinds is either inert (+0x68 = 0) or a crash. A scan of 2,526 G1FX in entries 11270-13000 found only shape kinds 0 to 10 at list A +0x80, list B +0x2C / +0x30 / +0x38 and emitter +0x228 entries.
 
 ## Force fields (list D)
 
@@ -246,7 +259,7 @@ A kind 7 emitter draws a mesh per particle. Its cull-and-pick slot (0x5EF620) re
 
 Pick modes: 0 by a size times a camera value against the keys (a distance LOD), 1 key index from the particle, 2 age mod the last key, 3 as 2 plus a per-particle offset, 4 age / life mod the last key, 5 as 4 plus the offset. Mode 1 does not check the particle's key index against +0x242.
 
-The meshes come from the pack's ME1G item. The G1EM effect-mesh loader FxMesh_LoadG1EM 0x5EA340 checks its byte counts and bounds its counts and indices; its record readers accept fewer than 7 vertex elements. Two other paths (the effect geometry reader and the emitter curve converter) copy n x 8 bytes of vertex layout into a 48-byte stack buffer, so a mesh with 7 or more vertex elements overflows it. Keep effect meshes at 6 vertex elements or fewer.
+The meshes come from the pack's ME1G item. The G1EM effect-mesh loader FxMesh_LoadG1EM 0x5EA340 checks its byte counts and bounds its counts and indices; its record readers accept fewer than 7 vertex elements. Two other paths (the effect geometry reader 0x5FF940 and the emitter curve converter 0x6427D0) copy n x 8 bytes of vertex layout into a 48-byte stack buffer, so a mesh with 7 or more vertex elements overflows it. Both reach the copy only through a mesh-source shape (kinds 13 to 15) whose +0x68 holds a real mesh resource, and the engine never creates one (see Emission shapes); the element count is u32 [[rec +8] +0x40] of that mesh's D3D input layout, which no file field feeds. No stock or file data can therefore trigger this overflow. The 6-element limit binds only code that hands a mesh resource to a mesh-source shape itself.
 
 ## Drawing
 
@@ -316,7 +329,7 @@ FxMgr_InitPools allocates 0x2769CC0 bytes (about 41.3 MB) for the effect heap: 2
 | 128-object pool | 128 x 0x90 | FxPool128_Ctor 0x2A6F60 | owner not proven |
 | tracked bullet effects | 100 x 0x18 | BulletFx_SpawnTracked 0x293820 | if effect 0x540 fails to spawn while none is live, the index reaches 100 and an 8-byte write lands past the object |
 | effect sets per camera slot | 0x80 default | effect ring | extra sets silently dropped |
-| attach slots | 256 | FxAttach_FindSlot 0x611E30 | returns -1, stored unchecked; aliases slot 255 |
+| attach slots | 256 | FxAttach_FindSlot 0x611E30 | returns -1, stored unchecked at emitter +0x158; lands in the particle's attach byte as 255 |
 | particle blocks | effect heap | FxEm_AllocParticleBlock 0x5FF260 | particle dropped, no crash |
 | dynamic vertex pools | 2 x 5 buffers, sizes 0x800 / 0x400 / 0x400 / 0x400 / 0x200 | FxMgr_CreateVertexPools 0x296DF0 | overflow counted, quads not drawn |
 | worker command ring | 0x80 | FxMgr_PrepareBattleContexts 0x2D28E0 | sender spins |
@@ -349,12 +362,12 @@ FxMgr_InitPools allocates 0x2769CC0 bytes (about 41.3 MB) for the effect heap: 2
 | trail ring length +0x232 | 1 to 255, fits the particle record | 0x608400 / 0x609820 / 0x60AF90 | write before the ring, divide by zero |
 | trail time per segment +0x234 | > 0 | trail drawers | broken U step |
 | group trail capacity +0x242 | >= all child particles, >= 2 | 0x5F4200 | heap overflow |
-| effect mesh vertex elements | <= 6 | geometry reader, curve converter | stack overflow |
+| effect mesh vertex elements | <= 6 | geometry reader 0x5FF940, curve converter 0x6427D0 | stack overflow; reachable only through a mesh-source shape holding a mesh resource, which the engine never creates |
 | effect ids | 0x7BE | +0xAE0 | refused |
 | resource slots | 0x400 | 0x29DE70 | null write |
 | on-demand pack slots | 20 | 0x29C3B0 | pack not loaded |
 | stage effect packs | stage <= 0x62 | Fx_LoadStagePack 0x299A70 | refused |
-| attach slots | 256 | 0x611E30 | wrong transform (slot 255) |
+| attach slots | 256 | 0x611E30 | attach byte 255; effect of that byte not traced |
 | effect heap | 0x2769CC0 bytes | FxMgr_InitPools 0x2968A0 | allocations fail |
 | effect shader constants | < 32 KB | shader register assignment | stack overwrite |
 
@@ -374,11 +387,6 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 10. Keep effect meshes at 6 vertex elements or fewer.
 11. Keep every loader record and effect-set child record tag at 1, and the fade period non-zero.
 
-## Settled since first publication
-
-- Effect id 0x74A belongs to pack 11891 only: pack 6737 registers 0x734 to 0x749 and pack 11891 registers 0x74A to 0x793. The id ranges above were corrected.
-- Across 620 stock effects (13,159 operators), operator kinds 17 to 20 and 26 are never used. G1FX records are read in place (0x5ED4C0), and group emitters keep their operator list at +0x204 / +0x208.
-
 ## Unknown / unproven
 
 - **Unproven:** what p means for packs 11504 + p (actor id, mount or Musou type), and what enables pack 11883. Settle by tracing the callers' arguments.
@@ -388,5 +396,7 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 - **Unproven:** one reading lists a special curve kind 12 that copies a transform. The verified table has 12 rows, so treat 12 as invalid until its row is read.
 - **Unproven:** the owner of the 128 x 0x90 pool and of the 100-record block (one reading ties the 100 records to tracked bullet effects).
 - **Unproven:** which characters use body sections 0x41 to 0x68, and the meaning of motion-cue bytes +5 and +6.
-- **Unproven:** whether the -1 attach slot (aliasing slot 255) only gives a wrong transform. Settle by reading every reader of particle +6 byte 7.
+- **Unproven:** what the consumer of the particle attach byte does with 255. A full attach table makes FxAttach_FindSlot return -1; both callers store it unchecked at emitter +0x158 (0x5F2D00, 0x5F79A5), and the writer 0x5FEBCB puts its low byte into particle +6 bits 8-15, so it becomes 255. Releasing it is safe: 0x5FECCF skips -1 and 0x611EA0 frees by pointer, so slot 255's real owner is never freed by mistake. No CPU code that indexes the attach table with that byte was found, so the consumer is probably on the GPU side. Tracing the byte into the draw or shader path would settle it.
 - **Unproven:** whether a battle with many units carrying attached effects can need more than the 256 attach slots. Settle by counting live attach slots in a crowded battle.
+- **Unproven:** that only the effect library writes emitter +0x1E0. Every store to +0x1E0 in the library stores 0, and none of the 131 listed and 38 leaf-code stores outside it sits in code linked to the library by a direct call or by the emitter method table (0x7A52F0..0x7A6340). A virtual call through an unlisted table is not ruled out; a write watch on emitter +0x1E0 would settle it.
+- **Unproven:** the vertex element count of G1EM meshes. The loader text above says its record readers accept fewer than 7 elements, while one reading of 0x6224D0 gives G1EM layouts of 10 to 16 elements. G1EM meshes never reach the 6-element copy either way. Re-reading the G1EM record readers and 0x6224D0 side by side would settle it.

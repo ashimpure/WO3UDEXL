@@ -29,7 +29,11 @@ VoiceMgr_Init 0x49D5C0 loads archive entries 0 to 31 at start-up and keeps them 
 
 ### Per-character and shared banks
 
-SoundBank_LoadForSlot 0x491630(manager, player < 9, category < 15, bank < 450) loads bank k from archive id 6075 + k, except banks 439 to 449, which come from 0x52D0 + k (the DLC block). A bank of 450 or more falls back to archive 0x182D. The 9 x 15 table at manager +0x18 remembers what each slot holds. Battle teardown unloads the bank ids it finds below 0x1C2. The library slot functions (SndLib_LoadBankSlot 0x655B90 and its clear functions) assume group < 9 and slot < 15 and a non-null bank; a failed lookup releases an uninitialised pointer pair.
+SoundBank_LoadForSlot 0x491630(manager, player < 9, category < 15, bank < 450) loads bank k from archive id 6075 + k, except banks 439 to 449, which come from 0x52D0 + k (the DLC block). A bank of 450 or more falls back to archive 0x182D. The 9 x 15 table at manager +0x18 remembers what each slot holds. Battle teardown unloads the bank ids it finds below 0x1C2.
+
+CharSound_Request 0x491A20 loads a character's voice set by id. It refuses ids above 0xC4 (0x491A2F) and maps id to bank id + 0x72 for ids 0 to 0xB3, or id + 0x10E for ids 0xB4 to 0xC4 (0x491A6B..0x491A81). It then refuses banks above 0x1B6 other than 0x1C2 (0x491B02..0x491B1B), so ids 0xB5 to 0xC4 fail. Id 0xB4 gives bank 0x1C2 (450), which passes that test, but SoundBank_LoadForSlot refuses banks above 0x1C1 (0x4916B7), and so does the bank find 0x491EA0 (0x491EAC). The usable range is therefore ids 0 to 0xB3. Ids 0x92 to 0x9D whose bank is not in mask 0xD43 load bank 0x105 instead when 0x491C10 returns false. Player groups: ids 0 to 0x83 and 0xA7 to 0xB4 use groups 4 to 5, 0x84 to 0x91 group 6, 0x92 to 0x9D group 7 and 0x9E to 0xA6 group 8.
+
+The library slot functions (SndLib_LoadBankSlot 0x655B90 and its clear functions) assume group < 9 and slot < 15 and a non-null bank; a failed lookup releases an uninitialised pointer pair.
 
 ### KWB2 files
 
@@ -48,7 +52,9 @@ Fields of a KWB2 sound that the voice code reads when it starts a sound (SndVoic
 | variation set | a random pick in lo..hi; the chosen sound index is stored in the cue record |
 | loop start / loop end | used as (position - loop start) mod (loop end - loop start) |
 
-The cue record is 0x98 bytes with a 0x80-byte array at +0x11. SndVoice_ReserveForRequest writes the chosen variation at +0x11 + sound index, bounded only by the bank's sound count. A sound index of 0x80 or more writes past the array; 0x87 or more overwrites the next cue's KWB2 pointer. SndVoice_StartFromBank 0x705720 divides by (loop end - loop start), so equal loop points divide by zero.
+No loader caps a bank's sound count (the u16 at KWB2 +6). Binding a bank to a cue channel (SndLib_LoadBankSlot -> 0x6BB0F0 -> SndVoice_PlayFromBank) checks only the `KWB2` magic (0x705700), copies byte +0x10 and fills the cue's variation array with 0xFF; it never reads the count. The only count test in the play path is at 0x7051D3: the request's u8 sound index (+0x62) must be below KWB2 +6. Stock banks (210 present among 6075 + k, 0x52D0 + k and 0x182D) hold at most 128 sounds (banks 6076 and 6090 to 6097).
+
+The cue record is 0x98 bytes with a 0x80-byte array at +0x11. SndVoice_ReserveForRequest writes the chosen variation at +0x11 + sound index (0x7052B4), bounded only by the bank's sound count. A sound index of 0x80 or more writes past the array; 0x87 or more overwrites the next cue's KWB2 pointer. SndVoice_StartFromBank 0x705720 divides by (loop end - loop start), so equal loop points divide by zero.
 
 ## Voices and pools
 
@@ -71,7 +77,9 @@ When a sound starts and the pool is short, the library first applies the KWB2 ca
 
 ## Cues and sound effects
 
-Sound_PlayCue 0x4907D0 is the common entry point for cues (221 callers). Cues 0x3AF to 0x149C get a different default gain in the 3D play path. The SE manager masks the channel cue with 0xFFF, so cues 0x1000 to 0x149C collide with low cue numbers in its lookups. Effects can carry their own sound (see the effects file: sound id = 0x331 + a byte from the effect definition table).
+Sound_PlayCue 0x4907D0 is the common entry point for cues (221 callers). Cues 0x3AF to 0x149C get a different default gain in the 3D play path.
+
+The SE manager's 128 instance slots (+0x240, 0x20 bytes each) are shared by two play paths with their own caps. The 2D path (Sound_PlayCue) counts active slots with bit 12 clear and allows 32 (0x490905 / 0x4909B2); the 3D path (0x490A80) counts slots with bit 12 set and allows 96 (0x490C9E / 0x4911AC). 32 + 96 = 128, so the free-slot search cannot fail while both caps hold. At either cap a new cue is dropped and the function returns 0, with no log. Two exceptions make room instead: a 2D request with flag +0x14 bit 0, or a cue in the class tested by 0x491480, stops the first eligible 2D slot (0x490928..0x4909A3), and a 3D request with flag 0x2000 stops the farthest eligible 3D slot (0x4910DE..0x491154). The SE manager masks the channel cue with 0xFFF, so cues 0x1000 to 0x149C collide with low cue numbers in its lookups. Effects can carry their own sound (see the effects file: sound id = 0x331 + a byte from the effect definition table).
 
 The IMS player (voice lines and event-scene sound) uses 1 to 4 voices per player. A play request takes a free voice from the caller's mask or steals the oldest track. IMS bank descriptors accept 1 to 16 tracks (0x70EC70).
 
@@ -87,6 +95,8 @@ BGM_OpenG1L 0x48AD80 opens the loose file `bgm\BGMLink.g1l` and reads a fixed 0x
 
 BGM_Play 0x48B2B0 takes ids 0 to 0x11C (285 ids) and hands the id unchanged to the stream player as the G1L entry index, with no bound. Ids 0x4F to 0xB2 and 0xEB to 0x11C are DLC tracks and play only when the DLC is owned.
 
+In battle the current BGM id is D28 +0x160FF0 (D28 is the object behind the pointer at 0xBC4D28; reset to 0x11D at 0x2245DE, read at 0x1C98DC). Three writers set it: 0x2616F0 from the scenario record's s16 at +0xBA when it is 0x11C or less (0x261778, caller 0x238E1C), trigger action 70 (TrigA70_ChangeBGM 0x1886D0, at 0x188724) and the event script loader ScnEvents_Load 0x19D010 (0x19D196). At battle end the reward step 0x1BF870 (gold capped at 9,999,999, counters at 999) copies D28 +0x1770D0 into it. No instruction writes D28 +0x1770D0: the object is zeroed when allocated, the reset at 0x2244B6..0x2244F7 skips that field, and no block copy or computed base in D28 code covers it. So that copy sets BGM 0.
+
 ATStream_Create 0x497320 builds the music player and starts the "ATStreamPlayer" thread (64 KB stack) on ATStream_ThreadMain 0x498060. The thread's state field: 0 quit, 1 idle, 2 starting, 3 playing, 4 stopping. Request flags carry play, stop, volume ramps, six per-channel ramps and loop on / off.
 
 Other KOVS streams sit in the archives (archive 000 holds 85, archive 003 holds 33, ids 6514 onward) for jingles and event audio. EventSound_LoadStream 0x2C86A0 reads archive 6514 + id into memory and wraps it in a stub `_L1G0000` header; the streaming voice players use the same stub-header trick.
@@ -100,7 +110,7 @@ A KTSL2 stream set is a worker thread and up to 4 players (selected by a 4-bit m
 | RIFF PCM / float | 0xA403F8 | none in the parser (0x709DD0 only checks non-zero) | more than 8 channels overruns the send matrix in ImsTrack_Update 0x6CBBD0 |
 | RIFF MS-ADPCM | 0xA404A8 | none in the parser (0x709780) | the decoder itself is sized for 2 channels |
 | KOVS / Ogg | 0xA40558 | 6: SndStream_DetectFormat 0x708400 refuses more (-0x22); the opener passes 6 | the stream object allows 6 planes of up to 8 channels |
-| KTAC (AAC) | 0xA417E0 | header check 0x730920 accepts 1 to 8; the openers build the decoder for 6 | frame buffer 0x1200 bytes |
+| KTAC (AAC) | 0xA417E0 | 6: the open accepts 1 to 8 (0x730920), then the decode thread refuses more than 6 | frame buffer 0x1200 bytes |
 
 ImsTrack_Update 0x6CBBD0 copies a send matrix of channels x outputs x 4 bytes into 65-float stack slots. The channel count comes from the file header and is not capped on this path. SndMix_BuildPanMatrix 0x70EE20 limits the output count to 1 to 8 but not the input count, and any input x output product above 64 writes past a 64-float matrix. The renderer voice rejects more than 8 channels later, after the overrun has happened.
 
@@ -108,17 +118,21 @@ ImsTrack_Update 0x6CBBD0 copies a send matrix of channels x outputs x 4 bytes in
 
 KOVS is Ogg Vorbis with a 0x20-byte header: magic `KOVS` (0x53564F4B), u32 data length, flags, and a key length of 0x100; the first 0x100 bytes of the Ogg data are XORed by position. A plain Ogg file (`OggS` at offset 0) is also accepted, with no key. SndOggStream_ThreadBody 0x70CC80 runs the decode.
 
-The KOVS seek callback 0x70B740 records loop-start seeks in a table of 5 entries (+0x3D8 / +0x3EC / +0x400, count at +0x428). Each seek during loop-start handling adds an entry with no bound. A sixth merged region overwrites the count, and a seventh overwrites the reader pointer at +0x430, which the thread then calls. The trigger is a looping KOVS stream that is not fully preloaded and whose loop-start seek reads 6 or more separate regions (a long file with a late loop point).
+The KOVS seek callback 0x70B740 records loop-start seeks in a table of 5 entries (+0x3D8 / +0x3EC / +0x400, count at +0x428). Logging (+0x3D6 = 1) is on only around one call, ov_pcm_seek 0x72D9E0 to the loop start (0x70CFC8..0x70D008), and only when the loop start is not -1 and the stream is not preloaded (0x70CFB6). A seek after a read adds an entry (0x70B7AB..0x70B7C6), a seek with no read since the previous one overwrites it, and the read callback adds the bytes read to the last entry (0x70B709). The entry count is therefore the number of read-separated seeks inside ov_pcm_seek. Every one of them happens in ov_pcm_seek_page (0x72DD00), a rescale64 bisection with a 0xFFFF chunk size that reads forward instead of seeking when the target is within 44,100 samples; the underlying seek runs only when the offset changes (0x72DFB7).
+
+The table holds 5 regions. The seek array at +0x3D8 has 5 dwords before the byte counts at +0x3EC, so a sixth entry overwrites the first byte count. After the merge loop (0x70D00F..0x70D0D2) the region pointers go to +0x400 + i x 8 (0x70D1C7), so a sixth merged region overwrites the count at +0x428, and a seventh the reader pointer at +0x430, which the thread then calls. Emulating the seek and logging on 130 stock looping tracks of the music file gives at most 3 entries (2 in 118 tracks, 3 in 10, 1 in 2) and at most 2 regions after the merge (1 in 120, 2 in 10); 49 other music tracks were not checked. The 85 KOVS in archive 000 all have flags 0x11 (bit 0 set: no loop). A custom looping track stays far inside the limit with one logical stream, regular page sizes and a loop start more than about 1 s (44,100 samples) past a page boundary.
 
 ### KTAC
 
-KTAC is Koei Tecmo's AAC container, decoded through Media Foundation's AAC decoder. KtacHdr_Parse 0x730FD0 checks the `KTAC` magic and header fields. SndKtacDec_ThreadLoop 0x732B70 copies each frame into a 0x1200-byte input buffer using the frame size from the file's table, unchecked; a frame above 4,608 bytes overwrites the ring descriptor next to it. If every frame in the loop range has size 0, the buffered-ahead query spins forever.
+KTAC is Koei Tecmo's AAC container, decoded through Media Foundation's AAC decoder. KtacHdr_Parse 0x730FD0 checks the `KTAC` magic and header fields.
+
+A KTAC with 7 or 8 channels is refused. Both openers (SndStream_Open 0x712800 with config {6, 6}, SndSrc_OpenStream 0x70EA80 with {6, 1}) call SndDec_Open 0x730A50, which refuses a config above 6 and stores it at +0xA0 / +0xA4. The open itself succeeds, because SndHdr_ParseE 0x730920 accepts 1 to 8 channels. The decode thread then passes +0xA0 / +0xA4 to KtacHdr_Parse as limits (call at 0x732CD7), which refuses more channels than +0xA0 (0x731083) or a +0x21 count above +0xA4 (0x7310A8), and the stream stops in its error state (state 4, 0x7342EC) with no sound. SndKtacDec_ThreadLoop 0x732B70 copies each frame into a 0x1200-byte input buffer using the frame size from the file's table, unchecked; a frame above 4,608 bytes overwrites the ring descriptor next to it. If every frame in the loop range has size 0, the buffered-ahead query spins forever.
 
 ## Codecs
 
 ### Vorbis
 
-The Vorbis decoder is Tremor (the integer, fixed-point Vorbis decoder) with libogg 1.3.x framing. The file layer above it also runs on Tremor; it is not stock libvorbisfile. It carries no version string; its code dates it between about 2010 and March 2018.
+The Vorbis decoder is Tremor (the integer, fixed-point Vorbis decoder) with libogg 1.3.x framing. The file layer above it was read as Tremor's own vorbisfile code rather than stock libvorbisfile. It carries no version string; its code dates it between about 2010 and March 2018. Its seek functions follow the vorbisfile API: 0x72D9E0 is ov_pcm_seek and 0x72DD00 ov_pcm_seek_page, which match the libvorbis 1.3.x source line for line (READSIZE 0x400 at 0x72CF19; `offsets[1]` is the start of the last page, 0x72C4F5). Tremor shares that vorbisfile code. **Unproven:** whether the file layer is Tremor's vorbisfile or stock libvorbisfile 1.3.x; the seek code fits both, and comparing a routine in which the two libraries differ would settle it.
 
 CVE-2018-5146 is not patched. vorbis_book_decodevv_add 0x7392A0 checks only j < dim in its inner loop and misses the i < offset + n bound; vorbis_book_decodev_add 0x738580 has the same gap. A hand-built or malformed stream whose codebook dimension does not divide the residue partition writes past the per-channel PCM buffers. Streams from a standard Vorbis encoder (libvorbis, oggenc) never trigger it.
 
@@ -130,8 +144,10 @@ Format code 0x1000 is MS-ADPCM. SndAdpcm_DecodeBlock 0x72BC60, SndAdpcm_DecodeNi
 |------|-----|
 | at most 2 channels | the per-channel decode state is sized for 2; 3 to 8 channels overwrite the stack cookie |
 | 2 to 512 samples per block | SndVoice_Render 0x6E7A30 does not bound wSamplesPerBlock; one block overflows the heap scratch, and with 2 or more tracks the 512-sample stack buffer in 0x72C180; 1 sample per block makes the nibble loop run about 2^31 times |
-| at most 15 coefficients | the voice parameter block (SndVoice_SetParams 0x6E9CC0) refuses more; 16, which the RIFF parser allows, gives a silent voice |
+| at most 15 coefficients | the voice parameter block (SndVoice_SetParams 0x6E9CC0, test at 0x6EA5EB) refuses 16 or more; 16, which the RIFF parser allows, gives a silent voice |
 | predictor byte below 7 | in-memory voices use the built-in 7-coefficient table, indexed unchecked (wrong audio only) |
+
+The RIFF stream parser SndHdr_ParseB 0x709780 refuses more than 16 coefficients (0x709A31) and writes its fields only on success. Only the RIFF MS-ADPCM stream class (vtable 0xA404A8) returns coefficients from its getter (0x7095B0, and only in state 2, which follows a successful ParseB); the PCM, Ogg and KTAC classes return 0. So the three 16-entry copies (SndSrc_StateStep 0x6CF8F0, SndMix_UpdateVoiceParams 0x6D1A10, SndStream_ThreadLoop 0x6D4FE0) cannot overflow.
 
 ffmpeg and the Windows ACM encoder default to 1,012 to 2,036 samples per block at 44.1 kHz. Those files crash the game.
 
@@ -159,7 +175,17 @@ Renderer node types (factory sizes from the effect descriptors):
 
 A routing link joins the target's 16-entry input list; when that list is full the link is skipped silently after the old link is removed.
 
-The software reverb (SndReverb_CreateInstance 0x6DA700) takes an I3DL2 parameter set (11 parameters, levels in millibels) for 1 to 8 channels. Its mode field (+0x1228) selects early reflections plus late reverb (0), early reflections only (1) or late reverb only (2). It runs 8-tap early-reflection lines, two pre-delay lines, 12 comb lines and 3 diffusion stages per channel. Audio_SetReverbPreset 0x491390 stores a preset number and applies a parameter set for presets below 5. Send levels run from -100 to 0 dB.
+The software reverb (SndReverb_CreateInstance 0x6DA700) takes an I3DL2 parameter set (11 parameters, levels in millibels) for 1 to 8 channels. Its mode field (+0x1228) selects early reflections plus late reverb (0), early reflections only (1) or late reverb only (2). It runs 8-tap early-reflection lines, two pre-delay lines, 12 comb lines and 3 diffusion stages per channel. Audio_SetReverbPreset 0x491390 stores a preset number and applies a parameter set for presets 0 to 4 (`cmp ebx,4` at 0x4913C0). Each set is 11 floats at 0xAD91C0 + 0x2C x preset, with a send gain per preset at 0xAD9178. Send levels run from -100 to 0 dB.
+
+The values below are in the standard I3DL2 order. That order is inferred from the value ranges, not from field names.
+
+| Preset | Room | Room HF | Decay (s) | Decay HF ratio | Reflections | Reflections delay (s) | Reverb | Reverb delay (s) | Diffusion | Density | HF reference (Hz) | Send gain |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | -450 | -800 | 6.0 | 0.9 | -1000 | 0.10 | 500 | 0.05 | 100 | 100 | 5000 | 0.30 |
+| 1 | -1000 | -6000 | 4.1 | 0.9 | -2000 | 0.07 | 1500 | 0.025 | 100 | 100 | 15000 | 0.30 |
+| 2 | -450 | -1500 | 1.8 | 0.5 | -600 | 0.20 | -1200 | 0.10 | 20 | 100 | 5000 | 0.25 |
+| 3 | -500 | -1000 | 1.2 | 0.5 | -900 | 0.07 | -2400 | 0.10 | 20 | 100 | 5000 | 0.30 |
+| 4 | -450 | -450 | 3.0 | 0.85 | 0 | 0.179 | -300 | 0.10 | 80 | 100 | 5000 | 0.35 |
 
 The compressor parameter record is +4 threshold, +8 slope above the knee (1 / ratio), +0xC knee width, +0x18 make-up gain, flag bit 0 bypass. Level-to-dB conversion goes through log10f at 0x7568F0. The integer-sample compressor variants ignore the side-chain key input.
 
@@ -184,12 +210,15 @@ Channel conversion kernels handle 1, 2, 6 or 8 source channels into 1, 2, 4, 6 o
 | bank / stream header size | >= header length, true | 0x6544B0 / 0x6545D0 / 0x654CB0 | read length wraps |
 | MS-ADPCM channels | 2 | 0x72BC60 | stack overwrite |
 | MS-ADPCM samples per block | 2 to 512 | 0x6E7A30 / 0x72C180 | heap and stack overflow; 1 hangs |
-| MS-ADPCM coefficients | 15 | 0x6E9CC0 | silent voice |
+| MS-ADPCM coefficients | 15 | 0x6E9CC0 | silent voice; the RIFF parser refuses more than 16 (0x709A31) |
 | RIFF stream channels | 8 | ImsTrack_Update 0x6CBBD0 | stack overrun |
 | Ogg / KOVS channels | 6 | 0x708400 | refused |
 | KOVS loop-segment table | 5 entries | seek callback 0x70B740 | count and reader pointer overwritten, wild call |
 | KTAC frame size | 0x1200 bytes | 0x732B70 | ring descriptor overwritten |
-| KTAC channels | 6 | decoder openers | not proven safe above 6 |
+| KTAC channels | 6 | KtacHdr_Parse 0x731083 on the decode thread | stream stops in its error state, no sound |
+| KWB2 sounds per bank | 128 in practice | play path 0x7051D3 (u8 index < count) | no loader cap; stock maximum 128 |
+| SE instances | 32 2D + 96 3D | Sound_PlayCue 0x4907D0 / 0x490A80 | new cue dropped silently, unless flagged (then a slot is stopped) |
+| Voice-set ids | 0 to 0xB3 | CharSound_Request 0x491A20 | refused |
 | PCM sample width | 16-bit or float | 0x6F9180 | 24-bit gives distortion |
 | output channels | 8 | 0x6EBBE0 | not supported |
 | voice ids | 0x84CA | Voice_Play 0x49E1D0 | refused |
@@ -214,17 +243,10 @@ Channel conversion kernels handle 1, 2, 6 or 8 source channels into 1, 2, 4, 6 o
 9. Avoid long looping KOVS streams with a late loop point unless the stream is preloaded.
 10. Expect a full voice pool to drop sounds without any error. Leave headroom under the bank's instance and group caps.
 
-## Settled since first publication
-
-- The three MS-ADPCM coefficient copies are safe. The count only comes from SndHdr_ParseB, which refuses more than 16 (0x709A31), and the voice path refuses 16, so 15 is the usable maximum.
-- KTAC with 7 or 8 channels is refused (decoder limit 6, constructor 0x730400, rejected at 0x731083) and plays silence.
-- The SE pool is 32 2D instances (cap at 0x490905) plus 96 3D instances (cap at 0x490C9E). When the pool is full a new cue is dropped, unless it is flagged or looping; those steal a slot.
-- The KWB2 loader does not cap a bank's sound count. The largest stock bank has 128.
-- CharSound_Request accepts voice-set ids 0 to 0xB3 (bank = id + 0x72). Id 0xB4 maps to bank 450, which is refused.
-- A looping KOVS stream can have at most 5 seek regions; a sixth corrupts +0x428. Stock looping tracks use at most 3. The seek routine 0x72D9E0 is ov_pcm_seek and matches libvorbis 1.3.x.
-- The battle BGM is D28+0x160FF0. It is set from scenario +0xBA (at most 0x11C) by 0x2616F0, by trigger action 70 or by event scripts, and reset to 0x11D. D28+0x1770D0 is never written.
-
 ## Unknown / unproven
 
 - **Unproven:** whether the XAudio2 path or the WASAPI output object plays on a given machine. Settle by tracing which output object the renderer creates at start-up.
-- **Unproven:** the contents of the five reverb presets, and the pairing of the two ducking flags used by the game's enter-duck and leave-duck functions.
+- **Unproven:** the pairing of the two ducking flags used by the game's enter-duck and leave-duck functions.
+- **Unproven:** whether anything writes D28 +0x1770D0, the field the battle-end step copies into the BGM id. The starting BGM comes from the scenario record (+0xBA, 0x2616F0); no direct, block-copy or computed-base writer of +0x1770D0 was found, so the end-of-battle copy sets BGM 0 unless a computed-address writer exists. A write watch on that field, or a check of the BGM id after a battle ends, would settle it.
+- **Unproven:** whether the Vorbis file layer is Tremor's vorbisfile or stock libvorbisfile 1.3.x. Its seek code (ov_pcm_seek 0x72D9E0, ov_pcm_seek_page 0x72DD00) matches libvorbis 1.3.x line for line, which fits both, since Tremor shares that code. The decoder underneath is Tremor either way, with CVE-2018-5146 unpatched. Comparing a routine in which the two libraries differ would settle it.
+- **Unproven:** how the refusal of bank 450 at 0x4916B7 in SoundBank_LoadForSlot fits the archive 0x182D fallback for banks of 450 or more described under Per-character and shared banks. Re-reading 0x491630 around 0x4916B7 would settle it.

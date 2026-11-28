@@ -16,12 +16,14 @@ The scene manager (0x2E08C0) creates the top-level scene object by id and runs i
 | 3 | CFree (vf1 0x3B96A0) | free mode, 15-state loop |
 | 4 | CCustomize | Musou Battlefields |
 | 5 | CGallery (vf1 0x3C3020) | gallery |
-| 6 | none | falls through, unused |
+| 6 | none | no case: creates nothing and returns false (see below) |
 | 7 | COption (vf1 0x3E2530) | options |
 | 8 | CDuel (vf1 0x39A010) | Duel, 17-state loop |
 | 9 | CUnlimited (vf1 0x42C040) | Gauntlet, 22-state loop |
 | 10 | CMixJOY | waits for the BGM player to stop, then returns to mode select |
 | 0xB | | exit code |
+
+Each finished scene names the next one in its object +8. Scene 6 is requested: 0x1C08E0 (the CMainRoutine ThreadUpdate job) writes +8 = 6 when Mode bit 63 is set (and 1 when Mode bit 4 is set), and bit 63 is set only at 0x22E0C1, by the Gauntlet step 0x22E030 on a step count that is a multiple of 30. The scene manager has no case 6, so it creates nothing and returns false, and the main loop 0x277980 calls it again until the quit flag (+0x21). CTitle vf1, the only scene that picks a mode, writes 0, 2, 3, 4, 5, 7, 8, 9 and 0xB, never 6; Gallery, Options and CMixJOY write 1.
 
 The recurring sub-scenes are recognisable by allocation size: 0x2D538 battle, 0x212AF0 base camp menu (CWBCastleFrame), 0x9CE78 character select, 0x80950 battle result, 0x15630 save, 0x15700 online error, 0x15720 DLC check.
 
@@ -174,20 +176,16 @@ The in-game DLC list rows are CDLCListLine objects; their constructor is at 0x3E
 | +0x54654 | last device used (0 keyboard, 1 XInput, 2 / 3 DirectInput); picks the prompt icons |
 | +0x54658 | map mode: 0 custom remap, 1 fixed, 2 from a menu flag |
 
-The 32 button ids: 0-3 D-pad, 4 Start, 5 Back, 6/7 L3/R3, 8/9 LB/RB, 10/11 A/B, 12/13 X/Y, 14/15 LT/RT, 16-19 left stick, 20-23 right stick, 24 special, 25-31 Duel / Gauntlet extras (blocked in other modes). The digital stick deadzone is 7864. Menus swap A and B when option bit 5 at GD+0x5136C is set.
+The 32 button ids: 0-3 D-pad, 4 Start, 5 Back, 6/7 L3/R3, 8/9 LB/RB, 10/11 A/B, 12/13 X/Y, 14/15 LT/RT, 16-19 left stick, 20-23 right stick, 24 special, 25-31 Duel / Gauntlet extras. `Input_SetLogical` passes ids 25-28 to the extra button word only in Duel (Mode byte +7 bit 0, mode bit 56) and ids 29-31 only in Gauntlet (mode bit 32), and drops them otherwise; mode bits 24 and 25 play no part. The digital stick deadzone is 7864. Menus swap A and B when option bit 5 at GD+0x5136C is set.
 
-The fixed keyboard map: Arrows D-pad, Space Start, Delete Back, Q / E LB / RB, Esc id 10, Enter id 11, J / K X / Y, WASD left stick, G / H and Y / B right stick. Mouse movement drives the right stick with gain (sens x 0x400 + 0x200) / 16. In Duel and Gauntlet menus a click is B. The custom maps are saved in inputmap0.dat and inputmap1.dat (0xC0 bytes each; reset to defaults when the size differs).
+The fixed keyboard map: Arrows D-pad, Space Start, Delete Back, Q / E LB / RB, Esc id 10, Enter id 11, J / K X / Y, WASD left stick, G / H and Y / B right stick. Mouse movement drives the right stick with gain (sens x 0x400 + 0x200) / 16. In Duel and Gauntlet menus a click is B. The custom maps are saved in inputmap0.dat and inputmap1.dat (0xC0 bytes each; reset to defaults when the size differs). inputmapN.dat is player slot N's map (writer 0x282A50, reader 0x282970, buffer input +0x18 + N x 8). The keyboard binding readers (0x281A20, 0x281B90, 0x282260, 0x2823E0) always use slot 0, so inputmap0.dat also holds the keyboard layout.
 
 Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpPrompt_Draw` (0x1CC2A0) maps each bound key to an icon through a 256-pair table; with a pad it reads the player's controller block at GD+0x51374 + p x 0x68. The tab-switch icons use textures 499 / 500 with a pad.
-
-## Settled since first publication
-
-- Duel input ids 25 to 28 are gated by mode bit 56, and Gauntlet input ids 29 to 31 by mode bit 32.
-- Gauntlet (0x22E0C1) requests scene 6 through mode bit 63, but no scene 6 exists, so the request does nothing.
 
 ## Unknown / unproven
 
 - Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode.
 - **Unproven:** whether the ASCII width tables baked at 1920 put text measuring off at other resolutions. Settle with a test at a non-1920 resolution.
 - What HUD bit 8's gauge shows and what message 0xA4's special prompt branch draws.
+- **Unproven:** what the player sees when a Gauntlet step requests scene 6 (Mode bit 63). The request and the missing case are traced; whether CMainRoutine exits while +8 still holds 6 was not. Reaching that Gauntlet step in game would settle it.
 - Meaning of the second Gauntlet tables 14286 / 14287 beyond "content, no positions".

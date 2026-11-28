@@ -42,10 +42,10 @@ These come up again and again across the pages. The page for each gives the addr
 
 - Stock caps are fixed in code. A battle holds 180 units (0xB4). The unit table has 0x89E rows. Officer sections run 0 to 0x95 (150), and many menus and lists stop at 145 (0x91). Content past these is skipped at best and overwrites memory at worst.
 - Many loaders copy as many bytes as a file says, into fixed buffers. Keep counts inside the limits in [LIMITS.md](LIMITS.md) even where the stock files never get close.
-- A skeleton has at most 192 joints. A skinned draw uses at most 32 bones. A G1M vertex attribute list has at most 32 elements.
+- A skeleton has at most 192 joints (the largest stock skeleton has 174). A skinned draw uses at most 32 bones. A G1M vertex attribute list has at most 32 elements.
 - G1FX emission shapes 13 to 15 sample a mesh through a pointer that stock data always leaves at zero. Do not write those shape kinds.
 - MS-ADPCM audio must have at most 2 channels and at most 512 samples per block. Common encoder defaults (1,012 to 2,036) crash the decoder.
-- The Ogg Vorbis decoder is Tremor with CVE-2018-5146 unpatched. Only feed it files from a standard encoder.
+- The Ogg Vorbis decoder is Tremor with CVE-2018-5146 unpatched. Only feed it files from a standard encoder. A looping KOVS stream may log at most 5 seek regions at its loop start; stock tracks use 3 at most.
 - Never run online features with modified data. The online layers send ids without checking them.
 - Nothing may be patched or breakpointed inside the SteamStub section, and no debugger may be attached at start-up. Code patches have to wait until `.text` is decrypted.
 

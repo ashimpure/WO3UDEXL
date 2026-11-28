@@ -8,32 +8,36 @@ Addresses are RVAs (offsets from the start of the loaded exe). They were read fr
 
 The game sees every data file as one number from 0 to 36,199 (0x8D68 ids). The archive a file sits in decides nothing at load time. The engine merges all archive indexes into one table at boot, and every loader asks for a file by id alone.
 
+No id at or above 36,200 can be served without changing code. The merged index is a fixed array of 0x8D68 entries at 0xE28CC8, File_LoadIndex reads only records 0-0x8D67, and the only code that indexes the array is File_LoadIndex (writes), File_LoadById (0x2DDCD0) and the weapon-pack loader (0x5B410). A larger id space needs a relocated, larger table and patches to all three.
+
 The archives sit in the data folder as pairs:
 
 | File | Content |
 |---|---|
 | `LINKFILE_000.BIN` .. `LINKFILE_003.BIN` | File data |
 | `LINKIDX_000.BIN` .. `LINKIDX_003.BIN` | One index per LINKFILE |
-| The four language archives and `LINKIDX_JPN.BIN`, `LINKIDX_ENG.BIN`, `LINKIDX_CHT.BIN`, `LINKIDX_CHS.BIN` | Text and other per-language files |
+| `LINKFILE_JPN.BIN`, `LINKFILE_ENG.BIN`, `LINKFILE_CHT.BIN`, `LINKFILE_CHS.BIN` with `LINKIDX_JPN.BIN`, `LINKIDX_ENG.BIN`, `LINKIDX_CHT.BIN`, `LINKIDX_CHS.BIN` | Text and other per-language files |
 
 Paths are built as `<data dir>/<name>` (format `"%s/%s"`).
 
 ## Mount and override order
 
-File_MountAll (0x2DDF30) runs at boot. It clears the merged index, opens reader slots 0-7 on LINKFILE_000-003 and the four language archives, starts the FileReader and FileWriter threads (0x8000-byte stack each), and then loads indexes with File_LoadIndex (0x2DD9C0) for slots 0, 1, 2, 3 and then 4 + language. The language comes from scene manager +0x24: 0 Japanese, 1 English, 2 Traditional Chinese, 3 Simplified Chinese.
+File_MountAll (0x2DDF30) runs at boot. It clears the merged index, opens reader slots 0-7 on LINKFILE_000-003 and the four language archives, starts the FileReader and FileWriter threads (0x8000-byte stack each) and the BackRead thread, and then loads indexes with File_LoadIndex (0x2DD9C0) for slots 0, 1, 2, 3 and then 4 + language. The language comes from scene manager +0x24: 0 Japanese, 1 English, 2 Traditional Chinese, 3 Simplified Chinese.
 
 Each LINKIDX file is 0x8D68 records of 0x20 bytes, one per id:
 
 | Offset | Type | Field |
 |---|---|---|
 | +0x00 | u64 | Offset in the matching LINKFILE |
-| +0x08 | u64 | Unpacked size (0 = this archive has no such file) |
-| +0x10 | u32 | Stored (compressed) size |
+| +0x08 | u64 | Unpacked size (0 = this archive has no such file). File_LoadById allocates and reads this many bytes |
+| +0x10 | u32 | Stored size on disk (padded chunk header plus padded chunks). No reader found |
 | +0x18 | u64 | Non-zero = compressed |
 
 File_LoadIndex skips records whose size is 0 and overwrites the merged entry for every other id. So a later index overrides an earlier one id by id: 000, then 001, 002, 003, then the language archive. A mod that ships its own data in a later slot (or in 003 or the language pair) replaces single file ids and leaves every other id alone.
 
-File_LoadIndex always reads the full 0x8D68 x 0x20 bytes. An index file must stay full length, even when most of its records are empty.
+A scan of all eight stock indexes agrees with the code. Of the 18,248 compressed entries, 18,238 have +0x08 equal to the chunk header's total uncompressed size and +0x10 equal to the stored extent. The other 10 (000: 5903, 6355, 6649, 6650, 6657-6660; 002: 12088, 12865) are flagged compressed but carry no valid chunk header. All 2,905 plain entries have +0x08 equal to +0x10.
+
+File_LoadIndex allocates a buffer the size of the actual LINKIDX file and then walks 0x8D68 records without checking that size. A short index file is read past its heap block, so garbage records get merged, and a bad offset among them then hangs the plain reader. Extra records past 0x8D68 in a longer file are ignored. An index file must stay full length, even when most of its records are empty.
 
 ## Reader slots and the merged index
 
@@ -48,8 +52,8 @@ Merged index entry:
 
 | Offset | Type | Field |
 |---|---|---|
-| +0x00 | u32 | Unpacked size (from LINKIDX +0x08) |
-| +0x04 | u32 | Stored size (from LINKIDX +0x10) |
+| +0x00 | u32 | Unpacked size (index +0x08) |
+| +0x04 | u32 | Stored size (index +0x10). No reader found |
 | +0x08 | u64 | Offset inside the archive |
 | +0x10 | u8 | Compressed flag |
 | +0x11 | u8 | Archive slot (0-7) |
@@ -58,7 +62,7 @@ Merged index entry:
 
 File_LoadById (0x2DDCD0) takes (reader, id, destination, skip, max length). It refuses:
 
-- ids at or above 0x8D68;
+- ids at or above 0x8D68 (the test is signed, `jge` at 0x2DDD11, so a negative id is not refused and reads before the table);
 - any id while the refusal flag at 0xBCAE09 is set (the background job table clears it when a job is added);
 - any id while the application is closing (scene manager +0x21).
 
@@ -83,7 +87,7 @@ Each chunk's data is a u32 compressed length followed by a raw zlib stream. A ch
 
 File_ReadCompressed is a two-stage pipeline. It posts the read of block n (1 MB of chunks, or 512 KB when the file is 1 MB or smaller) to the read job at context +0x200 and wakes it (Job_Signal, 0x4E3280). While that read runs, the calling thread inflates block n - 1 itself, then waits for both jobs (Job_Wait, 0x4E32C0). Context byte +0x218 aborts the loop. The double buffer comes from the GPU-side allocator (engine globals +0x20, vtable +0x38) when present, else from the main heap with 0x80 alignment.
 
-Inflate runs through ktgl_CZlibDecompressor (0x55C5A0) over a memory stream and calls zlib 1.2.3 (version string checked): inflateInit_ 0x73FD10, inflate 0x73E740 with Z_FINISH, inflateEnd 0x73FCB0. Its allocator (0x55C810) hands out pieces of one scratch buffer of max(chunk size x 1.2 + 0x2800, chunk size x 2) bytes; its free routine is a shared `ret` stub (0x501540), so nothing is returned until the whole buffer goes. File_ReadCompressed does not check the inflate result, so a failed chunk is left unwritten.
+Inflate runs through ktgl_CZlibDecompressor (0x55C5A0) over a memory stream and calls zlib 1.2.3 (version string checked): inflateInit_ 0x73FD10, inflate 0x73E740 with Z_FINISH, inflateEnd 0x73FCB0. Its allocator (0x55C810) hands out pieces of one scratch buffer of max(chunk size x 1.2 + 0x2800, chunk size x 2) bytes; its free routine is a shared `ret` stub (0x501540), so nothing is returned until the whole buffer goes. File_ReadCompressed discards the inflate result and silently skips a chunk whose memory stream fails to open. It returns 1 after the loop, and 0 only when its buffers cannot be allocated or a read fails. File_LoadById then returns the destination as a success. A chunk that fails to inflate is left holding whatever was in the buffer (a fresh main-heap block is not zeroed), and no caller can see the failure from the return value. Whether individual loaders validate the contents they get was not surveyed.
 
 ## Offset-table packs
 
@@ -103,7 +107,15 @@ The main game-data pack is file 32 in archive 000. GameData_LoadEntry32 (0x24700
 
 Two layers handle reads.
 
-The archive layer runs on the FileReader and FileWriter threads described above. ResStore_Insert (0x2DD150) is the file writer (mode 6, seek, write, size check).
+The archive layer runs on the FileReader, FileWriter and BackRead threads described above. ResStore_Insert (0x2DD150) is the file writer (mode 6, seek, write, size check).
+
+File_LoadById itself is synchronous: it reads in 1 MB pieces through the archive reader's vtable +0x18. BackRead runs the 8-slot job queue at 0xC07040 (0x20 bytes per slot; state 1 queued, 2 running, 3 done; kick 0x2DC260, cancel 0x2DC1B0, service 0x2DCA00). Unit models, weapon packs and event-scene motion files load on it:
+
+- The hub world (getter 0x4C6A0) queues back-read job 0x585E0. Through 0x5A240 it drains two request rings, 150 x 0x1D0 at hub +0x5491C (cursors +0x548C0 / +0x548C4) and 50 x 0x1C0 at hub +0x658FC (cursors +0x548D0 / +0x548D4), through 0x5A600 / 0x5A8C0. The model loader 0x54DC0 and the weapon-pack loader 0x5B410 call File_LoadById from there.
+- Job 0x59590 drains 3 event-scene requests (hub +0x6BBAC, 0x60 bytes each) through 0x5C9D0, which loads files 0x1E1C + k, 0x2649 + k and 0x26A0 + k (15-scripts-and-events.md).
+- The model file for each unit model comes from an s16 table at hub +0x4EBF6 (7 entries per model, 3 used per flag) and is refcounted in 122 slots at hub +0x6C4CC (0x55290). In Gauntlet (Mode bit 32) or Duel (mode byte +7 bit 0), 0x5C8F0 replaces slots 0 and 1 with files 0x27B + id and 0x30C + id.
+
+The ktgl path-based file system below is not on this path: FileSys_Read (0x55E3F0) has a single direct reference, a tail jump at 0x55C539 inside ktgl.
 
 The ktgl file system sits under it. Its object lives at engine globals +0x108 (0xBBF7E0 + 0x108), and its worker thread is started by 0x561290. Its configuration (0xAE1870, flags 0x220007) allows 64 open files and 64 requests; a 65th open returns an error and does not crash. It copies paths of up to 0x400 characters, checks request priority against 7 (eight priority queues), and keeps a disk read cache of 0x868-byte records over 32 KiB slots with LRU eviction. FileSys_Read is 0x55E3F0 and FileSys_Write 0x55F0E0. The only raw write primitive is FileHandle_Write (0x566140); save files do not use it.
 
@@ -119,7 +131,7 @@ Known problems in this layer, all stock:
 |---|---|---|
 | 0-31 | 000 | Index tables for the spoken-line audio |
 | 32 | 000 | Main game-data pack (22 items: units, characters, weapons, bonds, items, Duel cards and more) |
-| 43 | | Boot offset table, loaded by the start-up station |
+| 43 | Language archives only | Battle notice templates (see below) |
 | 3132 + weapon row | 000 | Weapon cards, 256x256 DXT1 |
 | 6036, 6048 | | Front-end art (G1T) |
 | 6041, 6043 | | Front-end backgrounds (MP4 in an SV1G wrapper) |
@@ -139,6 +151,8 @@ Known problems in this layer, all stock:
 | 14718-14749 | 003 | Spoken lines (KOVS) |
 | 21729-21748 (0x54E1-0x54F4) | | DLC battlefield icons |
 
+File 43 has no entry in archive 000; each language archive has its own copy (ENG 0x98C bytes, plain). It is a mode-0 offset table with 2 items. Item 0 is a u32 count (49) and 49 offsets to UTF-8 strings: the battle notices ("%s has defeated %s!", unit wiped out, morale, high alert, treasure, the Gauntlet Dragon Portal, miasma and escape point notices), each prefixed with a two-digit code; 46 is empty and 47-48 are "Dummy!". Item 1 is one flag byte per notice. The start-up station (0x2E1F30) allocates the message object at global 0xBC80B0, and Boot_LoadFile43 binds the pack at +0x00, the string list at +0x18 (count +0x20) and the flag bytes at +0x30. The string getter 0x2E85A0 (called from 0x189FE0, 0x18A2C0, 0x18A500, 0x18C150 and 0x235E50) returns notices 0-48 from the file, 49-68 from strings built into the exe (table 0xA7EE20, text at 0xA7EBA0 + language x 20), and an empty string above 68. New notice ids therefore need code. Flag byte k is read at 0x18C150.
+
 ## Loaders that trust file contents
 
 These loaders take sizes and counts from the file and check little or nothing. The stock files load through them without trouble; a hand-built or resized file can crash or hang the game.
@@ -152,7 +166,9 @@ These loaders take sizes and counts from the file and check little or nothing. T
 | Zlib decompressor | 0x55C5A0 | Chunk u32 length | Larger than the scratch buffer leaves the input pointer NULL; the stream then reads from address 0 |
 | Zlib scratch allocator | 0x55C810 | Stream length | A truncated stream (no end marker) can use up the scratch through the 32 KiB window; it then clears NULL before returning NULL |
 | Plain reader | 0x2DCF60 | Index offset and size | Missing or short entry: retries forever (hang) |
-| File_LoadIndex | 0x2DD9C0 | Index file length | Always reads 0x8D68 x 0x20 bytes |
+| File_LoadIndex | 0x2DD9C0 | Index file length | Walks 0x8D68 records whatever the file size: a short file is read past its heap block |
+| File_LoadById | 0x2DDCD0 | Id sign | Signed bound test: a negative id indexes before the merged table |
+| Weapon-pack loader | 0x5B410 | Merged index sizes | Reads them with no bound; its id helper 0x5C110 returns -1 for an unknown row, which reaches File_LoadById as -1 |
 | GameData_LoadEntry32 | 0x247000 | Row counts | Fixed loop counts: units 0x89E, characters 0x96, weapons 0x578, weapon types 0x78, mounts 0x10, skills 0x49, bonds 0x91 x 9, BGM 0x11D. Extra rows are ignored |
 | Gauntlet_LoadTables | 0x266540 | Row counts | Fixed 160 / 200 / 100 rows, no stream length check: a short file is over-read |
 | DuelCharRecs_Load | 0x2643A0 | Part sizes of file 14283 | Uncapped copy into rooms of 0xA600 and 0x1100 bytes |
@@ -162,16 +178,6 @@ These loaders take sizes and counts from the file and check little or nothing. T
 
 A packer that writes the real compressed byte count for every chunk, complete zlib streams, a chunk size of 1 MB or less and a total size equal to the index size stays clear of every decompressor row above.
 
-## Settled since first publication
-
-- File 43 is the per-language battle notice text. Notice ids below 49 come from the file, 49 to 68 from strings in the exe, and ids above 68 are empty.
-- LINKIDX +0x08 is the unpacked size and +0x10 the stored size; the table above was corrected to match.
-- No caller checks the inflate result. A corrupt compressed entry is used as whatever the buffer holds.
-- Ids above 36,199 cannot be served without code changes. The merged index is a fixed 0x8D68-entry array at 0xE28CC8 with three indexers: File_LoadIndex, File_LoadById and the weapon-pack loader 0x5B410.
-- File_LoadById's id test is signed (jge at 0x2DDD11), so an id of -1 reads the record before the table.
-- File_LoadIndex walks all 0x8D68 records even when the index file is shorter, reading past the end of the file buffer.
-
 ## Unknown / unproven
 
-- **Unproven:** the exact file names of the four language LINKFILEs (only the index names were read from code). A directory listing of a stock install settles it.
-- **Unproven:** how models and textures stream (the async path). They may use the background job table and the ktgl file system queue rather than File_LoadById directly; this was not traced end to end. Following one model load from the costume table to the G1M loader would settle it.
+- **Unproven:** which part of the costume table fills the per-unit model file table at hub +0x4EBF6. The load itself is traced (BackRead jobs, File_LoadById); following the writer of that table back to the costume table would settle it.

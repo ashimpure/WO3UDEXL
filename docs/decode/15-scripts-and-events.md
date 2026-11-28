@@ -25,11 +25,17 @@ The pack starts with u32 7, then 7 pairs of (u32 offset, u32 length). The text f
 | 1 | 0x3DE0 | `Scn_LoadLayout` | 120 officer placements of 0x84 bytes: x and z stored divided by 100 (clamped 0..0x1F3FF after the x100), facing in 45-degree steps |
 | 2 | 0x3C0 | `Scn_LoadLayout` | 80 map-event links of 12 bytes at BD+0x9C710 |
 | 3 | 0x510 | `Scn_LoadLayout` | 24 base owners (0x60) and 300 voice ids (0x4B0) at BD+0x9CAD0 |
-| 4 | 0xDC | no reader found | see Unknown |
+| 4 | 0xDC | `CondInfo_Load` 0x244B40 | victory and defeat conditions (below) |
 | 5 | varies | `ScnEvents_Load` 0x19D010 | battle trigger list |
 | 6 | varies | `ShortEv_Start` 0x1A3320 | short in-battle camera scenes |
 
 All 188 stock story packs have the same sizes for sections 0-4.
+
+### Section 4: victory and defeat conditions
+
+`Battle_SetupScenarioMap` reads section 4 with an inline pack getter (0x223FBB..0x223FC3) and passes it at 0x22400E to `CondInfo_Load` 0x244B40, together with section 0 of file 0x3270. `CondInfo_Load` fills the info-map condition block at BD+0x160D48. Section 4 is its own pack: u32 count 2, then sub-pack 0 (2 x u32: the string index of the victory line and of the defeat line) and sub-pack 1 (12 records of 4 x s32). Records 0-5 are victory targets and 6-11 defeat targets; the first s32 is the kind: below 0 empty, 0 officer slot, 1 side leader, 2 grid cell x, z. Every stock pack read (208) starts section 4 with 2, 20, 8, 28, 192.
+
+The bytes at BD+0x9CFE0, where section 4 would land after section 3, are not section 4: `Scn_LoadLayout` fills them with 120 x (-1, 12), and 0x238A20 overwrites them from Gauntlet pack 0x365E + s.
 
 ### Section 2: map-event links
 
@@ -52,7 +58,7 @@ In Gauntlet, `Gauntlet_ShuffleOfficers` (0x2372C0) replaces the placeholder offi
 
 ## Trigger list (section 5)
 
-Section 5 is a u32 count, then one u32 offset per trigger from the section start. Scenario 0 holds 109 triggers. Parsing the 188 stock packs with the record sizes below lands 25,623 of 25,873 triggers (99.0 %) exactly on their end offset.
+Section 5 is a u32 count, then one u32 offset per trigger from the section start. Scenario 0 holds 109 triggers. Parsing the 208 stock story packs (5101 + s) with the record sizes below lands all 26,151 triggers exactly on their end offset.
 
 Each trigger starts with an 11 x u32 header. `ScnEvents_Copy` (0x19D290) copies it into a 0x48-byte runtime record.
 
@@ -76,9 +82,9 @@ Each trigger starts with an 11 x u32 header. `ScnEvents_Copy` (0x19D290) copies 
 4. continues the trigger already running in the "other" list and starts new ones until told to stop;
 5. updates dialogue slots and message commands.
 
-The 9000+ and 8000s lists are not run from this step (see Unknown).
+The 9000+ and 8000s lists are not run from this step. Each runs once, completely. The 9000+ list is drained during battle set-up (pop 0x1991A0, `Trig_Run` per trigger, with TM+0x12772 = 1) in `Battle_Setup` 0x224800 (loop at 0x2249EC) and in the reset 0x225C80 (called from `MainRoutine_Leave2For5` 0x1BF550). The 8000s list is drained by 0x19D5B0 (TM+0x12771 = 1), called from 0x1BEBF0 when the main routine goes from state 3 to 0, which is battle start. 0x19D5B0 first marks the character of every live officer slot as met (character block +0xEB).
 
-`Trig_Run` (0x197E50) runs one trigger. Conditions go through `Trig_EvalCond` (0x195270). Actions are built by `Trig_MakeAction` (0x1915F0).
+`Trig_Run` (0x197E50) runs one trigger. Conditions go through `Trig_EvalCond` (0x195270). Actions are built and executed by `Trig_MakeAction` (0x1915F0): it runs each action in place on the loaded script and returns the pointer to the next one.
 
 ### Conditions
 
@@ -108,20 +114,22 @@ A condition block is a token list. 99998 opens an AND group and 99999 an OR grou
 | 490 | officer k's unit == u |
 | 500 | battle level vs N |
 | 540 | battle mode id == k |
+| 310 | number of different officers the player side(s) have defeated this battle vs N (team block +0x5D0, summed over the team blocks; `Battle_OnKill_Rewards` 0x1DDA30 raises it on the first KO of each officer type) |
 | 560 | officer slot 100-119 alive |
-| 580, 590 | always false |
+| 580, 590 | always false (580 is 12 bytes, 590 is 8) |
 | 600 | player inside a map-event area |
 | 620 | bond value between the players' characters and officer k |
 | 630 | officer of character c present in army a |
 | 640 | save flag bit k (k < 300) |
 | 690 | character k unlocked |
+| 720 | number of active Hydras (unit type 0x33A, an 8-slot pool, entries with flag bit 47 clear) vs N |
 | 10000 | officer slot k is in army a |
 
-Ops 120, 190, 290, 310, 420, 440, 480, 530, 550, 570, 610, 660-730 test single fields; their meaning is only known as "this field vs that value".
+Ops 120, 190, 290, 420, 440, 480, 530, 550, 570, 610, 660-710 and 730 test single fields; their meaning is only known as "this field vs that value".
 
 ### Actions
 
-Every action opcode is a multiple of 10 and has a fixed size. The opcode alone tells `Trig_MakeAction` how many bytes to take, so a wrong size desynchronises the rest of the list. About 130 opcodes exist.
+Every action opcode is a multiple of 10 and has a fixed size: every case in `Trig_MakeAction` advances by a constant, and an unknown opcode returns the same pointer. The opcode alone tells `Trig_MakeAction` how many bytes to take, so a wrong size desynchronises the rest of the list. About 130 opcodes exist.
 
 | Op | Bytes | Meaning |
 |---|---|---|
@@ -143,7 +151,7 @@ Every action opcode is a multiple of 10 and has a fixed size. The opcode alone t
 | 220 | 48 | officer order: slot, order kind, params, target slot (0x78 = player) or grid x, z |
 | 230 | 16 | set officer morale, shows "morale up / down" |
 | 240, 410 | 8 | flag officer (bit 3); 410 also makes him leave |
-| 250 | | officer switches army |
+| 250 | 12 | officer switches army |
 | 260 | 16 | base / gate object k: sub-command on / off |
 | 270 | 12 | officer power tier 0-3; tiers 1-3 use the strongest player's attack / defence x 1.1 / 2 / 4 |
 | 280 | | recast officer slot k with unit u |
@@ -156,7 +164,7 @@ Every action opcode is a multiple of 10 and has a fixed size. The opcode alone t
 | 390 | | army a hostility toward army b on / off |
 | 430 | | officer slot start position (x, z x100) and facing |
 | 510 | | scenario variable k = random 0..N-1 |
-| 520, 1440 | | base k changes owner; its officers leave and are re-placed |
+| 520, 1440 | 12 | base k changes owner; its officers leave and are re-placed |
 | 540 | | set the battle time limit to k minutes (k x 3600 frames) |
 | 570 | 8 | set scenario flag (same as short-event op 28) |
 | 600 | 12 | apply battle pickup item k (0-9) to the officer, as if picked up |
@@ -172,6 +180,7 @@ Every action opcode is a multiple of 10 and has a fixed size. The opcode alone t
 | 1090, 1510 | | defeat units inside a grid cell / rectangle |
 | 1190 | 12 | set officer value 0-100 (probably health %) |
 | 1230 | | screen fade out / in, stop triggers this frame |
+| 1300 | | (n, on): suppress the automatic announcements for officer n. Sets or clears bit n at BD+0x1610E2; the announcement builder 0x199990 skips the officer when it is set (0x199D20). 146 stock uses, all (officer, 1) |
 | 1310 | 28 | officer dialogue line only if slot k is (or is not) cast with its scenario-default unit |
 | 1320 | | mark character k (< 150) in the battle's met list |
 | 1330 | | stop trigger processing for this frame |
@@ -184,7 +193,9 @@ Every action opcode is a multiple of 10 and has a fixed size. The opcode alone t
 | 3000-3050 | | only with mode bit 29: phase, camera and player fields |
 | 50000-50007 | | built by the game, never in files: text message, dialogue, pickup item, unit dialogue line |
 
-Opcodes 1450, 2060, 2140, 3002, 3008 and 3030 store only their opcode; no run code was found for them in `Trig_MakeAction`. Opcode 2140 (0x85C) reuses the setup of 2060 (0x80C): `Trig_MakeAction` calls the same builder (`TrigAction_Init80C`, 0x190790) for both, so a 2140 record comes out stamped 0x80C. This is a copy-paste in the stock code.
+Opcodes 1450 (12 bytes), 2060, 2140, 2160, 3002, 3008 and 3030 do nothing. For each of them `Trig_MakeAction` only rewrites the opcode word (stampers 0x18B190, 0x190790, 0x1907B0, 0x191080, 0x191110, 0x190EE0, each called only from `Trig_MakeAction`) and moves on; 2060 and 3008 also call the mode getter 0x1BBC30 and drop the result. No stock trigger uses any of them. Opcode 2140 (0x85C) reuses the stamper of 2060 (0x80C, `TrigAction_Init80C` 0x190790), so a 2140 record is rewritten to 0x80C in memory the first time it runs, which changes nothing. This is a copy-paste in the stock code.
+
+Some "flag only" actions have known readers. Actions 1040 (TM+0x12773) and 1490 (TM+0x12776) set trigger-manager switches that hold back game-made triggers: `Trig_Run` reads 1040 for game-made triggers (bit 30), and 0x1BC100 reads 1490 and replaces game-made trigger 5999 with a call to 0x1BC010(mode, 4); 0x1BC100 and `Battle_OnKill_Rewards` clear 1040 when they queue game-made triggers 5999 / 7000. Action 460 (BD+0x161020 bits) feeds the automatic announcements (0x199990). Action 1180 (handler 0x190640) writes byte FX +0xDE80, which no other instruction addresses, and no stock trigger uses it.
 
 ### Game-made triggers
 
@@ -243,7 +254,7 @@ The scene script is archive file **9714 + scene** (0x25F2 + scene). `EventScene_
 | 10 | cue list, 0x2D0-byte records ended by u16 >= 0xFF |
 | 0xB-0x14 | ten lists in two groups of five (records 0x14 / 0x18 / 0x18 / 0x14 / 0x24 bytes) |
 
-Three more files per part id k size the playback buffers: 0x1E1C + k, 0x2649 + k and 0x26A0 + k. Two stock scenes are patched in code at load: part 0x4F (one actor field forced) and part 0x44 (cues of type 0x0C moved earlier).
+Three more files belong to each part id k. 0x05C9D0 loads them on the BackRead thread, through the hub's event-scene request ring (02-archives-and-files.md): 0x1E1C + k is the part's motion cart (`MotionCart_Load` 0x0C54D0, a 6-entry pack), and 0x2649 + k and 0x26A0 + k are packs (u32 n, sizes, float key data) whose n entries are registered as motion ids 1000 + i and 2000 + i of the scene actor (0x26A0 + k only when request flag +0x10 is set). `EventScene_PreloadScenario` reads only their sizes, to size the playback buffers. Above the stock part ids these ranges run into unrelated files (0x1E1C + 87 is a G1M). Two stock scenes are patched in code at load: part 0x4F (one actor field forced) and part 0x44 (cues of type 0x0C moved earlier).
 
 `EventScene_Tick` (0x2CC2F0) plays the scene. It forces 30 fps while it runs (frame step 1 becomes 2) and advances frame += speed x step x 0.5. Each tick runs flag cues (Scn_SetFlag or fire a map event), BGM cues, subtitles (35 entries, 16 bytes each), actor motion and placement cues, then camera and render-parameter tracks. Tracks that leave a channel blank start from the values the battle had when the scene began. Scenes 55-86 are authored relative to a movable origin and close with an automatic 120-frame letterbox.
 
@@ -253,7 +264,7 @@ Skipping a scene (`EventScene_SkipToEnd`, 0x2D1E20) still applies every flag cue
 
 ## Movies
 
-`Movie_Path` (0x2ED8F0) builds `./RES/%03d_2d.bin`, or `./RES/%02d/%03d_2d.bin` for the voiced movies 2, 22, 23, 24, 25 and 30 (the %02d folder is the voice language, 00-03). The files are plain ASF / WMV. `Movie_PlayBlocking` (0x2EDB70) turns ids above 41 into 0. Movies 0, 1, 21 and 41 have no file in the stock RES folder.
+`Movie_Path` (0x2ED8F0) builds `./RES/%03d_2d.bin`, or `./RES/%02d/%03d_2d.bin` for the voiced movies 2, 22, 23, 24, 25 and 30 (the %02d folder is the voice language, 00-03). The files are plain ASF / WMV. `Movie_PlayBlocking` (0x2EDB70) turns ids above 41 into 0. Movies 0, 1, 21 and 41 have no file in the stock RES folder, and nothing names them. The static movie sources are the `Movie_PlayBlocking` constants (3, 6, 9, 12, 18, 19, 20, 26, 27, 31, 34, 37, 38, 39, 40; the site at 0x42C443 plays 40), the story data file 50 (CStoryData, columns 6, 8 and 10: 3-5, 10, 13-17, 22-25, 32, 33, 36), the event table (28, 29, through action 80), stock trigger action 60 (7, 8, 11, 35) and the gallery list at 0xAD29B0 (30 buttons: 2-20 and 30-40).
 
 Movie subtitles come from archive file 49, an XL table with 30 rows per movie (rows id x 30 .. id x 30 + 29): start frame (s16), end frame (s16), text (up to 200 bytes). `Movie_SetupSubtitles` (0x2EE2F0) loads them only when the window's subtitle flag is set.
 
@@ -283,7 +294,11 @@ Movie subtitles come from archive file 49, an XL table with 30 rows per movie (r
 | 0x14 | save prompt |
 | 0xB, 0x15-0x17 | exit codes |
 
-`Story_PostBattle` writes, for stage s, the clear state u16 at GD+0x411D6 + s x 2 (= 3, 410 slots), per-difficulty clear bits at GD+0x34DC8 (13 words per difficulty), the story clear bit at GD+0x41C70 (story stages 0-0x49 and 300-357 except 328, normal story play only), and the chapter u16 at GD+0x40CC2 (0-5). It also counts down the per-row cooldown bytes of the camp conversation table (GD+0x4177A, 1,221 bytes) by one per battle.
+`Story_PostBattle` writes, for stage s, the clear state u16 at GD+0x411D6 + s x 2 (= 3, 410 slots), per-difficulty clear bits at GD+0x34DC8 (13 words per difficulty), the story clear bit at GD+0x41C70 (story stages 0-0x49 and 300-357 except 328, normal story play only), and the chapter u16 at GD+0x40CC2 (0-5). When the story record's first field is 0, 0x300F70 (called from 0x3014E0) also opens side stages: for stages 32, 33, 36, 39 and 41-46 whose clear value is 0 it checks up to three required characters (inline table, -1 = none) for the unlocked flag (character block +0xCA) and sets the value to 4 when all are unlocked. `DlcStages_SyncUnlock` 0x274890 turns 0 or 4 into 1 for owned DLC stages. Readers test (v & ~4) == 0, so 0 and 4 both mean "not yet played". `Story_PostBattle` also counts down the per-row cooldown bytes of the camp conversation table (GD+0x4177A, 1,221 bytes) by one per battle.
+
+### Briefing action unlock grid (file 35)
+
+File 35 is 465 bytes. `BriefingData_LoadDefaults` 0x33C250 copies it to CBriefingData +0x84 (0x33C6A0 resets it to 0xFF). It is a grid of 31 rows (the briefing action entries) by 15 columns (the character's type). `CBriActionWinPart1` 0x3126D0 (from 0x312640) takes a character below 150 (record GD+0x51740 + id x 0x628), picks the column from the s16 at record +0x62 and a level from record byte +0xCF (or a battle override +0x10 from 0x334300), and shows row r when the grid value is not 0xFF and at most that level. Stock values are 0xFF, 3 or n x 4 + 3 for n 0-4; rows 0-3 and 12-15 are zero.
 
 ### Base camp events and bond conversations
 
@@ -333,19 +348,8 @@ The camp tables are XL tables loaded on first use:
 | Intermission rows (file 14099) | 50 per scenario block | row 51 overwrites the count and speaker marks |
 | Camp list | 5 entries | |
 
-## Settled since first publication
-
-- Scenario section 4 holds the victory and defeat conditions. CondInfo_Load 0x244B40 reads it into BD+0x160D48 (12 targets).
-- The 9000+ trigger list runs at battle set-up and the 8000s list at battle start (0x19D5B0).
-- Opcodes 1450, 2060, 2140, 2160, 3002, 3008 and 3030 do nothing outside Trig_MakeAction.
-- Condition 720 counts Hydras, condition 310 counts distinct officers defeated, and conditions 580 and 590 always return false.
-- Actions 250, 520, 1440 and 1450 are 12 bytes long. With those sizes all 26,151 stock triggers parse to their end offset.
-- Stage clear value 4 is written by 0x300F70.
-- Movies 0, 1, 21 and 41 have no static reference anywhere: not in code, file 50, file 32 item 21, the triggers or the gallery table at 0xAD29B0.
-- Archive file 35 is read by 0x3126D0, the briefing action window. It holds a 31 x 15 unlock grid.
-
 ## Unknown / unproven
 
-- **Unproven:** the meaning of actions flagged "flag only" above (440, 450, 460, 470, 480, 490, 550, 560, 590, 830, 950, 980, 1040, 1060, 1150-1290, 1300, 1380) beyond the field they write. Each needs one in-game observation.
+- **Unproven:** the meaning of the remaining actions flagged "flag only" above (440, 450, 470, 480, 490, 550, 560, 590, 830, 950, 980, 1060, 1150-1170, 1190-1290, 1380) beyond the field they write. 440 / 450 / 490 / 560 write placement record +0x10 / +0x14 / +0x08 / +0x88, read through record pointers that were not traced. Each needs a reader trace or one in-game observation.
 - The value 0x12 that `Officers_PickRandomKind12` writes on 1-3 random officers each battle.
-- What files 0x1E1C + k, 0x2649 + k and 0x26A0 + k hold (likely motion, camera and voice data for the event scene). Settle by opening one.
+- **Unproven:** the clip format inside files 0x1E1C + k (motion cart), 0x2649 + k and 0x26A0 + k (motion banks). Their roles and loader are known; decoding `MotionCart_Load` 0x0C54D0 and the registered motion data would settle it.

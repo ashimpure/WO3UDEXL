@@ -33,7 +33,7 @@ Each per-map file is "base + m" in archive 002 unless noted.
 | 0x3031 | 12337 | pack: KFTK, 3 x GT1G, 3 x _S2G | 0x4D7010 | terrain and its shaders |
 | 0x307B | 12411 | params + G1T | 0x4D7010 when the GTSO flag is set | grass field |
 | 0x30C5 | 12485 | MDLK0600 + G1M | Stage_LoadModels 0x4D2C80 | stage model groups |
-| 0x3112 | 12562 | COLK | see Collision | collision hulls |
+| 0x3112 | 12562 | COLK | Stage_Load 0x4C5D10 (see Collision) | collision hulls |
 | 0x315F | 12639 | 0x50-byte records | MapAnimXforms_Load 0x4D7F30 | map animation transforms |
 | 0x31AA | 12714 | AXEF stubs | 0x4D2400 | effect slots |
 | 0x31F4 | 12788 | _COK | Stage_LoadCOK 0x4D8520 | area volumes |
@@ -44,7 +44,11 @@ Each per-map file is "base + m" in archive 002 unless noted.
 
 Common files: 12114 (78-entry table, also the stage common shader file), 11276 (common texture pack), 12912 (opened before every map header).
 
-Id ranges: the file loaders accept m below 0x46 (stock), 0x46..0x59 (DLC block) and 0x5A..0x5F (extra block), each with its own base, and reject 0x60 and up. Map ids 90..95 use their own bases. The map header loader has no such guard. An id of 0x60 or more reads an unrelated file. Minimap_Load maps ids up to 0x62, the stage effect pack loader refuses ids above 0x62, and the sky pack exists only for m < 0x30. A new map id therefore needs every per-map loader served, or reuse of the DLC block 0x46..0x59, whose files are empty in stock archives.
+Id ranges: the file loaders accept m below 0x46 (stock), 0x46..0x59 (DLC block) and 0x5A..0x5F (extra block), each with its own base, and reject 0x60 and up. Map ids 90..95 use their own bases; for COLK and GTSO those bases make maps 90..95 read the files of maps 68..73 (0x30FC + m = 0x3112 + m - 0x16). The map header loader (MapHeader_Load 0x2269D0) has no such guard. An id of 0x60 or more reads an unrelated file (0x1710 + m). Minimap_Load maps ids up to 0x62, the stage effect pack loader refuses ids above 0x62, and the sky pack exists only for m < 0x30.
+
+Every battle path takes the map id from party config +0x30. Its writers are Scenario_MapId 0x400500 (Free, Story and Gauntlet set-up), fixed values (0x5A at 0x39AEC0, 0x5A + n at 0x3B7520 / 0x3B9470, 0x25 at 0x4166C0) and the online set-up 0x42ADB0. Scenario_MapId bounds only the stage id (below 0x19A; DLC banks 100..299 and 400..409) and returns column 0 of the scenario sheet as an s16 with no range check, so any scenario row can name a map id up to 0x7FFF. Only the map header loader accepts such an id. The GTSO loader 0x4CDEB0, Stage_Load 0x4C5D10 and the other per-map loaders refuse m of 0x60 or more before they build a file id, and Stage_Load's caller 0x4CEA30 ignores the failure, so the battle goes on without stage objects (Stage_BuildObjects 0x4C9700 is skipped). Serving files at base + m does not help, because the loaders never compute that id. A new map id therefore needs the per-map loaders patched, or reuse of the DLC block 0x46..0x59, whose files are empty in stock archives.
+
+The GTSO loader 0x4CDEB0 takes the grid width W (u32 at file +8) and height H (+0xC) with no cap and no file-size check: 8-byte cell records start at +0xD0, and the second section starts at +0xD0 + W x H x 8 (a 64-bit product). Cells are 500 units. The readers (0x28C190, 0x4D17F0, 0x4D18E0) compute the cell as pos x 0.002 clamped to 0..255 and use W as the row stride, so 256 x 256 (the 128,000-unit world) is the effective maximum. A file shorter than 0xD0 + W x H x 8 is read past its end. Stock grids run from 64 x 64 to 256 x 256 in multiples of 8, and the attribute file (0x2EBE + m) is W x H bytes.
 
 ## Map header and regions
 
@@ -91,7 +95,9 @@ Unit_FallRecover 0x1BE40 runs only on map 0x5B. A unit below 4,260 units, or mor
 
 ### COLK file
 
-Header 'COLK0000', u32 count at +8, u32 header size at +0xC, then count u32 offsets from +0x10, measured from the file start (an empty entry has offset = next). Each entry: u32 vertex count, index count, plane count, unknown count, then offsets to a bbox (two float4), vertices (float4, w = 1), u16 indices and planes (float4 nx, ny, nz, d). A box hull has 8 vertices, 14 indices and 10 planes.
+Stage_Load 0x4C5D10 loads the COLK file itself: file id 0x3112 + m for m below 0x46, 0x5301 + m for 0x46..0x59, 0x30FC + m for 0x5A..0x5F, nothing for m of 0x60 or more. It allocates a heap block of the file size, copies the whole file to stage models (0xBC82B8) +0xB8 and stores the u32 at file +8 as the entry count at +0xC0, with no cap. An empty file goes to 0x4D2F00, which clears both; 0x4D2F00 and 0x4C6000 free the block. The only reader is map-object init 0x4D31B0: it takes the entry index from the s16 at object template +0x1D6, uses it only when 0 <= index < count, reads the entry offset from file +0x10 + index x 4 and keeps the entry pointer at object +0x170. The usable entries are therefore 0..32767. The largest stock count is 400 (map 62).
+
+Header 'COLK0000', u32 count, u32 header size (the first entry's offset: 0x10 + 4 x count, rounded up to 16), then count u32 offsets from +0x10, relative to the file start (an empty entry has offset = next). Each entry: u32 vertex count, index count, plane count, unknown count, then offsets to a bbox (two float4), vertices (float4, w = 1), u16 indices and planes (float4 nx, ny, nz, d). A box hull has 8 vertices, 14 indices and 10 planes.
 
 ### Physics shapes
 
@@ -144,6 +150,8 @@ The sky renderer (0x5702E0..0x573E20) draws an atmosphere plane, two cloud plane
 
 Stage lights: StageLight_Create 0x4CE2A0 allocates a 0x11D0-byte block with two light records of 0x8A0. StageLight_SetFromRecord 0x4CD4A0 writes a record into the per-view light block. StageLight_Init 0x4CD980 creates five wind objects in a 1 MB arena: two gust generators, one wave and two per-view sway objects. The draw step pushes them into the grass and tree shader wind constants each frame. Some event scenes have hard-coded lighting (Env_ApplyToRenderer 0x4CB080); new event ids get the default.
 
+Cloth takes its wind from the gameplay wind object at world +0x60. The five StageLight wind objects drive only the grass and tree sway. Each frame 0x9BC60 (from the world update 0x997C0) copies that object's vector (+0x10) to world +0x18 object +0x141CE0 while it is active (0x8C7D0, byte +0x34, LCG gusts) and calls ClothSet_SetWind 0x57C520 for every unit's cloth set (unit +0x248); 0xC12B0 does the same at set-up. Only 0x8C740 sets the object, called only from 0x2D8940 (from 0x2D6C50 <- 0x2B7850, one request type of the 0x2B8CD0 queue): the direction comes from a unit's facing (+0x1084) and the strength from a per-character byte (unit data +0x4FE3D, values 0..2). Stage wind gimmicks do not call 0x8C740.
+
 Wind: wind gimmicks register in a 10-slot table at world +0x68 (all share id 0, so a second is skipped and stopping one frees all). Wind_Push 0x3DF00 pushes units, and the camera reads it too. Stage_IsWindStage 0xD0A0 is true for maps 0x32..0x37, where units drift with the wind.
 
 ## Area hazards and the danger level
@@ -152,7 +160,11 @@ AreaHazard_Tick 0x1C8AD0 drains life from units inside hazard areas. It scans un
 
 Damage from map hazards uses a stage hazard table of 32 entries at world +0x10 object +0x4FBF8 (type 0xC doubles the damage).
 
-The area level grid (0xC500 bytes at RVA 0xBC2CE0) holds a value and a level byte 1..100 per 1000-unit cell of a 128 x 128 grid. KOs raise it (AreaGrid_Raise 0x1A4880), AreaGrid_Update 0x1A4070 diffuses it one 8 x 8 tile per frame and raises every cell about every 20 seconds, and AreaGrid_LevelAt 0x1A4750 feeds AI levels and drop rolls. It starts at level 1 outside Gauntlet.
+The area level grid (0xC500 bytes at RVA 0xBC2CE0) holds a value and a level byte 1..100 per 1000-unit cell of a 128 x 128 grid. KOs raise it (AreaGrid_Raise 0x1A4880), AreaGrid_Update 0x1A4070 diffuses it one 8 x 8 tile per frame and raises every cell about every 20 seconds, and AreaGrid_LevelAt 0x1A4750 feeds AI levels and drop rolls. It starts at level 1 outside Gauntlet. The area grid object is a zeroed 0x3590-byte block at 0xBC2CD0 (allocated by 0x224070).
+
+AreaGrid_Raise multiplies each KO raise by (1 + (b21 + 1) x 0.05) x (1 - (b20 + 1) x 0.025) (constants at 0xAB9D00 and 0xADF650). b20 and b21 are CharBonus_Value 0x265480 for bonus kinds 0x20 and 0x21 of the tactic in group[0] of the first unit group (Gauntlet block at game data +0x3692B8): (value - 1) x (tactic level + 1) / 10 for a matching (kind, value) pair at tactic +0x9A, else -1. Each point of kind 0x21 adds 5 % to every KO raise and each point of 0x20 removes 2.5 %. Outside Gauntlet (mode bit 32 clear) both are -1, so both factors are 1.
+
++0x351C is a 30-second Gauntlet surge timer, run by 0x1A86B0. When +0x3510 bit 9 is set and the timer is below 1, once a minute (mode +0x34 seconds) it rolls rand % 100 against the chance at +0x3520. A hit sets the timer to 1800 frames and plays message 0x38 / 4999 (kind 5); a miss adds 10 to the chance. The timer then counts down by the frame step, and while it runs AreaGrid_LevelAt 0x1A4750 reads 20 levels higher and 0x185E30 uses 2 instead of 7. While +0x3514 is above 0, AreaGrid_Update raises a cell by 500 instead of 100. +0x3514 is read at 0x1A4417 and 0x1DE56F, cleared at 0x1AC409 (point-event code 0x1AC2D0, with +0x3518) and restored from a suspend save at 0x3050BB; no code was found that sets it.
 
 ## Minimap
 
@@ -178,7 +190,7 @@ Stage_PlaceObjects 0x4C7250 refuses object indices from 0x960 (2400) up. In norm
 
 Gimmick pools: 356 gimmicks, 256 placement keys, 80 gate slots, 64 ladders, 8 action sequences, 16 ships; at most 10 tower and 10 ladder gimmicks for the AI. A ship placement (type 0x22) needs at least 10 linked objects (stock uses 11), and a SenkaiBridge (type 0x2D) needs 5. Suspend saves keep a fixed number of slots per gimmick kind, so extra gimmicks of a kind are not saved. The break-debris system has 16 groups and 256 bodies of 0x2D0, with at most 32 fragments per broken object.
 
-Stage model groups (MDLK) are limited to 5: the model-group loader at 0x4D2FC0 writes 5-slot arrays at stage models +0xA0 and +0x78.
+Stage model groups (MDLK) are limited to 5: the model-group loader at 0x4D2FC0 writes 5-slot arrays at stage models +0xA0 and +0x78. It also caps the model entries of all 5 groups together at 1280 (0x500), in a pool of 0x10-byte slots at stage models +0x68 built by 0x4D2AE0. A group that would reach 1280 gets 0 entries and the loader returns 0.
 
 Map event points (file 0x38B6 + m, read for m below 0x30 or 0x3C..0x43): rows of 0x11 bytes, +0x02 / +0x04 x / z in units of 100, eight link bytes, +0x0F timer seconds, +0x10 point kind (0xFF skipped). The heap block holds at most 50 rows.
 
@@ -204,6 +216,9 @@ Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes fro
 | Grass items per kind | <= 32 | 0x578250 / 0x578AD0 | stack overrun |
 | Grass cell type | <= 31 | 0x579C70 | wild pointer |
 | Stage model groups | <= 5 | 0x4D2FC0 | slot arrays overwritten |
+| Stage model (MDLK) entries | 1280 across all 5 groups | 0x4D2FC0 | the group gets 0 entries, load fails |
+| COLK entries | no cap; usable 0..32767 (s16 index) | Stage_Load 0x4C5D10, 0x4D31B0 | entries past 32767 cannot be named |
+| GTSO grid | 256 x 256 cells of 500 units | 0x4CDEB0 and readers | cells clamp to 0..255; a short file is read past its end |
 | Object placements | x, z >= 500, inside the grid; index < 2400 | 0x4C7250 | out-of-bounds nav write |
 | Object radius | <= 128,000 (objects), 256,000 (model objects) | 0x4C1830 / 0x4C0D70 | grid head corrupted |
 | Minimap tiles / markers | <= 20 / <= 16 | 0x155110 | stack and heap overflow |
@@ -213,15 +228,9 @@ Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes fro
 | Shadow cascades | <= 4 | 0x56CD60 | object tail overwritten |
 | Wind gimmicks | 10 | world +0x68 | dropped |
 
-## Settled since first publication
-
-- COLK has no entry cap. Stage_Load 0x4C5D10 loads file 0x3112 + m (DLC block 0x5301, extra block 0x30FC) and takes the entry count from header +8 unchecked; the reader 0x4D31B0 takes signed 16-bit indices. Header: magic, count, header size, offset table from +0x10. The 1280-entry cap at 0x4D2FC0 belongs to MDLK model groups. The largest stock file has 400 entries.
-- Scenario column 0 (map id) is an unchecked signed 16-bit value, so a scenario row can name any map id. Ids of 0x60 and up are then refused by the GTSO loader 0x4CDEB0, Stage_Load and the other per-map loaders, and their caller 0x4CEA30 ignores the failure. A new map id therefore needs code that serves it.
-- The GTSO loader does not cap the grid size, but every reader clamps cell coordinates to 0..255, so 256 x 256 cells is the effective limit. A cell is 500 units.
-- Cloth wind comes only from the per-unit gust at 0x2D8940. The stage wind objects are not read by the cloth code.
-
 ## Unknown / unproven
 
 - **Unproven:** the meaning of region bytes +0xA4C and the area grid bytes +1 and +4..+6.
 - **Unproven:** the column meanings of the minimap table sheets.
-- **Unproven:** the meaning of the area level grid inputs at 0xBC2CD0 +0x3514 / +0x351C and of the two option values that scale AreaGrid_Raise.
+- **Unproven:** what sets area grid +0x3514 (the 500-point raise). Every access found only reads, clears or restores it from a suspend save, so the raise looks dormant in stock play; a write through a computed address is not ruled out. A write watch during a Gauntlet battle would settle it.
+- **Unproven:** whether stage wind gimmicks write the fields of the world +0x60 wind object directly. They do not call its setter 0x8C740; a scan for direct field writes into that object would settle it.
