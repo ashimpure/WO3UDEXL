@@ -431,13 +431,16 @@ Most size readers use the slot table, not the device render size:
 | Grass items per kind | 32 | Stack overrun |
 | Resolution slots | 9 | Index 9 or more reads 1280 x 720 at every site |
 
+## Settled since first publication
+
+- The four views seeded with a fixed 16:9 aspect at 0x295550 are effect-layer cameras, used by effects that have no camera of their own. They are not event-scene cameras.
+
 ## Unknown / unproven
 
 - **Unproven:** the stock per-view model limit of the shadow-caster cull worker and the stock size of the shadow cull list. Reading the capacities in ActorCullCoord_Init (RVA 0x4673E0) would settle it.
 - **Unproven:** the largest bone-palette array any stock skinned shader declares, and whether the palette is uploaded per draw. That decides how many skinned draws fit in 256 KiB between submits. Reading the character skinning upload path would settle it.
 - **Unproven:** who writes op 0x34 (inline user vertices) and its maximum vertex count.
 - **Unproven:** whether the post-effect pass load (RVA 0x648250, from RVA 0x284BB0) runs again on a resolution change. Until a reload path is found, changing resolution in game leaves the root post-effect targets at the old size.
-- **Unproven:** the four extra views that RVA 0x295550 seeds with a fixed 16:9 aspect (RVA 0xADFAF0). No later aspect write was found. If they are event-scene cameras, mid-battle events would stretch on non-16:9 screens. A story battle with a mid-battle event at 21:9 would settle it.
 - **Unproven:** the meaning of most render-state opcodes beyond on / off (for example 0x17, 0x0B, 0x10015). The handler table at RVA 0x78AAD0 names the D3D11 calls behind each one.
 - **Unproven:** the field layout of the 0x440-byte stage lighting preset beyond the seven light-direction vectors at byte offsets 0x40 to 0x90 and 0x150.
 - **Unproven:** how often GpuTimer_EndFrame waits, and what it costs per frame.

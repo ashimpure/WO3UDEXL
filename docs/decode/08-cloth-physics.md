@@ -24,8 +24,8 @@ All chunk readers share one pattern: a u32 chunk size, a u32 group count (0 mean
 | NUNO5 | 0x4F7580 | +0x108 | 0x30 per group, 0xB0 per entry | "Nuno35", 0x560 bytes | 0x5A99B0 / 0x5BA680 |
 | NUNV | 0x4FBEF0 | +0xB0 | 0x98 | sheet cloth | 0x58E150 / 0x58F2C0 |
 | NUNS | 0x4FA970 | +0xD0 | 0x100 | sheet cloth with angle limits | 0x598270 / 0x5993B0 |
-| HAIR | 0x4F95F0 | +0xD8 | 0x68 | not traced | |
-| SOFT | 0x4FAE90 | +0xE8 | 0x90 | not traced | |
+| HAIR | 0x4F95F0 | +0xD8 | 0x68 | no simulation | |
+| SOFT | 0x4FAE90 | +0xE8 | 0x90 | no simulation | |
 
 NUNO3 and NUNO5 share one solver. NUNO4 also reads the model's COLL chunk (+0x90) for its collision groups.
 
@@ -119,7 +119,7 @@ HAIR: entries of 0x68 bytes; header 0x30 / 0x34 / 0x4C bytes for versions 0x3030
 
 SOFT: entries of 0x90 bytes; versions 0x30303130 to 0x30303135 accepted. Parameter sets of 0x60 bytes (count [0xD], forced to 1 except in version 0x30303135); nodes [3] x 0x68 bytes at [0x12] (version 0x30303130 stores 0x28 bytes per node and derives the rest).
 
-Neither HAIR nor SOFT has a traced sim creator.
+The cloth factory (0x57AF40) creates no simulation from either group.
 
 ## The worker pool and the frame step
 
@@ -214,11 +214,14 @@ These apply to any cloth data you build or convert. The engine checks none of th
 ### GPU cloth objects
 When the cloth set is built with its GPU flag, Nuno35Gpu_BuildBuffers (0x5D2450) builds an adjacency buffer from link and triangle node indices without checking them against the node count.
 
+## Settled since first publication
+
+- NUNO2 block +4 is the end-anchor bone (-1 = free end), read at 0x58A6E0.
+- The cloth factory 0x57AF40 creates no simulation from HAIR or SOFT groups; they are parsed and not simulated.
+- The only writer of the NUNO5 sibling index (+0x3F8) sets it to 0, so the missing checks cannot be reached by file data.
+
 ## Unknown / unproven
 
-- **Unproven:** NUNO2 block +4. One read calls it the parent link (absent when -1), a later one the end-anchor bone (-1 = free end). Reading the NUNO2 reset and force code for every use of +4 would settle it.
-- **Unproven:** what the HAIR and SOFT groups drive. No sim creator for either was traced from the cloth factory.
 - **Unproven:** the full NUNS, NUNO3 and NUNO4 node record layouts after the fields listed here.
 - **Unproven:** whether many cloth units can overflow the pose command queue. Cloth ops 0xD / 0xE are appended with no capacity check; whether their space is reserved inside the model-record budget has not been read.
-- **Unproven:** the setter of the NUNO5 sibling index (+0x3F8). It is never checked against the sibling count (+0x3EC) and never NULL-tested.
 - **Unproven:** cloth from games other than Samurai Warriors 4 has not been checked.

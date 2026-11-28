@@ -156,11 +156,14 @@ A float after the word holds the LOD bias.
 | Weapon native-size slots | 64 | Write through a NULL slot |
 | Texture slots per shader decorator | 16 | Slot 0x10 writes the field after the table |
 
+## Settled since first publication
+
+- ktgl format codes map to DXGI through three 128-entry tables with no bound check: resource 0x78BB50, SRV 0x78B350, RTV / DSV 0x78B750. 0x59 / 0x5A / 0x5B are BC1 / BC2 / BC3 (as are 0x06-0x08, 0x10-0x12 and 0x60-0x62), 0x5C is BC4, 0x5D BC5, 0x5E BC6H, and 0x5F and 0x66 are BC7.
+- The G1T and G1M parsers never use the peek call; every read checks its byte count, so a truncated file fails cleanly. The collision parser has not been checked yet.
+
 ## Unknown / unproven
 
 - **Unproven:** which bits of the 8-byte texture header hold the type field, and what bits 0-3 and the remaining bytes mean. A side-by-side read of the decoders at RVA 0x53E0E0, 0x53E820 and 0x53F7A0 against stock files would settle it.
-- **Unproven:** the full mapping from ktgl format codes to DXGI formats. Only 0x59 = DXT1 and 0x5B = DXT5 are matched, and even those are deduced from the officer slot set-up. Dumping the SRV format pair table at RVA 0x78B350 would settle it.
 - **Unproven:** whether the loader accepts BC3 or BC7 in a character normal-map slot. The sampler does not care about the format; the format code and the pre-allocated officer slots decide. A live load of such a costume would settle it.
 - **Unproven:** the meaning of the platform values 0 and 10, and of the version values 0x30303631 to 0x30303634.
 - **Unproven:** whether texture slot 0x10 (one past the 16-slot table) is spare by design. It is never cleared on release.
-- **Unproven:** whether the G1T, G1M and collision parsers check for NULL when the memory stream's peek returns NULL on a truncated file.

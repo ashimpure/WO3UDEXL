@@ -6,7 +6,7 @@ Porting steps (skeleton layout, costume slots, splitting pieces, cloth shaders) 
 
 ## How a model gets loaded
 
-Character and unit models go through the unit model manager (`CUnitModelDataSetMgr`, vf1 at 0xAEEA0). Model ids 0-313 and 395-3082 load into the manager's own slot array (0x90 bytes per slot). Ids 314-394 and 3083 up go to a separate list of 50 slots that uses a small shared allocator. Both paths call Model_LoadG1M (0xAE790), which calls G1M_ParseChunks (0x4F6A30) under the loader lock. Weapon models use the same loader through `CWeaponModelDataSetMgr` (set up at 0xAF080) with smaller pools.
+Character and unit models go through the unit model manager (`CUnitModelDataSetMgr`, vf1 at 0xAEEA0). Model ids 0-313 and most higher ids load into the manager's own slot array (0x90 bytes per slot). Ids 314-394 and a high range (see Unknown) go to a separate list of 50 slots that uses a small shared allocator. Both paths call Model_LoadG1M (0xAE790), which calls G1M_ParseChunks (0x4F6A30) under the loader lock. Weapon models use the same loader through `CWeaponModelDataSetMgr` (set up at 0xAF080) with smaller pools.
 
 A second route loads model groups. Hub_LoadModelGroup (0x57190) keeps a reference-counted cache of 10 groups at hub +0x6D040. Each slot is 0x120 bytes: refs at +0, group id at +4 (above 9 means free), up to 32 model pointers from +8, the count at +0x108 and a fail flag at +0x118. A miss loads archive entry 8190 + group as a pack (count, size table, aligned items) and parses each item with G1M_ParseChunks. A parse failure releases the models parsed so far and marks the slot -1.
 
@@ -152,7 +152,7 @@ Besides the vertex pools, the engine caps how many models and related resources 
 | Table | Capacity | Behaviour when full |
 |---|---|---|
 | Unit model manager slots | 8, 16 or 20 by mode | slot taken per model |
-| Extra model list (ids 314-394, 3083 up) | 50 | shared allocator, fails |
+| Extra model list (ids 314-394 and a high range, see Unknown) | 50 | writes through a NULL slot, crash |
 | Model group cache | 10 groups x 32 models | |
 | Model references | 192 | dropped |
 | Weapon models (resource table) | 96 | dropped |
@@ -236,12 +236,16 @@ The NUNS cloth solver reads a per-LOD skip mask (+0x14) so it only writes the bo
 | Shader registry | 255 | | handle wraps |
 | Shader slot index + base | 0..511 | | heap write, wild call |
 
+## Settled since first publication
+
+- Skeleton +0x1C is the LOD set's total palette-entry count (0x4FC690). The per-frame allocation is joint count x 0x40 plus palette entries x 0x30 (or 0x60).
+- When the 50-slot extra model list is full, vf1 writes through a NULL slot (0xAEF25 / 0xAEF6C) and the game crashes; it does not fail cleanly. The latest read of the list's id boundary gives 314-394 and 0xA0A up; that boundary is being re-checked.
+
 ## Unknown / unproven
 
 - **Unproven:** G1MG sub-section types 3, 4 and 9 and the meaning of types 2, 6, 7 and 8. Reading those cases of G1M_ParseGeometrySections in full would settle it.
 - **Unproven:** how much of the 0x19000-byte CPU heap a stock costume uses. Logging the heap cursor after each stock model loads would settle it.
 - **Unproven:** whether a stock skeleton outside entries 7795-8189 (weapons, horses, props) has more than 174 joints. A scan of every model entry would settle it.
-- **Unproven:** what skeleton +0x1C counts in the per-frame matrix allocation (3 or 6 x 0x10 bytes per unit of it).
 - **Unproven:** the exact layout of the object at model +0x40. The LOD walkers and the skeleton lookups both start there; the fields between +0x10 and +0x30 have not been mapped in full.
-- **Unproven:** the 50-slot extra list boundary. One read puts it at model ids 314-394 and 3083 up; another reads the comparison as 0xC0A to 0xE09. Reading the comparisons in vf1 (0xAEEA0) again would settle it.
+- **Unproven:** the 50-slot extra list boundary. Reads of the comparisons have given 3083 up, 0xC0A to 0xE09, and most recently 0xA0A up; the low range 314-394 is settled. Reading the comparisons in vf1 (0xAEEA0) again would settle it.
 - **Unproven:** the per-slot model counts (8, 16, 20) by mode are known, but which mode uses which count has not been tied to game modes.

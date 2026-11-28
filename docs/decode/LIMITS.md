@@ -75,7 +75,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | G1M | vertices per vertex buffer | 65535 | 16-bit indices | triangles address wrong vertices |
 | G1M | CPU heap per unit model slot (parse arena) | 0x19000 bytes | 0xAE8E0 | not measured |
 | G1M | bone points per piece | 16 | 0xB4460 | heap write past the model |
-| G1M | extra model list (ids 314-394, 3083 up) | 50 slots | 0xAEEA0 | shared allocator fails |
+| G1M | extra model list (ids 314-394 and a high range) | 50 slots | 0xAEEA0 (0xAEF25 / 0xAEF6C) | writes through a NULL slot, crash |
 | G1M | model group cache | 10 groups x 32 models | 0x57190 | not traced |
 | G1M | model references | 192 | resource table | request dropped |
 | G1M | weapon models / weapon texture sets referenced per hub | 128 each | 0x57540 | load returns 0 |

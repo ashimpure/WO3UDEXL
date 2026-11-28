@@ -166,10 +166,13 @@ The solve path:
 | Motion cartridges held | 96 | resource table | request dropped |
 | Foot IK leg bones | 3/5/7/9 and 4/6/8/10 | 0x49C30 | wrong joints bent |
 
+## Settled since first publication
+
+- The constant at 0xADFCB8 is 60.0f. The / 30 reading came from a separate x0.5 at 0x248BE applied to unit +0xD8.
+
 ## Unknown / unproven
 
 - **Unproven:** what the three sampler functions at 0x4EEFF0, 0x4EFA90 and 0x4EFCA0 do. The stub at 0x501540 can be mistaken for a per-bone sampler; it is `ret 0`, so the samplers need a fresh read starting at 0x501550.
-- **Unproven:** the divisor at 0xADFCB8. One read of the pose writers says frames / 60, another (the animal pose writer) says / 30. Reading the constant's bytes in the unpacked image would settle it.
 - **Unproven:** whether any stock motion targets a physics chain joint. If one does, the total joint count (not the main count) is the binding limit in practice.
 - **Unproven:** where op 0x1C is emitted; a byte search found no writer, so it may be written through a register.
 - **Unproven:** which leg (3/5/7/9 or 4/6/8/10) is left and which is right.
