@@ -218,7 +218,7 @@ Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes fro
 - COLK has no entry cap. Stage_Load 0x4C5D10 loads file 0x3112 + m (DLC block 0x5301, extra block 0x30FC) and takes the entry count from header +8 unchecked; the reader 0x4D31B0 takes signed 16-bit indices. Header: magic, count, header size, offset table from +0x10. The 1280-entry cap at 0x4D2FC0 belongs to MDLK model groups. The largest stock file has 400 entries.
 - Scenario column 0 (map id) is an unchecked signed 16-bit value, so a scenario row can name any map id. Ids of 0x60 and up are then refused by the GTSO loader 0x4CDEB0, Stage_Load and the other per-map loaders, and their caller 0x4CEA30 ignores the failure. A new map id therefore needs code that serves it.
 - The GTSO loader does not cap the grid size, but every reader clamps cell coordinates to 0..255, so 256 x 256 cells is the effective limit. A cell is 500 units.
-- Cloth wind comes from the wind object at world +0x60.
+- Cloth wind comes only from the per-unit gust at 0x2D8940. The stage wind objects are not read by the cloth code.
 
 ## Unknown / unproven
 

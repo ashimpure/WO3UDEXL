@@ -230,9 +230,9 @@ Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 cas
 - Bullet data +0x7A is the pierce hit count and +0x88 the chain count. The flag masks tested through 0xD190 are still unread.
 - Attack record flag 0x1000000 is the cross-channel hit mark; it alternates the hit channel on a hit.
 - Camera sequence state 9 is the Duel KO camera.
+- Camera mode 1 (timed pull-back) is never stored by any code, so it cannot be reached in this build.
 
 ## Unknown / unproven
 
-- **Unproven:** whether camera mode 1 (timed pull-back) is reachable in this build. Every store to the mode field found writes 0, 3, 10, 11 or the saved mode.
 - **Unproven:** the meaning of f (the global flag at RVA 0xBED97C) and mode +0x30 in Weapon_RollDrop; one live read would settle both.
 - **Unproven:** what attack kind 0x5F is; it grabs the player in motion 0x109 after the melee loop.

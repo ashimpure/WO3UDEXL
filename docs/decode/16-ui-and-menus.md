@@ -183,11 +183,11 @@ Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpProm
 ## Settled since first publication
 
 - Duel input ids 25 to 28 are gated by mode bit 56, and Gauntlet input ids 29 to 31 by mode bit 32.
+- Gauntlet (0x22E0C1) requests scene 6 through mode bit 63, but no scene 6 exists, so the request does nothing.
 
 ## Unknown / unproven
 
 - Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode.
 - **Unproven:** whether the ASCII width tables baked at 1920 put text measuring off at other resolutions. Settle with a test at a non-1920 resolution.
 - What HUD bit 8's gauge shows and what message 0xA4's special prompt branch draws.
-- Scene id 6 has no case; whether anything reaches it.
 - Meaning of the second Gauntlet tables 14286 / 14287 beyond "content, no positions".

@@ -22,7 +22,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | copy protection | debugger at start | none | unpacker 0xFAC3D0 | process terminated (code T) |
 | online | leaderboard detail ints | 64 | 0x6B7CE0 | only Steam's own cap protects the 0x40-int buffer |
 | online | ranking rows | 100 | TusMgr_EnumStep 0x27FCA0 | rows past 100 ignored |
-| online | invasion data buffer | 0x944 bytes | 0xE27020 (filled by 0x27DEB0) | the kind 7 queuer 0x42B0A0 allows up to 0x1400 bytes, so stock code can overflow it |
+| online | invasion data buffer | 0x944 bytes | 0xE27020 (filled by 0x27DEB0) | the queuer 0x42B0A0 accepts up to 0x1400 bytes; the game's own records are always 0x944 (0x2676D0), larger data would overflow |
 | online | pong samples | 10 | pong handler 0x2FD490 | writes past the 0xB0-byte object |
 | online | achievement officer range | ids 0..0x90, Gauntlet members up to 0x95 | 0x4EC950..0x4ED5CE | added characters are never counted |
 | render command buffer | buffer size | 8 MiB (0x800000) | 0x5487E0 (RenderCmd_Submit) | commands are recorded into this buffer and replayed by the render thread |

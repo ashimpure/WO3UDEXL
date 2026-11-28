@@ -128,7 +128,7 @@ All of these are stock and online only:
 ## Settled since first publication
 
 - ThreadUpdate / ThreadRegister are created at battle start by 0x457330 and are not part of the network code (see file 01).
-- The request kind 7 queuer 0x42B0A0 allows up to 0x1400 bytes into the 0x944-byte invasion buffer at 0xE27020, so stock code can overflow it. This is one more reason to keep online play off in a modded game.
+- The request kind 7 queuer 0x42B0A0 accepts sizes up to 0x1400 bytes, but the game's own serializer (0x2676D0) always writes exactly 0x944, so the game's own records never overrun the 0x944-byte invasion buffer at 0xE27020. Data from elsewhere with a larger size would.
 - All TUS uploads go through one function, 0x6B8180.
 - The 300-record TUS cap is checked before up to 3 records are added at a time.
 

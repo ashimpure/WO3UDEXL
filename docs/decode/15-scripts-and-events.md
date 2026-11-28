@@ -341,11 +341,11 @@ The camp tables are XL tables loaded on first use:
 - Condition 720 counts Hydras, condition 310 counts distinct officers defeated, and conditions 580 and 590 always return false.
 - Actions 250, 520, 1440 and 1450 are 12 bytes long. With those sizes all 26,151 stock triggers parse to their end offset.
 - Stage clear value 4 is written by 0x300F70.
+- Movies 0, 1, 21 and 41 have no static reference anywhere: not in code, file 50, file 32 item 21, the triggers or the gallery table at 0xAD29B0.
+- Archive file 35 is read by 0x3126D0, the briefing action window. It holds a 31 x 15 unlock grid.
 
 ## Unknown / unproven
 
 - **Unproven:** the meaning of actions flagged "flag only" above (440, 450, 460, 470, 480, 490, 550, 560, 590, 830, 950, 980, 1040, 1060, 1150-1290, 1300, 1380) beyond the field they write. Each needs one in-game observation.
 - The value 0x12 that `Officers_PickRandomKind12` writes on 1-3 random officers each battle.
 - What files 0x1E1C + k, 0x2649 + k and 0x26A0 + k hold (likely motion, camera and voice data for the event scene). Settle by opening one.
-- The 0x1D1-byte briefing defaults block in archive file 35.
-- Whether movies 0, 1, 21 and 41 are reachable from any code path.
