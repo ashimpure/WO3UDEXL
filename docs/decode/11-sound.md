@@ -214,14 +214,17 @@ Channel conversion kernels handle 1, 2, 6 or 8 source channels into 1, 2, 4, 6 o
 9. Avoid long looping KOVS streams with a late loop point unless the stream is preloaded.
 10. Expect a full voice pool to drop sounds without any error. Leave headroom under the bank's instance and group caps.
 
+## Settled since first publication
+
+- The three MS-ADPCM coefficient copies are safe. The count only comes from SndHdr_ParseB, which refuses more than 16 (0x709A31), and the voice path refuses 16, so 15 is the usable maximum.
+- KTAC with 7 or 8 channels is refused (decoder limit 6, constructor 0x730400, rejected at 0x731083) and plays silence.
+- The SE pool is 32 2D instances (cap at 0x490905) plus 96 3D instances (cap at 0x490C9E). When the pool is full a new cue is dropped, unless it is flagged or looping; those steal a slot.
+- The KWB2 loader does not cap a bank's sound count. The largest stock bank has 128.
+- CharSound_Request accepts voice-set ids 0 to 0xB3 (bank = id + 0x72). Id 0xB4 maps to bank 450, which is refused.
+
 ## Unknown / unproven
 
 - **Unproven:** whether the XAudio2 path or the WASAPI output object plays on a given machine. Settle by tracing which output object the renderer creates at start-up.
-- **Unproven:** three sites copy the MS-ADPCM coefficient count from the decoder into 16-entry short arrays without a check (0x6CF8F0, 0x6D1A10, 0x6D4FE0). The voice path refuses more than 15, but the stream decoders behind SndStream_Open 0x712800 and SndSrc_OpenStream 0x70EA80 are not fully read. Keep 16 or fewer (7 in practice) until they are.
-- **Unproven:** whether 7- or 8-channel KTAC is refused or decoded wrong. The header accepts 8 while the decoder is built for 6.
 - **Unproven:** whether any stock looping KOVS stream reaches 6 seek regions.
-- **Unproven:** what the SE manager does when its 128-instance pool is full on the play path.
-- **Unproven:** whether the KWB2 loader caps the sound count of a bank.
 - **Unproven:** the contents of the five reverb presets, and the pairing of the two ducking flags used by the game's enter-duck and leave-duck functions.
-- **Unproven:** the exact voice-set id range CharSound_Request 0x491A20 accepts. An early reading gave 0 to 0xC4; a later check found ids from 0xB4 refused. Settle by reading the function's id test.
 - **Unproven:** which scenario field holds a story battle's starting BGM; the value arrives through a block copy.

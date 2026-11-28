@@ -190,6 +190,10 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 | Level | 99 | EXP stops |
 | BGM ids | 0x11D (285) | |
 
+## Settled since first publication
+
+- Nothing fills the bond matrix at a new game: it starts at zero, and Bond_Add 0x252BB0 is its only writer.
+
 ## Unknown / unproven
 
 - Item 5 is not unpacked by the loader; another reader is not ruled out.
@@ -199,4 +203,3 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 - Meaning of item 10's three values, file 14102's per-character value and file 14285's rows.
 - The full field layout of the unit table and the meaning of the 16 / 11 split in the weapon store.
 - **Unproven:** the recipe sheet 1 field layout (stock sheet has 32 rows, ids 32-63).
-- Who fills the bond matrix from data at a new game.

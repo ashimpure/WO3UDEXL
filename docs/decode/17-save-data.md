@@ -173,12 +173,15 @@ Both use the same element stream as the progress serializer. Top-level order: Ma
 | Shorter rewrite | | old tail stays in the file |
 | inputmap files | 0xC0 bytes | other sizes reset to defaults |
 
+## Settled since first publication
+
+- inputmapN.dat holds the key map for player slot N.
+- The old-save importers read their files but apply nothing to the current save.
+
 ## Unknown / unproven
 
-- The "slot pair" naming of inputmap0 / inputmap1. They are written and read for both player slots after a SAVEDATA save or load, but which player each serves is not checked.
 - Field meanings of most of the progress block, the profile block's first 0x14 bytes, the 0x2E4 block, the 100-byte raw block and the 5 x u32 block.
 - **Unproven:** what the 150 x 4 records at the Gauntlet block +0x79E (file 0xD8716) hold; no reader was found, so their keying is open.
 - The 1022-byte array at Gauntlet block +0x2EC and the 128 bytes at +0x70A.
-- Field maps of the two import formats and what the 149-entry list in them is (probably one record per officer of the older game; count only).
 - Which of the two Customize stores (20 or 30 slots) is own data and which is downloaded.
 - What the per-character rank bytes at character block +0xD2 / +0xD3 count (thresholds 0, 1000, 2200, 3640, 5360, 7430, 9910, 12890).

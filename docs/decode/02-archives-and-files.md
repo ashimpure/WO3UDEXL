@@ -27,8 +27,8 @@ Each LINKIDX file is 0x8D68 records of 0x20 bytes, one per id:
 | Offset | Type | Field |
 |---|---|---|
 | +0x00 | u64 | Offset in the matching LINKFILE |
-| +0x08 | u64 | Stored size (0 = this archive has no such file) |
-| +0x10 | u32 | Second size (the unpacked size, by its use) |
+| +0x08 | u64 | Unpacked size (0 = this archive has no such file) |
+| +0x10 | u32 | Stored (compressed) size |
 | +0x18 | u64 | Non-zero = compressed |
 
 File_LoadIndex skips records whose size is 0 and overwrites the merged entry for every other id. So a later index overrides an earlier one id by id: 000, then 001, 002, 003, then the language archive. A mod that ships its own data in a later slot (or in 003 or the language pair) replaces single file ids and leaves every other id alone.
@@ -48,8 +48,8 @@ Merged index entry:
 
 | Offset | Type | Field |
 |---|---|---|
-| +0x00 | u32 | Size |
-| +0x04 | u32 | Second size |
+| +0x00 | u32 | Unpacked size (from LINKIDX +0x08) |
+| +0x04 | u32 | Stored size (from LINKIDX +0x10) |
 | +0x08 | u64 | Offset inside the archive |
 | +0x10 | u8 | Compressed flag |
 | +0x11 | u8 | Archive slot (0-7) |
@@ -162,11 +162,16 @@ These loaders take sizes and counts from the file and check little or nothing. T
 
 A packer that writes the real compressed byte count for every chunk, complete zlib streams, a chunk size of 1 MB or less and a total size equal to the index size stays clear of every decompressor row above.
 
+## Settled since first publication
+
+- File 43 is the per-language battle notice text. Notice ids below 49 come from the file, 49 to 68 from strings in the exe, and ids above 68 are empty.
+- LINKIDX +0x08 is the unpacked size and +0x10 the stored size; the table above was corrected to match.
+- No caller checks the inflate result. A corrupt compressed entry is used as whatever the buffer holds.
+- Ids above 36,199 cannot be served without code changes. The merged index is a fixed 0x8D68-entry array at 0xE28CC8 with three indexers: File_LoadIndex, File_LoadById and the weapon-pack loader 0x5B410.
+- File_LoadById's id test is signed (jge at 0x2DDD11), so an id of -1 reads the record before the table.
+- File_LoadIndex walks all 0x8D68 records even when the index file is shorter, reading past the end of the file buffer.
+
 ## Unknown / unproven
 
 - **Unproven:** the exact file names of the four language LINKFILEs (only the index names were read from code). A directory listing of a stock install settles it.
-- **Unproven:** that index field +0x10 is the unpacked size. It is kept at merged index +0x04, and no reader of it was traced. Comparing the field with the header total size of every compressed entry would settle it.
-- **Unproven:** whether any caller checks the output of a failed inflate. A read of every File_LoadById caller that loads compressed files would settle it.
-- **Unproven:** the content and owner of file 43. Dumping the file and finding the readers of the view it is bound to would settle it.
 - **Unproven:** how models and textures stream (the async path). They may use the background job table and the ktgl file system queue rather than File_LoadById directly; this was not traced end to end. Following one model load from the costume table to the G1M loader would settle it.
-- **Unproven:** whether ids above 36,199 can ever be served without changing code. As read, File_LoadById refuses them before it looks anything up, and the merged index has exactly 0x8D68 entries. Reading every other path that indexes the merged table would settle it.

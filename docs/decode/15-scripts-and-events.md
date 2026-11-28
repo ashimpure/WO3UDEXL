@@ -333,16 +333,19 @@ The camp tables are XL tables loaded on first use:
 | Intermission rows (file 14099) | 50 per scenario block | row 51 overwrites the count and speaker marks |
 | Camp list | 5 entries | |
 
+## Settled since first publication
+
+- Scenario section 4 holds the victory and defeat conditions. CondInfo_Load 0x244B40 reads it into BD+0x160D48 (12 targets).
+- The 9000+ trigger list runs at battle set-up and the 8000s list at battle start (0x19D5B0).
+- Opcodes 1450, 2060, 2140, 2160, 3002, 3008 and 3030 do nothing outside Trig_MakeAction.
+- Condition 720 counts Hydras, condition 310 counts distinct officers defeated, and conditions 580 and 590 always return false.
+- Actions 250, 520, 1440 and 1450 are 12 bytes long. With those sizes all 26,151 stock triggers parse to their end offset.
+- Stage clear value 4 is written by 0x300F70.
+
 ## Unknown / unproven
 
-- Section 4 of the scenario pack (0xDC bytes). No call of the pack-section getter passes 4, and nothing reads the place it would sit after section 3. Settle by finding any reader of BD+0x9CFE0..0x9D0BC.
-- Where the 9000+ and 8000s trigger lists run. They are filled but not run from the frame step.
 - **Unproven:** the meaning of actions flagged "flag only" above (440, 450, 460, 470, 480, 490, 550, 560, 590, 830, 950, 980, 1040, 1060, 1150-1290, 1300, 1380) beyond the field they write. Each needs one in-game observation.
-- **Unproven:** whether opcodes 1450, 2060, 2140, 3002, 3008 and 3030 do anything outside `Trig_MakeAction`.
-- Conditions 580 and 590 always return false in this build; condition 310 counts a team field whose meaning is open; condition 720 counts units of type 0x33A, which is not identified.
-- 250 stock triggers do not parse to their end offset with the fixed sizes, so some opcodes have a variable length.
 - The value 0x12 that `Officers_PickRandomKind12` writes on 1-3 random officers each battle.
 - What files 0x1E1C + k, 0x2649 + k and 0x26A0 + k hold (likely motion, camera and voice data for the event scene). Settle by opening one.
 - The 0x1D1-byte briefing defaults block in archive file 35.
-- Who writes stage clear value 4 (camp condition 0xC tests it; `Story_PostBattle` writes 3).
 - Whether movies 0, 1, 21 and 41 are reachable from any code path.

@@ -125,11 +125,15 @@ All of these are stock and online only:
 | Duel ranking list line | 0x3B1D80 | Leaderboard name printed without a bound into a 128-byte stack buffer |
 | Downloaded battlefield | | A 0x6168 slot is written raw into game data +0x15A788; unit ids and slot codes inside are trusted |
 
+## Settled since first publication
+
+- ThreadUpdate / ThreadRegister are created at battle start by 0x457330 and are not part of the network code (see file 01).
+- The request kind 7 queuer 0x42B0A0 allows up to 0x1400 bytes into the 0x944-byte invasion buffer at 0xE27020, so stock code can overflow it. This is one more reason to keep online play off in a modded game.
+- All TUS uploads go through one function, 0x6B8180.
+- The 300-record TUS cap is checked before up to 3 records are added at a time.
+
 ## Unknown / unproven
 
-- **Unproven:** which TusStorage_Sync calls upload and which download. Running them is out of scope; reading the platform storage layer (0x6B7000..0x6B9xxx) in full would settle it.
 - **Unproven:** the meaning of the 300 x 0x40 TUS records and of ktol context +0x50. Reading their writers would settle it.
-- **Unproven:** whether every queuer of the 0x944-byte invasion buffer stays within 0x944 bytes. Reading every caller that queues request kind 7 would settle it.
 - **Unproven:** the packet field layouts, and the bound check of the packet factory lookup. A read of each packet class's serialise method and of the factory lookup would settle it.
 - **Unproven:** which screen shows the 100-row ranking list. Finding the window that reads the 0x34-byte records would settle it.
-- **Unproven:** what the ThreadUpdate / ThreadRegister threads (0x457330) do; they may belong to the network side. A full read of 0x457330 would settle it.

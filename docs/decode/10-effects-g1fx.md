@@ -36,7 +36,7 @@ Every pack file is a plain list: u32 item count n, then n pairs of (u32 offset, 
 | 11504 + p | on an actor request | item 0 = G1T; then G1FX for ids 0x796 + i, stopping at 0x7BD; last item may be a mesh |
 | 11883 | battle start, only when a size field in the system block is non-zero | G1T only; replaces 11281's textures |
 
-Pack 6737 registers ids 0x735 to 0x74A and pack 11891 registers 0x74A to 0x793, so both name 0x74A. Fx_LoadStagePack refuses stage numbers above 0x62. The pack loaders choose between two pack variants through Fx_HighQualityEnabled 0x19830, which reads a config byte.
+Pack 6737 registers ids 0x734 to 0x749 and pack 11891 registers 0x74A to 0x793; the ranges do not overlap. Fx_LoadStagePack refuses stage numbers above 0x62. The pack loaders choose between two pack variants through Fx_HighQualityEnabled 0x19830, which reads a config byte.
 
 Each loaded G1FX takes a resource slot record (+4 archive id, +0x10 global id, +0x14 size, +0x18 copied G1FX, +0x20 G1T pointer, +0x28 ME1G pointer). FxResSlot_FindFree 0x29DE70 hands out these records from a table of 0x400 at manager +0x8A338.
 
@@ -374,9 +374,12 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 10. Keep effect meshes at 6 vertex elements or fewer.
 11. Keep every loader record and effect-set child record tag at 1, and the fade period non-zero.
 
+## Settled since first publication
+
+- Effect id 0x74A belongs to pack 11891 only: pack 6737 registers 0x734 to 0x749 and pack 11891 registers 0x74A to 0x793. The id ranges above were corrected.
+
 ## Unknown / unproven
 
-- **Unproven:** which of packs 6737 and 11891 wins effect id 0x74A. Settle it by reading the registration order, or by spawning 0x74A and comparing the result with both files.
 - **Unproven:** what p means for packs 11504 + p (actor id, mount or Musou type), and what enables pack 11883. Settle by tracing the callers' arguments.
 - **Unproven:** the source of the stage mask table, and the contents of file 6734 parts 1 and 2 beyond the sound byte, and of file 6735.
 - **Unproven:** the list A update, how the motion object applies force fields (to velocity or to position), and what a particle's w component holds in the force-field result.

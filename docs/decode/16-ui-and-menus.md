@@ -180,11 +180,14 @@ The fixed keyboard map: Arrows D-pad, Space Start, Delete Back, Q / E LB / RB, E
 
 Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpPrompt_Draw` (0x1CC2A0) maps each bound key to an icon through a 256-pair table; with a pad it reads the player's controller block at GD+0x51374 + p x 0x68. The tab-switch icons use textures 499 / 500 with a pad.
 
+## Settled since first publication
+
+- Duel input ids 25 to 28 are gated by mode bit 56, and Gauntlet input ids 29 to 31 by mode bit 32.
+
 ## Unknown / unproven
 
 - Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode.
 - **Unproven:** whether the ASCII width tables baked at 1920 put text measuring off at other resolutions. Settle with a test at a non-1920 resolution.
-- Which of mode bits 24 / 25 gates input ids 25-31 for Duel.
 - What HUD bit 8's gauge shows and what message 0xA4's special prompt branch draws.
 - Scene id 6 has no case; whether anything reaches it.
 - Meaning of the second Gauntlet tables 14286 / 14287 beyond "content, no positions".

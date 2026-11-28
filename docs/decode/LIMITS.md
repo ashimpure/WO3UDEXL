@@ -10,7 +10,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | file system | open files / requests | 64 / 64 | config 0xAE1870 | 65th open returns an error |
 | file system | path length | 0x400 characters (roots 1023) | file system 0x55F2F0..0x563640 | longer roots copied unchecked |
 | Gauntlet files | rows in 14284 / 14291 / 14285 | 160 / 200 / 100 | Gauntlet_LoadTables 0x266540 | short file over-read; extra rows ignored |
-| archives | file ids | 36,200 (0x8D68) | File_LoadById 0x2DDCD0 | id refused, load fails |
+| archives | file ids | 0 to 36,199 (0x8D68 entries) | File_LoadById 0x2DDCD0 (signed test at 0x2DDD11) | id refused, load fails; -1 reads before the table |
 | archives | reader slots | 8 (000-003 plus language archives) | 0xE282C0 | no slot for another archive |
 | archives | index file length | 0x8D68 x 0x20 bytes | File_LoadIndex 0x2DD9C0 | a short index is read past its end |
 | archives | compressed chunk size | 1 to 1 MB | File_ReadCompressed 0x2DD440 | 0 or above 1 MB divides by zero |
@@ -22,7 +22,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | copy protection | debugger at start | none | unpacker 0xFAC3D0 | process terminated (code T) |
 | online | leaderboard detail ints | 64 | 0x6B7CE0 | only Steam's own cap protects the 0x40-int buffer |
 | online | ranking rows | 100 | TusMgr_EnumStep 0x27FCA0 | rows past 100 ignored |
-| online | invasion data buffer | 0x944 bytes | 0xE27020 (filled by 0x27DEB0) | size comes from the request; a larger size overflows |
+| online | invasion data buffer | 0x944 bytes | 0xE27020 (filled by 0x27DEB0) | the kind 7 queuer 0x42B0A0 allows up to 0x1400 bytes, so stock code can overflow it |
 | online | pong samples | 10 | pong handler 0x2FD490 | writes past the 0xB0-byte object |
 | online | achievement officer range | ids 0..0x90, Gauntlet members up to 0x95 | 0x4EC950..0x4ED5CE | added characters are never counted |
 | render command buffer | buffer size | 8 MiB (0x800000) | 0x5487E0 (RenderCmd_Submit) | commands are recorded into this buffer and replayed by the render thread |
@@ -176,7 +176,9 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | sound | Ogg / KOVS channels | 6 | 0x708400 | stream refused |
 | sound | KOVS loop-segment table | 5 entries | 0x70B740 | count and reader pointer overwritten; wild call |
 | sound | KTAC frame size | 0x1200 bytes | 0x732B70 | ring descriptor overwritten |
-| sound | KTAC channels | 6 | decoder openers (header check 0x730920 accepts 8) | unproven above 6 |
+| sound | SE instances | 32 2D + 96 3D | 0x490905 / 0x490C9E | new cue dropped; flagged or looping cues steal a slot |
+| sound | character voice-set ids | 0 to 0xB3 | CharSound_Request 0x491A20 | 0xB4 and up refused (silent) |
+| sound | KTAC channels | 6 | constructor 0x730400, rejected at 0x731083 (header check 0x730920 accepts 8) | stream refused, silence |
 | sound | PCM sample width | 16-bit or float | 0x6F9180 | 24-bit negative samples become loud distortion |
 | sound | output channels | 8 | 0x6EBBE0 | not supported |
 | sound | voice ids | 0x84CA | 0x49E1D0 | refused |

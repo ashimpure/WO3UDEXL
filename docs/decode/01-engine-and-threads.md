@@ -87,11 +87,11 @@ The engine starts its threads through ktgl_CreateThread (0x566BA0). Thread names
 | KtslImsUpdate | 0x6CD800 | Sound stream player for BGM, voice lines and event-scene sound (1 to 4 tracks) |
 | KTSL2_Render | sound renderer code near 0x6BC530 | Mixes the sound graph into a PCM ring for XAudio2 |
 | WASAPI output | 0x6EBBE0 | Audio output, 2 / 4 / 6 / 8 channels |
-| Priority 15 (time critical) | 0x6A8A80 | Inside the Media Foundation movie player code, which also has a 30 ms timer thread |
+| Priority 15 (time critical) | 0x6A8A80 | The movie player's 30 ms clock |
 | Movie decode | Media Foundation / DXVA2 player | Movie frames |
 | bCheckDLC | 0x45B7F0 | DLC check at start-up |
 | CheckBundle | 0x273710 | Bundle / install check |
-| ThreadUpdate, ThreadRegister | 0x457330 | Not traced |
+| ThreadUpdate, ThreadRegister | created by 0x457330 at battle start | Battle workers |
 | Render thread | set up by 0x548EE0, body 0x549B50 | Runs the render command ring (see below) |
 | Cloth workers (4) | 0xBADF0 | Cloth simulation steps |
 | Pose queues (4) | double-buffered queues at scene +0x68..+0x80 | Per-model pose records ("OM00" command queues) |
@@ -114,7 +114,7 @@ Job_Add (0x2DC8F0) puts a job in the first empty slot and sorts the table. Job_R
 
 Worker threads use a small signal pair: Job_Signal (0x4E3280) clears a done flag under the job's critical section and sets its event, and Job_Wait (0x4E32C0) spins on `Sleep(0)` until the done flag is set. Worker_Stop (0x4E31E0) waits for the job, sets the quit byte +0x19, signals, joins the thread and clears the handles, so calling it twice is safe. The worker body is 0x4E3160.
 
-A static job worker with a table of 6,129 records of 0xF4 bytes is built at 0x2739F0 (0x183A00 bytes in all). Only its constructor and its destructor reference it.
+The DLC content registry, a table of 6,129 records of 0xF4 bytes (0x183A00 bytes in all), is built and returned by 0x2739F0.
 
 ### Render command ring
 
@@ -186,15 +186,18 @@ ktgl's own heaps share one allocator interface: heap class vtable 0x78C938 (free
 - `clock()` returns -1 after 2^31 ms of uptime (about 24.8 days). Clock_Now only uses it when the performance counter flag is off.
 - A failed `inflate` inside the archive loader is not checked (02-archives-and-files.md).
 
+## Settled since first publication
+
+- File_MountAll (0x2DDF30) is called from inside App_Boot.
+- The priority 15 thread at 0x6A8A80 is the movie player's 30 ms clock. 0x457330 runs at battle start and creates the ThreadUpdate / ThreadRegister workers; it is not part of the network code.
+- The 6,129-record table built at 0x2739F0 is the DLC content registry (its getter is 0x2739F0), not a job worker.
+
 ## Unknown / unproven
 
 - **Unproven:** where the main heap's region and size are set. No code writes heap fields +0x18 / +0x20 / +0x28 directly, yet Heap_InitSub already allocates from it, so something seeds it before App_Boot. Tracing writes to 0xEFD818 from process start would settle it.
-- **Unproven:** the exact order of boot steps 7 and 8. Both run at boot after App_Boot, but which calls File_MountAll was not traced. Following the callers of 0x2DDF30 would settle it.
 - **Unproven:** the fps battles run at in practice. The code path gives 60 fps unless the 30 fps option is on, and the battle main routine writes step 2 under two flags that were not traced. An in-game frame-time measurement would settle it.
 - **Unproven:** whether the render thread runs commands on its own thread in the shipped setup. Device byte +0x75 is 1, which selects a shared immediate-context mode. Watching which thread calls the D3D11 context would settle it.
 - **Unproven:** that nothing heavy besides cloth, poses, effects and culling leaves the main thread. A crowd test found the main thread to be the limit, which fits, but the users of the ktgl worker queues were not all traced. A list of every thread's CPU time during a crowded battle would settle it.
-- **Unproven:** the job of the priority 15 thread at 0x6A8A80 (movie audio or the movie timer) and of the ThreadUpdate / ThreadRegister pair at 0x457330. A full read of each thread body would settle both.
-- **Unproven:** what the static job worker with 6,129 records (0x2739F0) is for. Finding the code that fills its records (a computed pointer, since no direct reference exists) would settle it.
 - **Unproven:** the second timer class (init 0x27C510, delta 0x27C570) is referenced only from input code by direct references; an indirect call would not show. A scan for its vtable or a breakpoint-free memory read of its fields during menus would settle it.
 - **Unproven:** the size of each ktgl arena under stock and under heavy added content (peak use per arena). Logging used and peak bytes of each heap object (+0x58 / +0x50) during a large battle would settle it.
 - **Unproven:** which mode bits suspend a battle in the pause / menu check at 0x33C940. Reading the writers of the mode set / clear words for the pause menu would settle it.
