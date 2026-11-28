@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-22",
+  "asOf": "2026-11-28",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -1283,7 +1283,7 @@
       "progress": 90,
       "summary": "Battles can now hold up to 1,000 characters instead of 180. The busiest stage reached 999, all armed, with no slowdown.",
       "activity": "Raising the number of characters drawn at once in the biggest battles.",
-      "description": "The game normally limits a battle to 180 characters, so soldiers disappear and reappear as others spawn. The limit is now 1,000, and the busiest stage reached 999 characters, all armed, with no slowdown. Characters are also drawn further away. Crashes found in the busiest battles have been fixed, and musou close-ups now show in big battles. Gameplay testing comes later. In very large battles, an officer you switch to no longer turns invisible.",
+      "description": "The game normally limits a battle to 180 characters, so soldiers disappear and reappear as others spawn. The limit is now 1,000, and the busiest stage reached 999 characters, all armed, with no slowdown. Characters are also drawn further away. Crashes found in the busiest battles have been fixed, and musou close-ups now show in big battles. Gameplay testing comes later. In very large battles, an officer you switch to no longer turns invisible. Short freezes in battle when the PC's drive is busy are fixed.",
       "substreams": [],
       "screenshots": [
         {
@@ -1360,6 +1360,21 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-11-27",
+      "title": "More of the game mapped",
+      "detail": "More of how the game loads models, cloth and effects has been mapped, so new characters and outfits can be checked against the game's own limits before they go in."
+    },
+    {
+      "date": "2026-11-23",
+      "title": "Start-up crash fixes",
+      "detail": "Several rare crashes while the game starts are fixed, including one with the Steam overlay."
+    },
+    {
+      "date": "2026-11-23",
+      "title": "Battle fixes",
+      "detail": "Short freezes in battle when the PC's drive is busy are fixed, and so is a crash when many HD weapon textures are loaded."
+    },
     {
       "date": "2026-11-22",
       "title": "Takamaru's voice and faces",
