@@ -211,7 +211,7 @@ A float after the word holds the LOD bias.
 
 ## Unknown / unproven
 
-- **Unproven:** whether the loader accepts BC3 or BC7 in a character normal-map slot. The sampler does not care about the format; the format code and the pre-allocated officer slots decide. A live load of such a costume would settle it.
+- **Settled:** the loader accepts BC7 (format 0x5F) in a character normal-map slot and it shades the same as BC3. Tested live: a copy of texture pack 30606 with its normal map re-encoded as BC7 at all 9 mips (error 0.50 / 255 against BC3) hot-loaded in the Gallery with no error. The D3D format the engine creates was not logged.
 - **Settled:** the 40 platform-16 G1Ts in entries 11349 to 11388 are never loaded; their loader skips them at 0x2976AC.
 - **Partly settled:** no stock shader binds above texture slot t8 or sampler s15, so slot 0x10 is never reached by stock data. Whether it is spare by design is still open.
 - **Settled:** the COLK loader keeps no file size, so a truncated COLK file is read past its end. The G1T and G1M parsers are safe: they never use the memory stream's peek and check every read's byte count.
