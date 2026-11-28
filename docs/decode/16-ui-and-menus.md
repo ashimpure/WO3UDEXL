@@ -25,7 +25,7 @@ The scene manager (0x2E08C0) creates the top-level scene object by id and runs i
 
 Each finished scene names the next one in its object +8. Scene 6 is requested: 0x1C08E0 (the CMainRoutine ThreadUpdate job) writes +8 = 6 when Mode bit 63 is set (and 1 when Mode bit 4 is set), and bit 63 is set only at 0x22E0C1, by the Gauntlet step 0x22E030 on a step count that is a multiple of 30. The scene manager has no case 6, so it creates nothing and returns false, and the main loop 0x277980 calls it again until the quit flag (+0x21). CTitle vf1, the only scene that picks a mode, writes 0, 2, 3, 4, 5, 7, 8, 9 and 0xB, never 6; Gallery, Options and CMixJOY write 1.
 
-The recurring sub-scenes are recognisable by allocation size: 0x2D538 battle, 0x212AF0 base camp menu (CWBCastleFrame), 0x9CE78 character select, 0x80950 battle result, 0x15630 save, 0x15700 online error, 0x15720 DLC check.
+The recurring sub-scenes are recognisable by allocation size: 0x2D538 battle, 0x212AF0 the "To camp" loading page (CWBCastleFrame), 0x9CE78 character select, 0x80950 battle result, 0x15630 save, 0x15700 online error, 0x15720 DLC check.
 
 ### Title and mode select
 
@@ -108,7 +108,7 @@ The two message windows (0x9BD8 bytes each) are laid out every frame from the li
 
 ### Base camp
 
-The camp is CWBCastleFrame (0x212AF0 bytes, shared by Story and Gauntlet). Its item arena holds 0x3000 records of 0x28 bytes. The conversation and event list is built from the camp tables (see file 15) and offers at most 5 entries. The officer lists of camp, battle prep and Gallery use the generic list widget with a 12-label tab strip: the 9 faction tabs, an unused slot, Favourite and Team. CTabBase has 28 label slots and the PC variant uses 20.
+CWBCastleFrame (0x212AF0 bytes, shared by Story and Gauntlet) is the "To camp" loading page shown on the way into camp, not the camp screen itself; a live Gauntlet run confirmed this. Its item arena holds 0x3000 records of 0x28 bytes. The conversation and event list is built from the camp tables (see file 15) and offers at most 5 entries. The officer lists of camp, battle prep and Gallery use the generic list widget with a 12-label tab strip: the 9 faction tabs, an unused slot, Favourite and Team. CTabBase has 28 label slots and the PC variant uses 20.
 
 A character's tab is the character master field at record +0x26 (GD+0x51766 + section x 0x628), value 0-8. Every reader treats 9 or more as "no tab"; character select drops that character entirely, and the Musou Battlefields officer list (0x37E5C0 builder, 0x1F00E0 add) turns -1 into a write far outside the list.
 

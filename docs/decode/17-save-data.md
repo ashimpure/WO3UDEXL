@@ -95,7 +95,11 @@ Each 0x6200 record is a 0x98-byte header plus a 0x6168-byte body (the same size 
 
 ### Gauntlet progress block
 
-Working copy GD+0x3692B8, committed copy GD+0x370626, 0x736E bytes: a 0x79E head (serialized at file 0xD7F78) followed by 0x6BD0 bytes that include the 160 x 0xA8 stage records at +0x9F6 (GD+0x369CAE). `GauntletProgress_Reset` (0x2661E0) sets the defaults. Head fields:
+Working copy GD+0x3692B8, committed copy GD+0x370626, 0x736E bytes: a 0x79E head (serialized at file 0xD7F78) followed by 0x6BD0 bytes that include the 160 x 0xA8 stage records at +0x9F6 (GD+0x369CAE). `GauntletProgress_Reset` (0x2661E0) sets the defaults.
+
+Each 0xA8-byte stage record is five 0x20-byte team-slot records plus an 8-byte header. The header comes first in the file and last in memory. A team-slot record holds 8 u16 officer sections (0xFFFF = empty) and a u16 flags word at +0x1E. In a live run, entering the Gauntlet hub changed stage record 0's five flags words from 1, 1, 0, 0, 0 to 3, 3, 2, 2, 2 and its header byte 0 from 1 to 5.
+
+Head fields:
 
 | Offset | Size | Meaning | Keyed by |
 |---|---|---|---|
@@ -191,7 +195,7 @@ Neither importer applies anything. Both parse into a temporary heap object (0xDB
 ## Unknown / unproven
 
 - Field meanings of the progress block not listed in its table (the per-section arrays, most of the header and the 0x427 x u32 array at +0x34, the lists from +0xE144), the profile block's first 0x14 bytes, the 0x2E4 block, the 100-byte raw block and the 5 x u32 block.
-- **Unproven:** what the 150 x 4 records at the Gauntlet block +0x79E (file 0xD8716) hold. Each record is u8, u8, u16 (serializer 0x2656D0); only the constructor, destructor, `GauntletProgress_Reset` (zeroes 600 bytes), `Save_Serialize` and the whole-block commit and rollback copies touch them, so their keying is open. A write watch during a Gauntlet run, or a save diff after Gauntlet play, would settle it.
+- **Unproven:** what the 150 x 4 records at the Gauntlet block +0x79E (file 0xD8716) hold. Each record is u8, u8, u16 (serializer 0x2656D0); only the constructor, destructor, `GauntletProgress_Reset` (zeroes 600 bytes), `Save_Serialize` and the whole-block commit and rollback copies touch them, so their keying is open. A write watch during a Gauntlet run, or a save diff after Gauntlet play, would settle it. In a live run they, the 1022-byte array at +0x2EC and the 128 bytes at +0x70A were all zero, both in the save and in memory at the hub; a played Gauntlet mission is needed to see them filled.
 - **Unproven:** what the 1022-byte array at Gauntlet block +0x2EC and the 128 bytes at +0x70A hold. `SaveBlk79E_Serialize` 0x264D40 writes both as plain byte arrays, and no reader exists in the listed functions or the leaf code (the only hits in that range are the owned-tactics reads at +0x6EA). The same write watch or save diff would settle it.
 - Which of the two Customize stores (20 or 30 slots) is own data and which is downloaded.
 - What the per-character rank bytes at character block +0xD2 / +0xD3 count (thresholds 0, 1000, 2200, 3640, 5360, 7430, 9910, 12890).
