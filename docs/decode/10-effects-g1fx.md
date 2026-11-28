@@ -1,0 +1,389 @@
+# Effects: G1FX packs, emitters and the effect manager
+
+This file covers visual effects in Warriors Orochi 3 Ultimate: effect packs and ids, the G1FX file, emitters, particle operators, curves, loop modes, emission shapes, force fields, trails, mesh effects (G1EM / ME1G), the effect manager and its pools, and the limits a converter must respect. Checked in WO3U PC (Steam, current build) unless a line says otherwise.
+
+Addresses are RVAs (offsets from the start of the loaded exe). Function and table names are descriptive labels given during the decode; the exe carries no symbols for them. "Self-relative offset" means a field whose value is added to the field's own address to reach the target.
+
+The word "effect" also appears in the skill, weapon-attribute and accessory tables. Those passive bonuses use their own id space (0x00 to 0x79) and have nothing to do with the visual effects described here.
+
+## How an effect reaches the screen
+
+The effect manager is one large object built at boot. Battle setup loads effect packs from the LINKDATA archives; each pack holds a G1T texture set, a number of G1FX effect files and sometimes an ME1G mesh container. Every G1FX is registered under a global effect id. Game code (motions, unit states, triggers, items) asks the manager to spawn an id at a position or on a bone. The manager creates an instance, the instance runs its emitters every frame, the emitters spawn and update particles through operator lists, and the particles are written into dynamic vertex pools and drawn with one of the effect shaders.
+
+## Effect ids and packs
+
+Global effect ids run from 0 to 0x7BD (1,982 ids). The per-id instance arrays at manager +0xAE0 and the per-id count table are sized for exactly 0x7BE ids.
+
+| Ids | Count | Filled by | Pack |
+|-----|-------|-----------|------|
+| any id named in the pack's id table | - | Fx_LoadPack 0x2971E0 | archive 11280 + p (p < 0x96) |
+| any id named in the pack's id table | - | Fx_LoadBattlePack 0x297F30 | archive 11591 + q (Duel only) |
+| 0x680 to 0x733 | 180 | Fx_LoadStagePack 0x299A70 | one per stage |
+| 0x734 + i | about 20 | Fx_LoadPack6737 0x299200 | archive 6737 |
+| 0x748 + i | about 78 | Fx_LoadPack11891 0x299610 | archive 11891 |
+| 0x796 to 0x7BD | 40 | Fx_LoadActorPack 0x298780 | archive 11504 + p |
+
+Every pack file is a plain list: u32 item count n, then n pairs of (u32 offset, u32 size), then the items back to back.
+
+| Pack | When it loads | Layout |
+|------|---------------|--------|
+| 11280 (common), 11281 | battle setup (Fx_BattleSetupPacks 0x294450); 11280 stays resident | item 0 = u16 count + u16 1; item 1 = count x (u16 kind, u16 id), global id = kind x 512 + id; item 2 = G1T; items 3 onward = G1FX; last item ME1G if present |
+| 11280 + p, p 4 to 0x94 | on demand (characters and similar) | same as 11280. p 0x6E, 0x75 and 0x7C are skipped; p 2 and 3 load 11284; p 0x95 loads 11429 |
+| 11591 + q | battle setup, Duel mode only; q comes from the two 4-card decks; 9 slots, refcounted | same as 11280. In the PC files these are 16-byte stubs with one 4-byte item |
+| 11430 + s (s < 0x46), 11408 + s (s 0x5A to 0x5F), 21939 + s (s 0x46 to 0x59, DLC) | battle start, when the stage has an effect set | item 0 = G1T; items 1 to n-2 = G1FX for each id 0x680 to 0x733 whose byte is 1 in the stage's 180-byte mask; last item ME1G (empty in 11430 onward and 11498 to 11503) |
+| 6737 | battle setup | item 0 = G1T; items 1 to n-1 = G1FX for ids 0x734 + i (no id table) |
+| 11891 | battle setup | item 0 = G1T; item 1 = ME1G; items 2 to n-1 = G1FX for ids 0x748 + i |
+| 11504 + p | on an actor request | item 0 = G1T; then G1FX for ids 0x796 + i, stopping at 0x7BD; last item may be a mesh |
+| 11883 | battle start, only when a size field in the system block is non-zero | G1T only; replaces 11281's textures |
+
+Pack 6737 registers ids 0x735 to 0x74A and pack 11891 registers 0x74A to 0x793, so both name 0x74A. Fx_LoadStagePack refuses stage numbers above 0x62. The pack loaders choose between two pack variants through Fx_HighQualityEnabled 0x19830, which reads a config byte.
+
+Each loaded G1FX takes a resource slot record (+4 archive id, +0x10 global id, +0x14 size, +0x18 copied G1FX, +0x20 G1T pointer, +0x28 ME1G pointer). FxResSlot_FindFree 0x29DE70 hands out these records from a table of 0x400 at manager +0x8A338.
+
+## The G1FX file
+
+G1FX_Read 0x5EA6F0 checks the magic `G1FX` and the version `0025`, reads a 0x14-byte header and copies the rest into a resource object. The payload size field in the header must be at least 0x14 and true. A smaller value underflows the read length and the copy runs about 4 GB into a 0x20-byte block.
+
+The body holds sub-effects and four lists of records:
+
+| List | Contents |
+|------|----------|
+| A | shared emission sources: a spawn shape (+0x80), an operator list (+0x7C count, +0x90 table), 13 start values at +0x3C to +0x70, an optional transform source (+0x94) and linked emitters (+0x78 count, +0x88 table) |
+| B | effect items that bind shapes at +0x2C / +0x30 / +0x38 and carry 13 value records at +0x24 to +0x68 |
+| C | emitters (below) |
+| D | force fields (below) |
+
+The effect-resource object (vtable 0x7A68D8) reads a body whose first dword is the byte size. That size is copied raw and also sizes two GPU upload buffers that are refilled every frame, so it must match the real body. Counts at body +8, +0xC, +0x10, +0x14 and the offset tables at +0x18 to +0x24 are not checked against the body size. Body +0x2C is a fade period used as a divisor (0 gives NaN alpha), and +0x40 / +0x44 are the substep count and step. A loader record whose tag is not 1 returns nothing and the effect is silently missing; an effect-set child record whose tag is not 1 drops the rest of the set.
+
+## Emitters
+
+An emitter is a list C record. Its kind is the u32 at +4. The per-kind method table is at 0x7A52E0: 0x140 bytes (40 pointer slots) per kind, kinds 0 to 14. The row for kind 15 holds data, so a kind of 15 or more calls garbage.
+
+| Kind | Role | Emitters in stock data |
+|------|------|------------------------|
+| 0 | generic particle emitter (shared init and update) | 148 nested, 73 top level |
+| 1 | sprites | 706 |
+| 2 | particles (fields not split from kind 0) | 400 |
+| 3 | group (children at +0x220 count, +0x230 table); most top-level items | 328 of 431 top level |
+| 4 | per-particle history strip, textured (second UV animator along the strip) | 12 |
+| 5 | per-particle history strip, plain | - |
+| 6 | camera-facing trail | 15 |
+| 7 | mesh | 174 |
+| 8 | group, shares almost every slot with kind 3 | - |
+| 9 | beam / line segment | - |
+| 10, 11 | controllers: no particles, they run an operator list on the emitter itself | - |
+| 12 to 14 | exist in the method table; fields not decoded | - |
+
+Counts come from 423 G1FX in 52 stock archives (1,612 drawing emitters, 4,256 operators).
+
+Method slots that are confirmed: slot 1 is the message handler (Fx_DispatchById path), slot 2 the init (Fx_EmitterInit 0x5FFC80, which dispatches on the kind without a range check), slot 3 the update and reap, and the next slot culls and sorts. Slot 0 of the group kinds 3 and 8 starts child emitters per particle. The message handler takes a code in the low byte: 0x10 loads the kind's fields from a data record, 0x11 writes them back, 6 sets one property by id (0xB to 0xE are the B, G, R, A colour bytes, 0xF the whole colour, 0x10 the vector at +0x40), 7 forwards to a child, 0x12 does nothing. Unknown codes fall to the shared handler at 0x60CA50. The low 4 bits of emitter +8 are the blend mode.
+
+Emitter fields used by the generic update:
+
+| Offset | Meaning |
+|--------|---------|
+| +4 | kind |
+| +8 | low 4 bits: blend mode |
+| +0xC | particle capacity; sizes the particle and GPU buffers; must be non-zero |
+| +0x14 | offset to the draw record (trails: +0x26C). Draw record +0x3E = shader index, +0x98 = default colour ARGB |
+| +0x20 onward | particle layout table: the offset of each per-particle field, -1 = absent |
+| +0x1E0 | self-relative offset to the spawn source; the source's +0x80 is its emission shape (0 in every stock emitter) |
+| +0x200 | self-relative offset to the loop-mode / UV animator record |
+| +0x204 | motion object |
+| +0x208 / +0x20C | operator list 1: count / table; runs every frame per particle |
+| +0x210 | flags: bit 0 kill when age >= life, bit 1 kill when alpha < 2, bit 3 kill when off screen, bit 16 hide (not kill) when alpha < 2 |
+| +0x214 / +0x218 | operator list 2: count / table |
+| +0x21C | per-emitter transform helper |
+| +0x220 | force field (list D item) |
+| +0x228 | depth bias added to the sort depth |
+| +0x230 onward | kind-specific fields |
+
+Particle fields seen through the layout table in stock data: +0x30 to +0x32 colour bytes, +0x33 alpha byte, +0x34 / +0x38 size, +0x3C rotation (radians, wrapped to [-pi, pi)), +0x40 UV rectangle, +0x50 position, +0x60 / +0x64 UV animator state and frame, +0x68 life, +0x6C age. Kind-specific fields sit above 0x80.
+
+## Particle operators
+
+An operator record is: +0 size, +4 kind, +8 target field, +0xC flags (bit 0 write a float, else a 0-255 byte), +0x10 input field (usually age), +0x14 life field or nested-operator kind, +0x18 second input, +0x1C count, period or first expression opcode, +0x20 embedded curve record or operands. The operator table is at 0xA37E10, 7 pointers per kind, kinds 0 to 37. The table ends where the loop-mode table starts, so kind 38 or more runs loop-mode code.
+
+| Kind | Stock count | Effect on the target |
+|------|-------------|----------------------|
+| 0 | 3 | curve(input) |
+| 1 | 3 | curve(input / life) |
+| 2 | 67 | curve2(input, second input) |
+| 3 | 1,349 | curve2(input / life, second input): the common "over life" operator |
+| 4 | 1,170 | scalar expression, evaluated at spawn |
+| 5 | - | burst: sum of key values whose time falls in (t, t + dt] |
+| 6 | - | target += scalar expression x dt |
+| 7, 8 | 130, 736 | nested operator, then a colour byte (8 = the alpha byte) |
+| 9 to 12 | 1 | as 0 to 3 with a looping input (period +0x1C) |
+| 13 | 55 | nested operator, then wrap to [-pi, pi) (rotation) |
+| 14 to 16 | - | scaled and looping bursts |
+| 17 to 20, 26 | - | vec4 and matrix expressions |
+| 21 to 23 | 123 | nested operator on a scalar, then add (delta x axis) to the position block |
+| 24, 25, 28 | - | nested operator on a sub-object |
+| 27 | 625 | emitter colour channel x owner parameter |
+| 29, 30 | - | curve of the distance along another object's axis |
+| 31 to 37 | - | value from the owner's value table x an owner field |
+
+Bursts (kinds 5 and 14 to 16) need a key count of at least 1. With 0 keys the code reads key[count - 1] with a zero-extended index, about 32 GB past the table.
+
+Expressions are a small bytecode: +0x1C is the first opcode, operands follow from +0x20 as u32 / f32. The scalar table (0xA3A420) has 47 opcodes: constants, particle fields, random, fractal noise, arithmetic, sin / cos / tan / exp / log, min / max, piecewise tables, field ratios, vector lengths and dot products, a damped oscillator. The vec4 table (0xA3A5A0) has 40 opcodes and the matrix table (0xA3A6E0) shares an index space with angle opcodes, statements and object hops. Effects can keep twelve vec4 registers across one particle's expressions, three of them reusable as matrices. Stock data uses almost only scalar opcode 32 (field_a x field_b / field_c, 1,020 operators) and opcode 13. None of the opcode tables is range-checked.
+
+## Curves
+
+A curve record sits inside an operator at +0x20; its kind is at +4 and its parameters start at +0x10. The curve table is at 0xA39BE0, 6 pointers per kind. Let ramp(k) = clamp01(t x a_k + b_k), smooth(x) = x^2 (3 - 2x), and "approach" = an exponential ease toward a target after a start time.
+
+| Kind | Stock count | Value |
+|------|-------------|-------|
+| 0 | 640 | ramp x scale (+0x1C) + base (+0x18) |
+| 1 | 460 | hold +0x18 until +0x10, then approach +0x1C at rate +0x14 |
+| 2 | 3 | smooth(ramp) x scale + base |
+| 3 | 284 | base +0x20 + ramp1 x +0x24 + ramp2 x +0x28 (fade in and fade out) |
+| 4 | 13 | linear ramp until +0x18, then approach +0x28 at rate +0x1C |
+| 5 | - | linear ramp1 + smooth ramp2 |
+| 6 | 11 | approach, then a linear ramp takes over |
+| 7 | 2 | two approaches in sequence |
+| 8 | 7 | approach, then a smooth ramp |
+| 9 | 2 | linear ramp2 + smooth ramp1 |
+| 10 | - | smooth ramp, then approach |
+| 11 | - | smooth ramp1 + smooth ramp2 |
+
+The verified table has 12 rows; a kind of 12 or more reads string data as code. Example from pack 11280 item 3: kind 0 with a = 2.0, b = -1.0, base 1.0, scale -1.0 holds full value until half life, then fades linearly to 0.
+
+## Loop modes (UV animators)
+
+The record at emitter +0x200 picks how the UV frame advances. The table is at 0xA38660: 5 records of 5 pointers, modes 0 to 4. Record 5 is the effect-resource vtable, so mode 5 calls its destructor. Record layout: +0 mode, +8 f32 rate (mode 4: two s16 scroll speeds at +8 / +0xA), +0xC u32 frame count N, frame k rectangle (u0, v0, u1, v1) at +0x10 x (k + 1).
+
+| Mode | Frame |
+|------|-------|
+| 0 loop | fmod(time x rate + start, N) |
+| 1 stretch over life | fmod(time x rate / life + start, N) |
+| 2 free-running | phase += 1.0 per step, wrapped at N x rate; start phase = fmod(k x rate, N x rate) |
+| 3 one-shot | floor(time / rate) |
+| 4 scroll | rectangle of frame k, then u += fmod(speed_u x time / 1024, ceil(abs(u1 - u0))), same for v |
+
+The frame count is used as a modulus, so N = 0 divides by zero (FxEm_CheckDrawState 0x5F61C0). FxCurve_Sample 0x62DAE0 does not check the frame index against N.
+
+## Emission shapes
+
+Fx_ShapeBind 0x62DA00 binds a shape record by its kind at +4 into the shape table 0xA38930 (0x78-byte rows, 15 slots: size measure, one random point, n random points, contains, prepare, and so on). Every point is multiplied by the 4x4 placement matrix at +0x10. Random numbers come from an LCG x * 0x10DCD + 1 (Fx_Rand01 0x62DE00). Azimuth is a radian range; elevation is a cosine range.
+
+| Kind | Shape | Parameters |
+|------|-------|------------|
+| 0 | sphere shell volume, sector | +0x50 inner radius, +0x54 outer radius, +0x58 / +0x5C azimuth, +0x6C / +0x70 cos elevation |
+| 1 | box volume, centred | +0x50 / +0x54 / +0x58 size x / y / z |
+| 2 | cylinder volume, sector | +0x50 inner radius, +0x64 outer^2 - inner^2, +0x58 / +0x5C azimuth, +0x60 height |
+| 3 | sphere surface, sector | +0x50 radius, +0x54 / +0x58 azimuth, +0x64 / +0x68 cos elevation |
+| 4 | disc or ring (y = 0) | +0x50 inner radius, +0x60 outer^2 - inner^2, +0x58 / +0x5C azimuth |
+| 5 | rectangle (y = 0) | +0x50 / +0x54 size x / z |
+| 6 | cylinder surface | +0x50 radius, +0x54 / +0x58 azimuth, +0x5C height |
+| 7 | cone shell at a fixed elevation | +0x50 inner radius, +0x64 outer^2 - inner^2, +0x58 / +0x5C azimuth, +0x68 cos elevation |
+| 8 | circle line (y = 0) | +0x50 radius, +0x54 / +0x58 azimuth |
+| 9 | line on y | +0x50 length |
+| 10 | fixed point | +0x40 vec4 |
+| 11, 12 | texture-source shapes | not split |
+| 13 to 15 | point on a mesh, plus jitter of +-0x50 per axis | +0x68 mesh pointer (8 bytes), +0x5A element count, +0x5C / +0x60 self-relative tables, +0x58 pick mode |
+
+Row 16 starts with the float 2 pi, so the valid range is 0 to 15. Stock list A shapes use kinds 3, 4, 8 and 10; no stock G1FX uses 11 to 15.
+
+Kinds 13 to 15 sample a mesh through the pointer at +0x68. The only engine code that writes that field (FxMeshSrc_SetResource 0x62D380) stores NULL, so any other value comes straight from the file bytes and is used as a raw pointer. G1M and G1EM data cannot reach this path. A G1FX with one of these kinds is either inert (+0x68 = 0) or a crash.
+
+## Force fields (list D)
+
+A force field is evaluated at a particle's position and summed into its motion. Record: +4 kind, +8 active, +0x10 age, +0x14 / +0x18 operator list (the field's own values can animate), +0x1C optional mask object. Methods are at 0xA390E0, three per kind.
+
+| Kind | Field |
+|------|-------|
+| 0 | group: sums its children (+0x2C count, +0x30 table), optional local transform |
+| 1 | constant vector (wind, gravity) at +0x30 |
+| 2 | point attractor, inverse square, strength +0x44, minimum radius +0x40 |
+| 3 | dipole-style field along an axis, radius +0x60, strength +0x64 |
+| 4 | line attractor, strength +0x64 / max(d^2, +0x60) |
+| 5 | as 3 about a line |
+| 6 | vortex around the axis |
+| 7 | turbulence: fractal noise over any of x / y / z / time |
+| 8 | 4D noise over x, y, z and time |
+| 9 | tornado: vortex + pull toward the axis + push along it |
+| 10 | group, weighted by the mask |
+| 11 to 19 | kinds 1 to 9 multiplied by the mask weight |
+
+List D roots must use the group layout. The update reads +0x20 as a self-relative offset whatever the kind.
+
+The motion object (+0x204) uses its own table at 0xA392C0 with motion kinds 0 to 10. Kind 11 is a wrapper row: binding it loops forever and evaluating it recurses until the stack overflows. Motion kinds 5 to 7 write through a null pointer when the size-source offset (+0x114 / +0x118) is set but the destination offset (+0xA4 / +0xA8) is negative, so those offsets come in pairs. Field operators use the table at 0xA39490, kinds 0 to 21.
+
+## Trails, strips and beams
+
+Kinds 4, 5, 6 and 9 install a draw callback into the particle layout at init.
+
+Kinds 4 and 5 keep a ring of 0x20-byte points per particle (x, y, z, colour u32 at +0x18). The ring length is emitter +0x232 (u16). Each point goes through the world matrix the caller passes. Kind 4 runs its second UV animator (+0x240) along the strip, u = index / (length - 1) x emitter +0x234; kind 5 is the plain strip.
+
+Kind 6 is the camera-facing trail (drawer at 0x600700). The particle keeps a ring of 0x30-byte points (position, a U offset at +0x20, colour u32 at +0x28) with start and end index bytes. Each point becomes two vertices pushed sideways along a vector built from the segment and the camera, so the ribbon always faces the viewer.
+
+| Field (kind 6) | Meaning |
+|----------------|---------|
+| +0x230 u16 | flags: bit 0 also draw a head sprite (UV animator +0x200), bit 2 texture along V, bit 3 flip |
+| +0x232 u16 | ring length (segment count) |
+| +0x234 f32 | time per segment; the U step is the UV width / ((length - 1) x +0x234) |
+| +0x240 | second UV animator |
+
+Samurai Warriors 4 effect 21 (from SW4 data, for comparison) uses 40 segments at 0.00205 s and ribbon half-widths of 50.0 / -50.0; its trails follow one blade end each.
+
+The trail history code (0x608400, 0x609820, 0x609380, 0x60AF90) divides by the ring length and stores indices in bytes. The ring length must be 1 to 255 and the ring must fit inside the particle record; 0 makes the update write before the ring and read index -1. The time per segment must be above 0. Group emitters also rebuild a shared trail buffer: FxEmitter_RebuildTrails 0x5F4200 writes a 16-byte point for every live child particle without checking the u16 capacity at +0x242, so +0x242 must cover all child particles and be at least 2. FxTrail_SolveSpline 0x62A4C0 smooths trail positions with a cubic spline.
+
+Kind 9 draws each particle as a quad from point A to point B with per-end colour and width (drawer at 0x603620). Emitter data +0x240: bit 0 texture along V, bit 1 flip, bit 2 scale the UV length by a fill fraction, bit 4 curved beam, split into N pieces (N = the high byte of +0x240) along a cubic path.
+
+## Mesh effects: kind 7, ME1G and G1EM
+
+A kind 7 emitter draws a mesh per particle. Its cull-and-pick slot (0x5EF620) reads:
+
+| Offset | Meaning |
+|--------|---------|
+| +0x230 / +0x234 / +0x238 | x / y / z multipliers on the particle size |
+| +0x240 | mesh pick mode |
+| +0x242 | key count |
+| +0x244 | self-relative offset to an ascending float key table |
+| +0x248 | self-relative offset to a u32 mesh-index table, one per key |
+| +0x250 | mesh container: count at +0x14, 0x20-byte entries at +0x28 |
+
+Pick modes: 0 by a size times a camera value against the keys (a distance LOD), 1 key index from the particle, 2 age mod the last key, 3 as 2 plus a per-particle offset, 4 age / life mod the last key, 5 as 4 plus the offset. Mode 1 does not check the particle's key index against +0x242.
+
+The meshes come from the pack's ME1G item. The G1EM effect-mesh loader FxMesh_LoadG1EM 0x5EA340 checks its byte counts and bounds its counts and indices; its record readers accept fewer than 7 vertex elements. Two other paths (the effect geometry reader and the emitter curve converter) copy n x 8 bytes of vertex layout into a 48-byte stack buffer, so a mesh with 7 or more vertex elements overflows it. Keep effect meshes at 6 vertex elements or fewer.
+
+## Drawing
+
+| Table | RVA | Valid range |
+|-------|-----|-------------|
+| draw-kind vertex writers (160 rows x 5 slots) | 0xA360B0 | draw kind (u16 +0xA) 0 to 159 |
+| draw-kind sizes | 0xA379B0 | same |
+| sprite shader table, indexed by (shader byte - 0x80) | 0xA37C30 | sprite shader byte 0x80 to 0xED |
+| primitive kind table (24 pointers, then the float 4096.0) | 0x7A66D0 | primitive kind 0 to 11 |
+| indexed operations (54 entries) | 0xA39900 | ids 0 to 53, except 18, 19 and 33, which are NULL |
+
+The primitive table at 0x7A66D0 overlaps a second 12-entry table at 0x7A6730. Kinds 12 to 23 run the second table's handlers (the wrong ones) and 24 or more calls data. Modifier ops in a sprite's op list must be 0 to 0xB; a larger op never advances and the loop hangs. Fx_EmitParticleQuad 0x60FAC0 appends four vertices per particle and counts quads that do not fit. The model-attached path reads the same sprite shader table for kind 6 records, so their shader byte must also be 0x80 or above, and its other path needs a u16 at record +0x2A below 160.
+
+Effect shaders bind up to 16 texture slots; the extra-slot loop (+0x1554 / +0x1558) is not checked against that array. Custom effect shaders must keep their constants below 32 KB, because register assignment marks them in 256-byte stack bitsets. Compute-shader effects through the shader decorators reach a compare against absolute address 0.
+
+## The effect manager
+
+The manager lives at global 0xBC8068. The start-up station allocates it once (0x96340 bytes, zeroed) and FxMgr_Construct 0x2DE7C0 builds its parts:
+
+| Offset | Part |
+|--------|------|
+| +0xAE0 | per-id instance pointer arrays (0x7BE ids) |
+| +0x4900 / +0x4908 / +0x4910 | parts 0, 1 and 2 of file 6734 (part 0: 2 bytes per effect id; byte 0 = instances per id, byte 1 bit 0 = fire and forget) |
+| +0x5138 | part 0 of file 6735 (stage masks, 180 bytes per stage) |
+| +0x53C0 | unit-attached effects (UnitFx) |
+| +0x8718 | CEventEffectManager (40 event-effect slots, cleared when an event scene loads) |
+| +0x8A40 | CItemEffectManager |
+| +0x8E10 | CStageEffectManager |
+| +0xDE20 | CWeatherEffectManager |
+| +0x78E30 | motion-frame cue block |
+| +0x79B08 | unit-kind cue block |
+| +0x7BA60 | CEffectOperateManager |
+| +0x84410 / +0x84418 | effect heap and its sub-heap |
+| +0x85080 / +0x85088 | main instance list and four sub-lists |
+
+FxMgr_LoadDefs 0x296FA0 loads files 6734 and 6735 at boot. FxMgr_InitPools 0x2968A0 allocates the fixed effect memory (next section).
+
+Per frame, FxMgr_Update 0x29AC20 runs the motion-frame cues, the unit-kind cues and a third block at +0x7ABD0, then FxList_Update 0x29B2C0. FxList_Update takes the time step from the frame step, halves it while one global flag is set (probably slow motion), and walks four sub-lists and the main list. Each live instance runs FxEmitter_Update 0x2A5250, which advances its particle groups and is released when it reports done. Ids 0x796 to 0x7BD (and 0x672 to 0x674) can be advanced several steps at once, probably to catch up an effect that started late. Particle simulation runs on three worker contexts (FxMgr_PrepareBattleContexts 0x2D28E0) fed by a ring of 0x80 commands; senders spin while the ring is full.
+
+Fx_Stop 0x2A5A60 has a soft path (the emitters stop spawning and the instance fades out) and a hard path (the instance is cleared at once and the manager is told why it ended, codes 1 to 4). FxMgr_StopAllInstances 0x29AA20 runs the hard path over every id.
+
+Two tables let game data place effects on characters without code:
+
+- Motion-frame cues (FxMotionCue_Load 0x29F700, Update 0x2A0180, Fire 0x29F8F0). File 11884 holds 40 u32 counts, one per body section 0x41 to 0x68, and file 11885 the 0x18-byte entries: +0 motion id, +4 effect id, +7 bone (at most 0x71), +8 frame, +0xA offsets and +0x10 rotations (s16), +0x16 attach mode (low 2 bits = 2 attaches to the bone; high nibble controls reuse). A character on a body section outside 0x41 to 0x68 gets no cues from this table.
+- Unit-kind cues (FxKindCue_Update 0x2A3B90, Fire 0x2A3480). File 11886 holds 0xD1 byte counts and file 11887 the 0x1A-byte entries, keyed by unit kind below 0xD1.
+
+FxInst_UpdateSound 0x2A94D0 plays a sound for an effect-side instance: sound id = 0x331 + byte 1 of the instance's row in file 6734 part 2 (0xFF or 0x7E and above = none). Ambience ids 9, 10 and 11 start or stop on a 10 % roll once a second and are held to 10 playing at once.
+
+The respawn interval of effect 0x66E (FxMgr_TickAttachedEffects 0x2A48D0) is computed from the display refresh rate. That function also divides by (refresh rate x 0.2) cast to an integer, so a reported refresh rate below 5 Hz divides by zero.
+
+## Memory and pools
+
+FxMgr_InitPools allocates 0x2769CC0 bytes (about 41.3 MB) for the effect heap: 20 blocks of 0x5000 bytes for on-demand packs, a 5 MB block, a 128 KB block, and a 16 MB area of 128 pages of 0x20000. This budget is fixed at boot.
+
+| Pool | Size | Where | When it is full |
+|------|------|-------|-----------------|
+| effect ids | 0x7BE | instance arrays +0xAE0 | ids at or above 0x7BE are refused |
+| resource slots | 0x400 | FxResSlot_FindFree 0x29DE70 | returns 0; six callers in the pack loaders write through it unchecked (crash) |
+| on-demand pack slots | 20 | FxPack_PickSlot 0x29C3B0 | returns 0, pack not loaded |
+| pack table | 200 x 0xB0 | FxPackTable_Reset 0x29E910 | - |
+| motion-frame cue slots | 50 x 0x38 | +0x78E30 | cue skipped |
+| unit-kind cue slots | 50 x 0x30 | +0x79B08 | cue skipped |
+| unit-attached effects | 150 slots, 42 kinds | UnitFx_Start 0x287960 | not started |
+| attached-effect live list | 900 x 0x10 | world object +0x90 | not attached |
+| weapon-piece effect records | 360 x 0x20 | PieceFx_FindFreeSlot 0x64DC0 | not spawned |
+| event effects | 40 x 0x14 | CEventEffectManager | - |
+| 128-object pool | 128 x 0x90 | FxPool128_Ctor 0x2A6F60 | owner not proven |
+| tracked bullet effects | 100 x 0x18 | BulletFx_SpawnTracked 0x293820 | if effect 0x540 fails to spawn while none is live, the index reaches 100 and an 8-byte write lands past the object |
+| effect sets per camera slot | 0x80 default | effect ring | extra sets silently dropped |
+| attach slots | 256 | FxAttach_FindSlot 0x611E30 | returns -1, stored unchecked; aliases slot 255 |
+| particle blocks | effect heap | FxEm_AllocParticleBlock 0x5FF260 | particle dropped, no crash |
+| dynamic vertex pools | 2 x 5 buffers, sizes 0x800 / 0x400 / 0x400 / 0x400 / 0x200 | FxMgr_CreateVertexPools 0x296DF0 | overflow counted, quads not drawn |
+| worker command ring | 0x80 | FxMgr_PrepareBattleContexts 0x2D28E0 | sender spins |
+
+## Hard limits
+
+| Limit | Value | Address | Past it |
+|-------|-------|---------|---------|
+| G1FX payload size | >= 0x14 and true | G1FX_Read 0x5EA6F0 | read length underflows, heap overflow |
+| emitter kind | 0 to 14 | method table 0x7A52E0 | wild call |
+| particle operator kind | 0 to 37 | 0xA37E10 | runs loop-mode code |
+| loop mode | 0 to 4 | 0xA38660 | mode 5 calls a destructor |
+| curve kind | 0 to 11 | 0xA39BE0 | string data run as code |
+| emission shape kind | 0 to 15; never 13 to 15 | Fx_ShapeBind 0x62DA00 | 16+ wild call; 13 to 15 use a raw pointer from the file |
+| force field kind | 0 to 19 | 0xA390E0 | wild call |
+| motion kind | 0 to 10 | 0xA392C0 | 11 infinite loop / stack overflow; 12+ wrong functions |
+| field operator kind | 0 to 21 | 0xA39490 | wild call |
+| type-update kind | 0 to 4 | 0xA390B8 | wild call |
+| primitive kind | 0 to 11 | 0x7A66D0 | 12 to 23 wrong handler; 24+ wild call |
+| draw kind | 0 to 159 | 0xA360B0 / 0xA379B0 | out-of-table read and call |
+| sprite shader byte | 0x80 to 0xED | 0xA37C30 | out-of-table read |
+| sprite modifier op | 0 to 0xB | sprite writers | loop never advances (hang) |
+| indexed operation id | 0 to 53, not 18 / 19 / 33 | 0xA39900 | call to address 0 |
+| op-list class 5 / 11 / 9 sub-index | 0 to 7 / 0 to 3 / 0 to 11 | FxRes_RunOpList 0x637F20 | float written at a garbage particle offset |
+| animator entry kind | 0 to 0xB | record instantiation | loop never advances (hang) |
+| constant-vector index | 0 to 3 | field operators | wild call |
+| burst key count (ops 5, 14 to 16) | >= 1 | operator stub | read about 32 GB past the table |
+| UV frame count | >= 1 | 0x5F61C0 | divide by zero |
+| particle capacity +0xC | >= 1 | particle and GPU buffers | divide by zero, write to address 0x10 |
+| trail ring length +0x232 | 1 to 255, fits the particle record | 0x608400 / 0x609820 / 0x60AF90 | write before the ring, divide by zero |
+| trail time per segment +0x234 | > 0 | trail drawers | broken U step |
+| group trail capacity +0x242 | >= all child particles, >= 2 | 0x5F4200 | heap overflow |
+| effect mesh vertex elements | <= 6 | geometry reader, curve converter | stack overflow |
+| effect ids | 0x7BE | +0xAE0 | refused |
+| resource slots | 0x400 | 0x29DE70 | null write |
+| on-demand pack slots | 20 | 0x29C3B0 | pack not loaded |
+| stage effect packs | stage <= 0x62 | Fx_LoadStagePack 0x299A70 | refused |
+| attach slots | 256 | 0x611E30 | wrong transform (slot 255) |
+| effect heap | 0x2769CC0 bytes | FxMgr_InitPools 0x2968A0 | allocations fail |
+| effect shader constants | < 32 KB | shader register assignment | stack overwrite |
+
+## Converter rules
+
+These rules apply to anyone writing G1FX files, for example when converting effects from Samurai Warriors 4.
+
+1. Write the header as `G1FX` / `0025` with a true payload size of at least 0x14, and a body size dword that matches the body.
+2. Keep every kind field inside the table ranges above. None of the tables is range-checked.
+3. Never emit an emission shape of kind 13, 14 or 15, in an emitter spawn source, in list A (+0x80 / +0x84) or in list B. If one has to stay, write 0 into its 8-byte field at +0x68 and keep its u16 +0x5A and tables valid.
+4. Give every trail a ring length of 1 to 255 that fits the particle record, a time per segment above 0, and size group trail buffers (+0x242) for all child particles.
+5. Keep particle capacity, UV frame counts, burst key counts and GPU sub-entry counts (+0x20C) non-zero, and make the node stride fit the block.
+6. Keep every self-relative offset and every per-particle field offset inside the file and inside the particle record. The engine checks none of them.
+7. Write size-source and destination offsets as pairs for motion kinds 5 to 7.
+8. An emitter that uses an attach manager needs a non-zero attach offset (+0x220, or +0x238 for kinds 3 and 8) and must not be kind 10 or 11.
+9. Do not set emitter flag +0x210 bit 4 together with a negative +0x8C, and do not give a field test an interval while the emitter's +0x104 is negative. Both reach a null pointer.
+10. Keep effect meshes at 6 vertex elements or fewer.
+11. Keep every loader record and effect-set child record tag at 1, and the fade period non-zero.
+
+## Unknown / unproven
+
+- **Unproven:** which of packs 6737 and 11891 wins effect id 0x74A. Settle it by reading the registration order, or by spawning 0x74A and comparing the result with both files.
+- **Unproven:** what p means for packs 11504 + p (actor id, mount or Musou type), and what enables pack 11883. Settle by tracing the callers' arguments.
+- **Unproven:** the source of the stage mask table, and the contents of file 6734 parts 1 and 2 beyond the sound byte, and of file 6735.
+- **Unproven:** the list A update, how the motion object applies force fields (to velocity or to position), and what a particle's w component holds in the force-field result.
+- **Unproven:** the fields of emitter kinds 12 to 14 and method slots 4 to 39 for most kinds. The draw switch on the shader index has about 92 cases that are not mapped.
+- **Unproven:** whether stock data uses operator kinds 17 to 20 and 26. A full walk of every stock G1FX would settle it.
+- **Unproven:** one reading lists a special curve kind 12 that copies a transform. The verified table has 12 rows, so treat 12 as invalid until its row is read.
+- **Unproven:** the owner of the 128 x 0x90 pool and of the 100-record block (one reading ties the 100 records to tracked bullet effects).
+- **Unproven:** which characters use body sections 0x41 to 0x68, and the meaning of motion-cue bytes +5 and +6.
+- **Unproven:** whether the -1 attach slot (aliasing slot 255) only gives a wrong transform. Settle by reading every reader of particle +6 byte 7.
+- **Unproven:** whether a battle with many units carrying attached effects can need more than the 256 attach slots. Settle by counting live attach slots in a crowded battle.

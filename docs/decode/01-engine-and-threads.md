@@ -1,0 +1,200 @@
+# Engine, boot order, threads and memory
+
+This file covers the layout of the WO3U executable, what runs from process start to the first menu, the main loop and its frame timing, the threads the engine starts, its heaps and fixed arenas, and the C runtime behaviour that decides how the game dies. Checked in WO3U PC (Steam, current build, app id 1879330).
+
+Every address here is an RVA (offset from the start of the loaded exe). Add the module base the game was loaded at; with the usual image base that is 0x140000000 + RVA, but ASLR (Windows loading the exe at a random base) moves it. On disk the code section is encrypted by SteamStub (see 03-copy-protection.md), so all of this was read from a memory image of the running game, taken after the stub had decrypted the code. The `.data` section of such an image holds live values from the moment it was taken, never the file's initial values.
+
+## The executable
+
+The game is a 64-bit MSVC build on Koei Tecmo's own engine library, ktgl (Koei Tecmo Game Library), drawing through Direct3D 11. The exe carries full RTTI (run-time type information, the class names MSVC stores for `dynamic_cast` and exceptions): 1,129 classes and about 3,660 virtual methods. Libraries linked in statically: the MSVC 2017 C runtime (UCRT and vcruntime), zlib 1.2.3, Tremor (integer Ogg Vorbis decoder), the KTSL2 sound system on XAudio2 and WASAPI, and Media Foundation / DirectShow for movies.
+
+| Region | RVA | Notes |
+|---|---|---|
+| `.text` (code) | 0x1000, size 0x780400 | Encrypted on disk. The last bytes, 0x780740..0x7813CA, are the compiler's exit-time destructor stubs |
+| Import address table | about 0x782140 | e.g. GetModuleHandleA 0x782140, GetProcAddress 0x782228, LoadLibraryA 0x782230, GetModuleHandleW 0x7822E0 |
+| Static initializer table (`.CRT$XCU`) | pointers at 0x7829D8.. | Run by the C runtime before `main` |
+| TLS directory | 0xAEDBB0 | Its callback array is empty: the exe has no TLS callbacks |
+| `.pdata` (unwind table) | 0xEFE000, size 0x4F464 | 27,059 RUNTIME_FUNCTION entries |
+| `.bind` (SteamStub) | 0xFAC000, size 0x32718 | Copy protection stub. The PE entry point 0xFAC310 is here |
+
+`.pdata` holds one RUNTIME_FUNCTION entry (start, end, unwind info) per function or function part. Of the 27,059 entries, 12,284 are chained parts of a larger function (the compiler splits cold code out). Leaf functions (functions that call nothing and touch no stack) have no entry, so a walk of `.pdata` misses them. Thirteen entries cover switch jump tables and index bytes that MSVC placed inside a function's range.
+
+The compiler also generates two kinds of tiny code that show up between functions:
+
+- Unwind funclets (small cleanup routines the compiler generates for C++ exceptions): about 1,350 of them, each `mov rcx,[rdx+X]; add rcx,Y; jmp destructor`. They run only when a C++ exception unwinds through their parent function.
+- Exit-time destructors (`??__F` stubs, registered with `atexit` when a static object is built). They sit at the end of `.text` (0x780740..0x7813CA) and run once, at process exit, in reverse order of registration.
+
+## Boot order
+
+1. Windows maps the exe and runs the `DllMain` of every statically imported DLL. A DLL that the exe imports (or that a loader places in its import path) runs here, before any game code and while `.text` is still encrypted.
+2. The PE entry point 0xFAC310 calls the SteamStub thunk at 0xFAC315, which runs the unpacker at 0xFAC3D0. The unpacker decrypts `.text`, fills the import table and jumps to the original entry point. Details in 03-copy-protection.md.
+3. The original entry point is `mainCRTStartup` at 0x741DEC. It calls `__security_init_cookie` (0x74257C, which seeds the stack-guard value) and then `__scrt_common_main_seh` (0x741C78).
+4. The C runtime runs the static initializers. Many of them build a global object and register its destructor with `atexit` (0x741B38).
+5. `__scrt_common_main_seh` calls App_Main (0x277980).
+6. App_Boot (0x2DF210) seeds the game's random number generator at 0xC0746C from `GetSystemTime` (the low word of the FILETIME), gets the memory-block static (0x4E1670), sets up the 40 MB sub-allocator on the main heap (Heap_InitSub, 0x4E1900), creates the input globals (0x4E2F40: the 0x918-byte pad block, two pads x 0x3C entries) and then allocates the global managers from the main heap.
+7. File_MountAll (0x2DDF30) opens the archives, loads their indexes and starts the FileReader and FileWriter threads (02-archives-and-files.md).
+8. The start-up station (0x2E1F30) builds the remaining globals and loads file 43 as an offset table (Boot_LoadFile43, 0x2E7390).
+9. The scene dispatcher (0x2E08C0, 11 scene slots, slot 6 unused) runs the title screen, and from then on every scene through Scene_RunLoop.
+
+At exit, App_Main calls App_Shutdown (0x2E1D40). It runs 0x2118F0, then App_FreeWorldGlobals (0x2E0290), then App_FreeGlobals (0x2DFB20), which waits for background jobs, stops the static job worker, frees the net system object and the global blocks, and ends on a job wait. The CRT `exit` (0x751AA0) then walks the onexit table (0x75AAE8) and runs the exit-time destructors. Those stop and join the file worker threads, free the eight archive readers, shut down the net system, release the main heap and its sub-allocator, stop the three save-data workers, unregister the four Steam stats callbacks and reset the post-effect creator singletons. None of them touches unit, character, weapon or costume tables.
+
+## Main loop and frame timing
+
+Every menu and mode screen is a CFrame object (0x15630 to 0x16FC8 bytes each). Scene_RunLoop (0x2E0EE0) takes a scene manager and a frame, clears the frame's result field (frame +8), calls the frame's enter method (vtable +0x60) and then runs the frame once per tick until the result changes.
+
+| Result (frame +8) | Meaning |
+|---|---|
+| 0 | Still running |
+| 1 | Next / OK |
+| 2 | Back / cancel |
+| 4 | Quit to title |
+| 5 | Application closing (set at once when scene manager +0x21 is set) |
+
+One tick of Scene_RunLoop, in order:
+
+1. Input_UpdateAll (0x4E1C90): DirectInput keyboard and mouse, and XInput pads.
+2. The scene's update, the 20 window lists, the 2D draw and the sound update. The frame indicator (0x1FF730, a pulsing icon with text, most likely the save / load indicator) and the background job pump also run every tick.
+3. `SteamAPI_RunCallbacks`.
+4. Render and present (0x6550E0).
+5. The frame limiter.
+
+The limiter computes target = QueryPerformanceFrequency x frame step / 60.0 and spins on `Sleep(0)` until Clock_Now (0x566F10) passes the previous frame time plus the target. Clock_Now reads QueryPerformanceCounter, or `clock()` when byte +0x12 of the engine globals (0xBBF7E0) is 0. The game does not wait on vsync for its pacing, and the spin keeps one core busy while it waits.
+
+| Variable | RVA | Meaning |
+|---|---|---|
+| Requested frame step | 0xBA5368 | Written by code that wants a new rate |
+| Current frame step | 0xBA536C | Copied from the request at the start of the next tick. 1 = 60 fps, 2 = 30 fps |
+| fps (int) | 0xBA5374 | 60 / step |
+| fps (float) | 0xBA5370 | 60 / step |
+| Scene time scale | 0xB906C0 | Multiplies the step in the scene clock (0x9C2E0) |
+
+After copying the step, Scene_RunLoop passes it to ktgl (0x5443F0), which sets the Present sync interval. Gameplay timers subtract the frame step every tick (the scene clock adds step x time scale). Changing the 60.0 in the limiter alone therefore speeds the whole game up; the step and every timer move together.
+
+FrameRate_SetMode (0x27B810) holds the graphics option: VideoSettings +0x38 is 0 for 60 fps or 1 for 30 fps, and VideoSettings +0x78 forces 30 fps when set. The battle loader (0x1C4E90) writes step 1 unless the 30 fps option is active. Other writers of step 2 are the battle main routine (0x1BEBF0, only under two flags), 0x1C08E0, short events, movies (0x2ECDA0), 0x2CB2F0 and 0x485680.
+
+The GPU timer at 0x5429A0 also spins on `Sleep(0)`, but only when the GPU is a full ring of timestamp queries behind.
+
+## Threads
+
+The engine starts its threads through ktgl_CreateThread (0x566BA0). Thread names are set by the thread entry trampoline (0x568290) with the debugger name exception 0x406D1388, under an `__except` filter at 0x77FB20.
+
+| Thread | Created or run by | Job |
+|---|---|---|
+| FileReader, FileWriter | File_MountAll 0x2DDF30, 0x8000-byte stack each | Archive reads and writes |
+| ktgl file system worker | 0x561290 | Queued async file requests and the disk read cache |
+| Save workers | Three save-data objects at 0xBD4808, 0xBD4888, 0xBD4908 | SAVEDATA.BIN load, save and check |
+| ATStreamEngine | 0x4958C0 | Streamed sound and BGM |
+| KtslImsUpdate | 0x6CD800 | Sound stream player for BGM, voice lines and event-scene sound (1 to 4 tracks) |
+| KTSL2_Render | sound renderer code near 0x6BC530 | Mixes the sound graph into a PCM ring for XAudio2 |
+| WASAPI output | 0x6EBBE0 | Audio output, 2 / 4 / 6 / 8 channels |
+| Priority 15 (time critical) | 0x6A8A80 | Inside the Media Foundation movie player code, which also has a 30 ms timer thread |
+| Movie decode | Media Foundation / DXVA2 player | Movie frames |
+| bCheckDLC | 0x45B7F0 | DLC check at start-up |
+| CheckBundle | 0x273710 | Bundle / install check |
+| ThreadUpdate, ThreadRegister | 0x457330 | Not traced |
+| Render thread | set up by 0x548EE0, body 0x549B50 | Runs the render command ring (see below) |
+| Cloth workers (4) | 0xBADF0 | Cloth simulation steps |
+| Pose queues (4) | double-buffered queues at scene +0x68..+0x80 | Per-model pose records ("OM00" command queues) |
+| Effect workers (3) | 0x2D28E0 | Effect contexts, 0x80-command ring each |
+| Shadow-caster cull worker | coordinator built at 0x4673E0 | Shadow-caster culling per view |
+
+The main thread runs the scene update, so game logic and the decision code for computer-controlled units run there.
+
+Background jobs on the main thread go through an 8-slot job table at 0xC07040, guarded by the critical section at 0xC07020. Each slot is 0x20 bytes:
+
+| Offset | Field |
+|---|---|
+| +0x00 | State: 0 empty, 1 queued, 2 running, 3 marked |
+| +0x08 | Job pointer |
+| +0x10 | Per-frame callback |
+| +0x18 | Priority (0x20 on add, 0x100 for empty; sort key) |
+| +0x1C | Time accumulated from the frame step while queued or running |
+
+Job_Add (0x2DC8F0) puts a job in the first empty slot and sorts the table. Job_Remove (0x2DC980) frees a slot unless it is running. Job_Sort (0x2DC3B0) orders queued, then running, then marked slots by priority. Job_Pump (0x2DCA00) starts slot 0 when it is queued and calls every slot's callback with (state, time). Voice playback, gallery models, DLC reads and battle set-up all use it. A ninth job is dropped without any error.
+
+Worker threads use a small signal pair: Job_Signal (0x4E3280) clears a done flag under the job's critical section and sets its event, and Job_Wait (0x4E32C0) spins on `Sleep(0)` until the done flag is set. Worker_Stop (0x4E31E0) waits for the job, sets the quit byte +0x19, signals, joins the thread and clears the handles, so calling it twice is safe. The worker body is 0x4E3160.
+
+A static job worker with a table of 6,129 records of 0xF4 bytes is built at 0x2739F0 (0x183A00 bytes in all). Only its constructor and its destructor reference it.
+
+### Render command ring
+
+The main thread writes render commands into a ring that the render thread body (0x549B50) reads. The device values come from a 0x30-byte descriptor:
+
+| Device field | Value | Meaning |
+|---|---|---|
+| +0x54 | 0x800000 | 8 MiB command buffer |
+| +0x58 | 0x40000 | 256 KiB headroom |
+| +0x5C | 0x20 | Submit every 32 commands |
+| +0x60 | 0x80 | 128-entry ring |
+
+Only the producer (0x5487E0) checks capacity. The consumer indexes a 106-entry handler table at 0x78AAD0 with the raw 16-bit opcode and no bound. Only draw commands count down the submit counter, so more draws only cause more submits; an overflow needs more than 256 KiB of non-draw commands (large constant uploads, for example) between two submits.
+
+### Per-frame queues with fixed capacity
+
+| Queue | Capacity | When full |
+|---|---|---|
+| Cloth job ring | 749 jobs, 4 threads, 64 KB scratch per thread | The sender waits |
+| Pose command queues | 4 queues x 213 model records | Appender 0xB16F0 drops the record: that model gets no pose update this frame |
+| Pose scratch per queue | 192 bone records (0x2400 bytes) | The pose runner 0x569D20 writes past the scratch: memory corruption |
+| Effect command rings | 3 contexts x 0x80 commands | The sender spins |
+| Render pass stack | 8 render targets per pass | 0x544C00 overruns its stack buffer |
+
+## Heaps and arenas
+
+The main game heap is a static object at 0xEFD7F0 (0x88 bytes), returned by Heap_Get (0x4E1860). Every game `new` calls Heap_Alloc(Heap_Get() + 0x28, align, size) and every `delete` calls Heap_Free(Heap_Get() + 0x28, ptr).
+
+Heap_Alloc (0x4E16F0) is first-fit over a doubly linked block list. It rounds the request to (size + align + 0x36) & ~0xF and splits a free block when it is larger than the request + 0x28. It returns 0 when the request is larger than the free total or no block fits; there is no growth and no fallback. Heap_Free (0x4E17A0) searches the list from the head for the matching user pointer, adds the size back and merges free neighbours on both sides.
+
+| Block header | Field |
+|---|---|
+| +0x00 | Previous block |
+| +0x08 | Next block |
+| +0x10 | User pointer (0 = free) |
+| +0x18 | Block size |
+
+| Heap field (from heap + 0x28) | Meaning |
+|---|---|
+| +0x18 | Search start (lowest block that may be free) |
+| +0x20 | Highest block seen |
+| +0x28 | Free bytes left |
+
+Callers mostly null-check and skip construction, so an exhausted heap shows up as missing objects or a null dereference later, away from the allocation.
+
+Other arenas:
+
+| Arena | Size | Owner / RVA | Notes |
+|---|---|---|---|
+| Sub-allocator at heap +0x68 | 40 MB (0x2800000) | Heap_InitSub 0x4E1900 | Behaviour trees, unit decision data, weapon textures, some menus. Alloc = vtable +0x28, free = vtable +0x58 |
+| Engine globals block | 0x18100000 bytes (385 MiB) | 0x278100, flags 0x220007 | ktgl's own memory |
+| Motion heap | 4 MB (0x400000) | carved from the main heap at 0xBA4C5 | Generic soldiers without a model stay hidden while it has 0x60000 bytes or less free |
+| Stage object arena | 0x300000 | Stage_CreateSystems 0x4C4CC0 | |
+| Stage wind arena | 1 MB | 0x4CD980 | No null checks |
+| Actor cull coordinator | 3 MB | 0x4673E0 | Allocation not checked |
+| Movie decoder | 64 MB | movie player create | |
+| Memory-block static | three HGLOBAL slots | 0xEFD7C8, getter 0x4E1670 | Input, weapon textures, motion loading; freed with GlobalFree at exit |
+| C runtime heap | process heap | handle at 0xBC27A8 | `malloc` / `free` |
+
+ktgl's own heaps share one allocator interface: heap class vtable 0x78C938 (free-list heap, 16-byte block tag, used bytes at +0x58, peak at +0x50), a global wrapper at vtable 0x78C6E0 that takes the engine lock (engine globals +0xB8) and a locked wrapper at 0x78C788 with its own mutex at +0x68. Every allocation returns NULL on failure. The pointer at 0xBBF7F0 is a failure notifier whose return value is ignored. The inner free at 0x568BC0 trusts the block header and has no double-free check.
+
+## C runtime behaviour
+
+- Stack guard: 1,782 functions call `__security_check_cookie` (0x741120). A stack buffer overrun that reaches the saved cookie ends in `__report_gsfailure` (0x7412EC), a fail-fast. The process dies on the spot; no exception handler or crash dialog of the game runs.
+- `*_s` functions (`strcpy_s`, `wcsncpy_s`, `vsnprintf_s` and the rest) given a destination that is too small write an empty string and call `_invalid_parameter_noinfo` (0x75A10C, 123 callers), which ends in an immediate fail-fast. Long text into a fixed `*_s` buffer ends the process at once, before any byte past the buffer is written.
+- `abort` is at 0x75B538. The game installs no SIGABRT handler.
+- `terminate` (0x75A214) calls the per-thread terminate handler when one is set, then `abort`. An uncaught C++ exception and a pure virtual call (`_purecall`, 0x7450B4) end here.
+- Thread-safe statics: function-local statics use the MSVC guard; their destructors are the exit-time stubs listed above.
+- `clock()` returns -1 after 2^31 ms of uptime (about 24.8 days). Clock_Now only uses it when the performance counter flag is off.
+- A failed `inflate` inside the archive loader is not checked (02-archives-and-files.md).
+
+## Unknown / unproven
+
+- **Unproven:** where the main heap's region and size are set. No code writes heap fields +0x18 / +0x20 / +0x28 directly, yet Heap_InitSub already allocates from it, so something seeds it before App_Boot. Tracing writes to 0xEFD818 from process start would settle it.
+- **Unproven:** the exact order of boot steps 7 and 8. Both run at boot after App_Boot, but which calls File_MountAll was not traced. Following the callers of 0x2DDF30 would settle it.
+- **Unproven:** the fps battles run at in practice. The code path gives 60 fps unless the 30 fps option is on, and the battle main routine writes step 2 under two flags that were not traced. An in-game frame-time measurement would settle it.
+- **Unproven:** whether the render thread runs commands on its own thread in the shipped setup. Device byte +0x75 is 1, which selects a shared immediate-context mode. Watching which thread calls the D3D11 context would settle it.
+- **Unproven:** that nothing heavy besides cloth, poses, effects and culling leaves the main thread. A crowd test found the main thread to be the limit, which fits, but the users of the ktgl worker queues were not all traced. A list of every thread's CPU time during a crowded battle would settle it.
+- **Unproven:** the job of the priority 15 thread at 0x6A8A80 (movie audio or the movie timer) and of the ThreadUpdate / ThreadRegister pair at 0x457330. A full read of each thread body would settle both.
+- **Unproven:** what the static job worker with 6,129 records (0x2739F0) is for. Finding the code that fills its records (a computed pointer, since no direct reference exists) would settle it.
+- **Unproven:** the second timer class (init 0x27C510, delta 0x27C570) is referenced only from input code by direct references; an indirect call would not show. A scan for its vtable or a breakpoint-free memory read of its fields during menus would settle it.
+- **Unproven:** the size of each ktgl arena under stock and under heavy added content (peak use per arena). Logging used and peak bytes of each heap object (+0x58 / +0x50) during a large battle would settle it.
+- **Unproven:** which mode bits suspend a battle in the pause / menu check at 0x33C940. Reading the writers of the mode set / clear words for the pause menu would settle it.

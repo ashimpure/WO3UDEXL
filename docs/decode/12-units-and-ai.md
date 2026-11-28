@@ -1,0 +1,289 @@
+# Units and AI
+
+This file covers how the battle engine stores units: actor slots and pools, unit types and character sections (officer ids), squads and Gauntlet tactics, the two AI systems and their orders, the AI's spatial grids, spawning, mounts, and the per-unit status and visual pools. Checked in WO3U PC (Steam, current build). Every address is an RVA (offset from the start of the loaded exe, base 0x140000000-style), read from the unpacked image.
+
+Globals are named here by what they hold, with their RVA:
+
+| Name used here | RVA | What it is |
+|---|---|---|
+| battle data | 0xBC4D28 (pointer) | per-battle block of about 0x1770A0 bytes, built by BattleData_Ctor 0x21D490 |
+| game data | 0xBC4D48 (pointer) | loaded tables and save-backed state |
+| team block | 0xBC4D20 (pointer) | two player sides, 0x1968 bytes each |
+| world | 0xBC2BA8, else 0xBC2BA0 | live actors and shared battle pools |
+| AI manager | 0xBC2BC0 | per-unit AI records, groups, grids |
+| AI data | 0xBC2BD0 | AI tuning tables loaded from archive files |
+| Duel AI manager | 0xBC2BD8 | larger AI table used in Duel layouts |
+| behaviour-tree manager | 0xBC2BE0 | exists only in Gauntlet |
+
+"Mode bit 32" is the Gauntlet flag in the mode word returned by the mode accessor at 0x1BBC30.
+
+## How it works
+
+A battle has three layers of unit bookkeeping:
+
+1. Officer slots: 144 fixed records (120 officer placements from the scenario plus 24 bases). They come from the stage data and never grow at run time.
+2. Unit records: 604 (0x25C) records in the battle data, one per unit id the stage data names. Off-screen units live only here.
+3. Actors: 180 (0xB4) live CActData objects, the units that are on the field with a model, physics and AI. Every officer, soldier and siege engine shares these 180 slots. Mounts take numbers 180 to 279 from a separate pool.
+
+The AI drives an actor through the same 64-bit input word a player uses (actor +0x100). AI_ApplyToUnit 0x12C980 copies the AI's action word into it at the end of each frame and steers with the AI's heading.
+
+## Actor slots and pools
+
+| Pool | Where | Count x size | Notes |
+|---|---|---|---|
+| Unit actors (CActData) | actor pool +0x2F10 | 180 x 0x490 | officers, soldiers, siege engines; slot = actor +0x60 |
+| Big actors (type 0x33A) | actor pool | 8 x 0x4B0 | filled by the type-0x33A spawn path 0x3B820 |
+| Animals (horses, elephants, falcon) | world +0x18 object +0x619F0 | 100 x 0x500 | unit numbers 0xB4 + slot (180..279); in-use byte +0x1C; character id u16 +0x4EA, 0x89E = empty |
+| Player records | world +0x18 + p x 0xF60 | 2 | active unit at +0x1050 |
+| Clone actors | Clone_Spawn 0x17000 | 30 clones, 120 part actors, 30 mount clones | no null check when a pool is full |
+| Member clones | MemberPool_SpawnClone 0x11B10 | 26 clone actors, 104 attach records | writes through null when full |
+| Vehicle list | world +0x18 +0xA78 | 100 | Player_FindMountNearby 0x882F0 walks it until a null entry |
+| Unit groups | world +0xA8 | 128 x 0x128 | 5 members each; see Squads and tactics |
+| Afterimage clone groups | world +0x50 | 5 x 0x4E0 | also used as bind slots by some motion effects |
+
+Unit_Spawn 0x39D60 takes a battle slot, reads the roster's unit type (+0x10), asks Unit_GetActorClass 0x3C3B0 for a class, then Unit_AllocActor 0x3C0E0 and ActorPool_ConstructByClass 0x33330 build the slot with that class's vtable. Unit type 0x33A takes its own path. Types 0x118 to 0x149 skip the class switch and are always CActHuman.
+
+| Class | Actor | Unit types |
+|---|---|---|
+| 1-6, 8-10, 0x19 | CActHuman | default 6; specific types and body sections 0x96 / 0x97 / 0x98 pick 9 / 8 / 10 |
+| 0x0B | CActCatapult | 0x633, 0x76F |
+| 0x0C | CActShousha (battering ram) | 0x634 |
+| 0x0D | CActRendo (repeating crossbow) | 0x635 |
+| 0x0E | CActDohou (cannon) | 0x636, 0x770 |
+| 0x0F, 0x12 | CActTigerTank | 0x637, 0x6B6, 0x771, 0x772 |
+| 0x10 | CActTousekisha (stone thrower) | 0x6B8, 0x773 |
+| 0x11 | CActSeiran (siege tower) | 0x6B7 |
+| 0x1C | CActOodutsu (big cannon) | 0x6E2 |
+| 0x1D | CActYashioori (sake jar) | 0x631 |
+| 0x1E | CActSeshoseki (killing stone) | 0x59F |
+
+All non-human classes are CActData subclasses of the same 0x490 size, so a new non-human actor needs a class id in Unit_GetActorClass and a vtable in ActorPool_ConstructByClass.
+
+## Unit types
+
+Unit types are the 2,206 (0x89E) rows of archive entry 32, item 0. GameData_LoadEntry32 0x247000 unpacks them through UnitData_Serialize 0x26A900 to game data +0x19DC0, stride 0x30. Every reader checks `type < 0x89E`; an index past it reads a null-page dummy.
+
+| Offset | Field | Meaning |
+|---|---|---|
+| +0x00 | u32 | unit id |
+| +0x04 | f0 u16 | name string id |
+| +0x06 | f1 u16 | voice / small id (0xFFFF none) |
+| +0x08 | f2 u16 | model-related id |
+| +0x0A | f3 u16 | body section: < 0x88 or 0xE6..0xEE = playable model; 0x96 / 0x97 / 0x98 pick actor class 9 / 8 / 10 |
+| +0x0C | f4 u16 | moveset section; 0xA2 = generic soldier moveset |
+| +0x0E.. | f5-f15 | life / attack / defence pairs, speed, jump |
+| +0x24 | f16 | rank: 5 playable, 3 generic officer, 0 soldier or object |
+| +0x27 | f18 byte | AI type and AI class (see below) |
+| +0x2A | f20 u16 | weapon row |
+
+Ranges in the stock table: 0..149 playable characters (145..149 are blank templates), 150..1544 named and generic officers, 1551..1655 and 1827..2205 soldiers and objects, 1800..1826 rank 3. Rows 2194..2205 hold no body, moveset or weapon.
+
+The byte at +0x27 feeds two systems. The Gauntlet trees use it as the row in the AI type table (file 14296). The classic AI copies it into the AI record's class / rank byte ai +0xFE (writers 0x10DC90, 0x10DEA0, 0x12A870). That byte indexes the engage-weight table at AI manager +0x648D8 without a bound, so it must be a stock class 0..0x21. 0x10DC90 and 0x10DEA0 store it raw; 0x12A870 clamps 0x22..0x3F to 0.
+
+## Sections and officer ids
+
+A section is a character number. Sections 0..0x95 (150) exist in the character master table (entry 32 item 2, 150 x 160 bytes); 0..0x90 (145) are the playable characters and 0x91..0x95 are blank templates. Many per-character arrays stop at 145 (0x91) instead of 150: the switch-pair table (145 x 0x14), the costume table (entry 10100, 145 x 106 bytes), AI_CreateData's 145 pointers and 145 flag bytes, the loading-screen character list (0x91 ints) and the Upgrade Stones list.
+
+Two different tests decide "is this an officer":
+
+- Unit type below 0x60E. Hit_BaseDamage 0x21E70, the EXP classes, reaction picks and the AI level flags use it.
+- Character id at most 0x95. Unit_CharacterId 0x19AC0 returns the section for player units (from the team block). For any other unit it returns its type only when the type is below 0x96, else -1.
+
+About 40 sites use one of these two tests (damage dealt and taken, one-shots from element 4, reactions, clashes, AI targeting, musou steering, kill EXP, drops, speech lines, dialogue portrait, met and bond lists). A unit type that has no row in those stock ranges is treated as a soldier at every one of them.
+
+The roster is 180 rows of 0x1C at battle data +0x97160 (side at +0x97164), indexed by unit id (`id < 0xB4`), not by officer slot.
+
+## Officer slots and unit records
+
+Officer slots: 144 (0x90) records of 0x110 at RVA 0xBCAE10, built by StaticInit_SpawnRecords 0x9BF0. Battle_Setup 0x224800 fills all 144 from the stage data (stage +0xED87C + i x 0x6C). Each slot's member list (+0xF8, count +0x104, capacity +0x100) holds at most 10 unit-record ids, terminated by 0x25C. Scenario section 1 has exactly 120 placements of 0x84 bytes (Scn_LoadLayout 0x237E40); slots 120..143 are the 24 bases (Scn_InitBases 0x21FDF0). Every read of a slot goes through an inlined check `slot < 0x90 ? &table[slot] : (T*)field_offset`, so an index of 0x90 or more faults near address 0 instead of running past the table. The value 0x90 means "no slot".
+
+Unit records: 604 records of 0x400 at battle data +0x160. +0 position, +0x2C squad kind, +0x50 officer slot, +0x54 current region, +0x60 flags. The squad kind indexes a static 37 x 0x180 table (0x243660) without a bound, so stage data must keep kind below 37.
+
+The real per-unit-type list for a battle is at battle data +0x16BF50 (capacity +0x16BF58 = 0x89E, count +0x16BF5C, inline storage +0x16BF68 of 0x89E x 4 bytes). 0x224070 sets it up and Battle_CollectModelKeys 0x21E100 fills it during Battle_Setup; 0x2263B0 and 0x226580 read it. The neighbouring array at battle data +0x16E1E8 (0x89E records of 0x10, CMission vtable) is only constructed and destroyed by iterators; no code indexes it by unit id.
+
+## Squads and tactics
+
+Two separate group systems exist.
+
+AI groups: 0x90 records of 0xB0 at AI manager +0, one per officer slot. +0x90 bit 0 = active, +0x9B = region. AI_ManagerTick visits each group once every 124 frames from a round-robin list.
+
+Unit groups: 128 records of 0x128 at world +0xA8, five member slots each. In Gauntlet, group[0] (the first field) is always a tactic id (0..0xFF, with 0xFD..0xFF as special values), or -1 for a free group. It is never a leader section. Only Group_SetLeader 0x93340 writes it (and the group constructor, with -1). Its callers write:
+
+- Player_GauntletPickLeader 0x7C9A0: team +0x1628 + choice x 4 (choice < 3), one of the three saved tactics;
+- Group_ResetForMember 0x94070: the tactic loaded from team +0x1628;
+- 0x94290 / 0x94560 (enemy groups): `rand % 0x3D`, a stock tactic 0..60.
+
+Member slots (+0x24) hold officer record ids below 0x25C. Roster_FindByMember 0x94950 skips groups whose group[0] is 0x100 or more (other than 0xFD..0xFF).
+
+The tactic table is file 14283, loaded by GauntletTactics_Load 0x2643A0 to game data +0x35B700. It copies both parts with the file's own sizes and no cap.
+
+| Part | Rows x size | Contents |
+|---|---|---|
+| 0 | 256 x 0xA6 | tactic records; s16 +0 = row index = tactic id. +0x02 five formation slots (2 x s16 each); +0x16 five slot entries of 0xC; +0x52 five x 10 per-slot stat factors; +0x98 s16 kind 0..2 (-1 unused); +0x9A three (kind, value) s16 bonus pairs |
+| 1 | 128 x 0x22 | sub-records, s16 +0 = row id |
+
+Rows 0..79 are used in stock data and rows 80..255 are placeholders (+0x98 = -1). The Gauntlet progress block at game data +0x3692B8 holds 256 x u16 tactic EXP at +0xEC (one per tactic). Readers include Unit_GetDuelRec 0x2ACB0 (index group[0]), Member_RebuildStats, CharBonus_Value 0x265480 (bonus pairs scaled by tactic level) and the tactic list windows.
+
+## The two AI systems
+
+AI_UpdateAll 0x129AA0 loops over the 180 AI entries. In Gauntlet it calls AI_UpdateUnitBT 0x12A2E0; everywhere else (Story, Free, Duel) it calls AI_UpdateUnitClassic 0x129DF0. AI_MgrCreate 0x150F50 only allocates the behaviour-tree manager under mode bit 32.
+
+### Classic state machine
+
+Per-unit AI entry: AI manager +0x22800 + id x 0x1F0 (180 entries). In Duel layouts (mode byte +7 bit 0) the engine uses Duel AI manager + id x 0x360 instead.
+
+| Offset | Meaning |
+|---|---|
+| +0x50 | position |
+| +0x7C | group state |
+| +0x80 | action word (copied to actor +0x100) |
+| +0x98 | unit slot |
+| +0xA0 | group / unit pointer |
+| +0xA8 | state id |
+| +0xB0 | target record |
+| +0xE8 | stun timer |
+| +0xEC | turn limit (2 pi = unset) |
+| +0xF8 | flags; bit 0 active, bit 11 "action done" |
+| +0xFC | region byte |
+| +0xFE | class / rank byte |
+| +0xFF | AI class used by state 34 |
+| +0x100 | level 0..15 |
+| +0x1CC..+0x1D8 | tree indices (interrupt, search, non-combat, combat) |
+| +0x1EF | weight byte for the density tree |
+
+Each frame AI_UpdateUnitClassic releases dead units, counts down the stun timer, refreshes perception and the target, then runs the state machine on +0xA8. State 0x74 (116) means "no override / stay". The current state's decide handler returns the next state; the execute handler then runs and sets +0xF8 bit 11 when done.
+
+| States | Decide table | Execute table |
+|---|---|---|
+| 0..50 | 0xA5C680 | 0xA5C4E0 |
+| 51..104 | 0xA5C180 | 0xA5C330 |
+
+105 states exist. The code accepts 0x33..0x73 for the second pair, but entries 0x69 and up read into the next table. Real deciders are states 0, 34, 51, 52, 74, 80 and 94. State 34 picks the engage state from ai +0xFF: 0 / 5 / 6 / 9 / 10 go to 52, 1 to 74, 7 / 11 to 80.
+
+Action words come as bit pairs n and n + 27 (request and edge): 0x8000001 attack, 0x10000002 second attack button, 0x20000004 musou, and others. AI_PickEngageAction 0xF11A0 rolls engage actions from the rank table at AI manager +0x648D8 (row = (rank x 4 + tier) x 0x10, tier = level / 5 capped at 3). It caps simultaneous attackers per target with a list on the target record (+0x30, count +0x3C, capacity +0x38; the tree version refuses at 8).
+
+The AI level comes from AI data: file 14128 gives an s16 range at +0x64A / +0x64C and the row is low + (high - low) x skill / 14, so there are 15 levels. AI_LoadData 0x14E760 loads files 14120..14128, 14294 and 14295 into fixed slots of AI data and copies pack entries 0x372C / 0x372D / 0x37D6 by file size, so an enlarged pack overruns those slots.
+
+### Behaviour trees (Gauntlet)
+
+BT_LoadTrees 0x134830 loads archive entry 14293 (trees), 14296 (AI type table) and 14297 (per-officer overrides).
+
+- Entry 14293: a 30-byte link remap at +0x14, then at +0x34 a count (23) and (offset, size) per tree. A tree is an array of 0x2C-byte nodes: +0 index, +1 category, +2 parent, +3 first child, +4 next sibling (0xFF = none), +5 subtype, +8 s32 parameter, +0xC 32-byte Shift-JIS name.
+- Entry 14296: 128 rows of 5 s8 (type id, interrupt, search, non-combat, combat link); -1 = unused.
+- Entry 14297: 5 x 9 s8 overrides; a value above 29 means "use the type row".
+
+BT_AssignUnitTrees 0x1080B0 reads the unit type's +0x27 byte and stores the four tree indices in the AI entry. Node return codes are 0 fail, 1 success, 2 running, 3 abort, 4 success-stop, 5 running-stop. BT_CreateNode 0x134C20 maps category and subtype to one of 194 CAlgBT* classes; an unknown category (5, 6, 0x12, 0x16, above 0x17) or subtype returns null and the loader writes to address 0xC. Child and sibling bytes are not checked, so a loop in the file overflows the stack. The tree count (23), the type table (128 rows) and the overrides (5 rows) are hard-coded.
+
+### Orders
+
+Orders sit in command records at AI manager +0x5B5D0 (order at +0x18). The accept routine at 0xF0990 allows values up to 0x19. AI_SetGroupState 0xEB490 maps state 0x14 to 0x1A, and the setter table entry for 0x1A is empty, so order 0x14 calls address 0 (0xECCD0 / 0xEE110). Stage and event scripts must never issue AI order 0x14.
+
+Order targets 0x78..0x8F name bases 0..23. Squad_MarchCheck 0x114130 re-plans a squad farther than 3,000 units from a base goal, and for other goals farther than 8,000 units.
+
+## Spatial grids
+
+The AI and movement code use several grids over the 128,000 x 128,000 map:
+
+| Grid | Cell | Where | Built by |
+|---|---|---|---|
+| Area grid | 1000 units, 128 x 128, 8 bytes per cell | battle data +0xF1020 | MapGrid_LoadCells 0x2295C0 from the map header |
+| Unit density | 1000 units, 128 x 128 bytes (saturating counts) | AI manager +0x573F8 | AI_ManagerTick 0x153AF0 every 60 frames from the 604 unit move records, skipping the two player leaders |
+| AI density tree | 4000 / 1000 / 500 / 250 units by level | tree +0x10EC level, 180 nodes | AIDensity_Rebuild 0x14FDF0, a binary tree keyed (x / s) x 1000 + (z / s) with per-side weights |
+| Fine nav grid | 250 units, 512 x 512 bitmaps (0x8000 bytes each) | AI path context | 0x11AA00; used by AI_FindTargetSpiral 0x149AC0 and the step-point search |
+| Path grid | 1000 / 500 / 250 units | AI manager +0x5FF00 | read by AI_SoldierFollowRange 0x109880 |
+
+Regions (128 records at battle data +0x9E020, 0xA60 each) are the AI's coarse navigation graph. Region_NextHop 0x11B3A0 picks the next region from all-pairs route tables that Region_BuildRoutes 0x1B1BC0 rebuilds at every battle load (details in file 14). The AI caches per-group routes in 64 records of 0x300 at AI manager +0x5ECD0.
+
+The unit move records are AI manager +0x6300 + id x 0xC0 (604 records): +0xA0 bit 0 active, +0x20 move target, +0x88 state. UnitMove_TickAll 0x1D4920 runs UnitMove_Tick 0x1D4B30 for all 604 ids, outside mode bits 0x5800000. UnitMove_Step 0x1D6870 walks toward the target at the squad kind's speed and treats area cell byte 5 as blocked. These records are per stage unit id, so a stage needs more than 604 unit ids before they overflow.
+
+## Spawning
+
+1. Battle_Setup 0x224800 fills the 144 officer slots and the 604 unit records from the stage and scenario data.
+2. Unit_Spawn 0x39D60 builds an actor for a battle slot when the unit comes on the field. Unit_InitNormal 0x38C50 picks the body from f3 (playable bodies go through the costume path, which reads an override table of 0x96 rows) and the moveset from f4. In Gauntlet a roster byte +0x18 below 5 picks one of five soldier templates instead.
+3. Officers send soldiers out through 0x1B7450, called from Officer_ReinforceTick 0x1B7900 and OfficerSlot_SquadSweep 0x1B7E70 when a slot's spawn bits are still clear.
+4. 0x1D9600 spawns a whole group in formation; its count is capped at 0x90.
+
+Formations come from files 39 and 40, read at boot by Formation_LoadTables 0x228900 into a static array of 12 records of 0xA0 at RVA 0xC76E30 (Formation_Get 0x228850). Each record has 10 x and 10 z offsets in units of 100 (clamped to -30..30) and 10 slot values below 6. File 39 fills records 0..2 and file 40 fills records 3 onward with no count check, so file 40 must have at most 9 rows.
+
+Every 6 frames one of 20 formation-guard records (0x24 bytes at AI manager +0x3C040) is reset to defaults. Those records store 0x25C, 0xB4 and 0x1E as packed "none" values.
+
+## Mounts and horses
+
+Mount_Call 0x69E90 is the shared input step (vf7) of every controllable actor class. A player unit calls when input bit 10 is held and the mode allows it. The unit must be inside the map, and the region under it must have its "mounts allowed" byte set (region record +0xA51, from byte 4 of the 5-byte region row in the map header). Then:
+
+- if the unit's own mount (actor +0x4B8, an animal slot below 100) exists and is free, the engine calls it back by writing the rider's id into the animal AI record (AI manager +0x38500 + slot x 0x80);
+- otherwise, on foot with no mount slot held, it spawns a new mount beside the unit. The kind comes from team +0x1624: 0 -> kind 8, 1 -> 7 (horses), 2 -> 0xD, 3 -> 9 (elephants).
+
+Animal_Alloc 0x336F0 hands out the 100 animal slots. It accepts character ids below 0x96, 0x96..0x60D, and the horse ids 0x7C2..0x7C3. It first reuses a free slot that already holds the same character, else takes the first empty one, and returns unit number 0xB4 + slot. Kinds 0..8 build CActHorse, 9 and 13 CActElephant, 14 CActFalcon; all get a reins attachment at +0x490. The animal AI record index is actor +0x60 - 0xB4. Animal_SpawnRiderless 0x3A8C0 places riderless mounts for stage set-up and event scenes.
+
+Riding links: rider +0x390 = mount, mount +0x3A0 = rider. Actor +0x2E8 is the paired-attack partner. Mount type byte +0x4EC: 7 and 8 use a 210-unit body ellipse, the rest 160; 9 can stand riderless. Mount movesets must keep motion ids 5, 0x14B and 0x1CE.
+
+The animal-link routine (site RVA 0x126C25) refuses a character id outside the stock bands. The AI record's mount index ai +0x102 then stays at its default of 100, and Mount_PlaceCalledAnimal 0x126DE0 and AI state 90 (0x102480) use it unchecked. They read past the 100 animal records and make a virtual call on memory past the animal pool.
+
+The 16 slots of the object at RVA 0xBC8080 are filled with the units themselves by musou paths (Musou_Begin, Musou_BeginHeld and their mounted twin), so it is a musou / special-move presentation manager. The horse call is Mount_Call above.
+
+## Status and visual pools
+
+Timed buffs and debuffs live in a pool shared by every unit: 440 (0x1B8) records of 40 bytes at world +0x18 object +0xC07F0. A record is free when +0 <= 0. When the pool is full, new statuses are dropped without a message.
+
+| Offset | Meaning |
+|---|---|
+| +0x00 | duration (frames) |
+| +0x04 | time left |
+| +0x08 | value |
+| +0x0C | second value |
+| +0x10 | status id (0..94 seen) |
+| +0x14 | source: 3 hit, 5 Duel card, 9 id-9 helper |
+| +0x20 | next record in the same list |
+
+Each actor has a status block at +0x128: four (value, time) timer pairs, a link to visual records at +0x28, and five status lists at +0x38 / +0x40 / +0x48 / +0x50 / +0x58 chosen by id range (0-6, 7-8, 9-14, 15-28, 29-94). UnitStatus_Find 0x64000 has 202 call sites; UnitStatus_AddOrRefresh 0x631B0 refreshes or allocates; UnitStatus_Tick 0x62DF0 runs from Unit_StatusUpdate 0x6A620. Statuses 7 and 8 also take a 0x20-byte visual record from a second shared pool of 440 at world +0x18 object +0xBD0F0 (add 0x63020, remove 0x630D0).
+
+Selected ids: 15 and 25 make a unit unhittable; 29 is damage over time (max life x 0.05 / value per frame); 40 is the element-bonus cooldown; 76 offsets a bullet id; 78 regenerates life and 79 musou.
+
+Other pools shared by all units:
+
+| Pool | Size | When full |
+|---|---|---|
+| Attached effects, world +0x90 | 900 x 0x10 (5 x 180) | dropped |
+| Piece effects, world +0xA0 | 360 (2 x 180) | dropped |
+| Ambient effect sets, effect manager +0x53C0 | 150 | dropped |
+| Main list nodes | 2400 x 0x28 | allocator returns null |
+| HP bars | 180, inline in the HUD object | fixed |
+| Motion-cue pool | 128 | dropped |
+| Motion pool block list | 120 | new spawns wait |
+
+## Hard limits
+
+| Limit | Value | Where | Past it |
+|---|---|---|---|
+| Live unit actors | 180 (0xB4) | actor pool +0x2F10; 0xB4 compares across AI, hit and HUD code | no slot; officers, soldiers and siege engines compete for the same 180 |
+| AI entries | 180 | AI manager +0x22800 | fixed table |
+| Roster rows | 180 x 0x1C | battle data +0x97160 | indexed by unit id below 0xB4 |
+| Unit records / move records | 604 (0x25C) | battle data +0x160; AI manager +0x6300 | stage data must stay within 604 unit ids |
+| Officer slots | 144 (0x90) | RVA 0xBCAE10 | index >= 0x90 faults near address 0 |
+| Unit types | 2,206 (0x89E) | game data +0x19DC0; 46 bound checks in 35 functions | reads a null-page dummy; the table cannot grow in place |
+| Sections | 0..0x95 (150) | master table | Unit_CharacterId returns -1; unit counts as a soldier |
+| Per-character sub-tables | 145 (0x91) | switch pairs, costumes, AI data pointers, lists | rows beyond 145 are missing |
+| Officer test by type | type < 0x60E | Hit_BaseDamage and about 40 sites | soldier treatment |
+| Animal pool | 100 x 0x500 | world +0x18 +0x619F0 | Animal_Alloc fails |
+| Unit groups | 128 x 0x128, 5 members | world +0xA8 | allocator behaviour when full unproven |
+| Tactics | 256 x 0xA6 + 128 x 0x22 | file 14283, game data +0x35B700 | an enlarged file overwrites part 1 and then the next block |
+| Behaviour trees | 23 trees, 128 AI types, 5 overrides | BT_LoadTrees 0x134830 | hard-coded counts |
+| AI states | 105 | four handler tables | entries 0x69+ read the next table |
+| AI class byte | 0..0x21 | ai +0xFE indexes AI manager +0x648D8 | unbounded read of the weight table |
+| Squad kind | < 37 | table at 0x243660 | unbounded read |
+| Formations | 12 records; file 40 <= 9 rows | RVA 0xC76E30 | writes past the static array |
+| Status pool | 440 x 40 | world +0x18 +0xC07F0 | statuses dropped |
+| Visual status pool | 440 x 0x20 | world +0x18 +0xBD0F0 | dropped |
+| Simultaneous attackers per target (trees) | 8 | target record +0x30 | AI refused |
+| AI order 0x14 | never use | 0xEB490 | call to address 0 |
+
+## Unknown / unproven
+
+- **Unproven:** what the unit-group allocator does when all 128 groups are in use. Reading the group allocator's callers when the pool is full would settle it.
+- **Unproven:** the meaning of most of the 105 classic AI state ids and of weight indices in AI_ActionWeights 0x14DED0. The handler map is complete; names need the handlers read one by one.
+- **Unproven:** what the AI data files 14120..14127, 14294 and 14295 tune beyond the level range. Reading the files against their readers would settle it.
+- **Unproven:** the meaning of tactic part-1 sub-records (128 x 0x22). They are read by the ability sum routines; a read of those routines would name the fields.
+- **Unproven:** which mount type number is horse, elephant or other, beyond the kind-to-class mapping in Animal_Alloc.
+- **Unproven:** the meaning of the slot value (0..5) in formation records; it is probably the unit class that takes the slot.
+- **Unproven:** whether the 20 formation-guard records at AI manager +0x3C040 hold an AI slot in their middle u16, which would make slot 180 collide with the 0xB4 "none" value.
