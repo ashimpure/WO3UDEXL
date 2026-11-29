@@ -34,9 +34,9 @@ Each per-map file is "base + m" in archive 002 unless noted.
 | 0x307B | 12411 | params + G1T | 0x4D7010 when the GTSO flag is set | grass field |
 | 0x30C5 | 12485 | MDLK0600 + G1M | Stage_LoadModels 0x4D2C80 | stage model groups |
 | 0x3112 | 12562 | COLK | Stage_Load 0x4C5D10 (see Collision) | collision hulls |
-| 0x315F | 12639 | 0x50-byte records | MapAnimXforms_Load 0x4D7F30 | map animation transforms |
-| 0x31AA | 12714 | AXEF stubs | 0x4D2400 | effect slots |
-| 0x31F4 | 12788 | _COK | Stage_LoadCOK 0x4D8520 | area volumes |
+| 0x315F | 12639 | AXEF (0x50-byte records) | MapAnimXforms_Load 0x4D7F30 | map animation |
+| 0x31AA | 12714 | per-object lightmap pack | 0x4D2400 | object lightmaps |
+| 0x31F4 | 12788 | _COK | Stage_LoadCOK 0x4D8520 | occluder quads for unit visibility (0x9D080) |
 | 0x323E | 12862 | G1M + texture pack | Stage_LoadSkyPack 0x4B8470 | sky dome / far backdrop, m < 0x30 only |
 | 0x3273 | 12915 | XLS, 6 sheets | Minimap_LoadTable 0x155110 | minimap layout table |
 | 0x32B9 / 0x32FF | 12985 / 13055 | texture packs | Minimap_Load 0x154CD0 | two minimap images |
@@ -195,6 +195,19 @@ Stage model groups (MDLK) are limited to 5: the model-group loader at 0x4D2FC0 w
 Map event points (file 0x38B6 + m, read for m below 0x30 or 0x3C..0x43): rows of 0x11 bytes, +0x02 / +0x04 x / z in units of 100, eight link bytes, +0x0F timer seconds, +0x10 point kind (0xFF skipped). The heap block holds at most 50 rows.
 
 Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes from archive id 45 (or 21519 + s for scenarios 70..89) and fills the rest with 0xFF.
+
+## Rebuilding and new stages
+
+Every stage file a map loads now has a parser and a rebuilder that recompute all counts, offsets and padding. Each round-trips byte for byte on all 76 stock maps (0..0x45 and 0x5A..0x5F; maps 48, 49 and 56-59 have no stage files). Still stored raw, so not yet authorable field by field: the terrain node region, GTSO cell bytes 0-2 and 5-7, nav pack 5974 + m items 1-4, the minimap columns, file 6601 + m, the gimmick link records and one COLK count.
+
+Corrections to the loader picture:
+
+- The sky is chosen by BO2O header +0x10 (an index below 0x30), not by the map id, so a new map can use any stock sky.
+- The map header part table is shifted by one: part 1 is the region links, part 2 the area grid and part 3 the bases. The base loop reads 72 bytes from a 60-byte part, so bases 20-23 come from part 4.
+- The height map lives inside the terrain item. The nav pack is 5974 + m, read by 0x1514E0, 0x1521A0 and 0x10D4B0.
+- A map with one lighting set reads the wrong table in modes 0x130-0x134 and 0x145-0x147, so a new map should ship two sets.
+
+New map ids: about 20 loaders refuse 0x60 and up. The map header and background-image loaders have no guard and read unrelated files, and the effect mask, the table at 0xA63860 and about 25 hard-coded map-id checks give a new id nothing or row 0. The cheapest route is the DLC block 0x46..0x59: its loader bases exist and its files are empty, and only the DLC ownership check 0x2739F0 / 0x273F90 gates it. Ids of 0x60 and up need one id-to-file table at the archive lookup plus redirects at each guard.
 
 ## Hard limits
 

@@ -195,6 +195,14 @@ Channel conversion kernels handle 1, 2, 6 or 8 source channels into 1, 2, 4, 6 o
 - mono to 8 channels (0x6F37B0) uses a 6-wide stride and leaves part of the buffer unfilled;
 - a mono voice on a 5.1 or 7.1 bus overwrites the centre channel where it should add to it.
 
+## Attack shouts and voice sets
+
+An attack's shout is attack record +0x46 (line 0-21) and +0x47 (frame), played by UnitVoice_PlayAttackLine 0x28A860 with its own random and alternate rules, so a shout plays on some swings, not all. The cue is 0x3AF + v x 22 + line, where v is unit table row +8 (D48 +0x19DC8 + id x 0x30): the per-character voice set. The bank is archive 6189 + v. Action events 0x18C-0x19E play lines 0-18.
+
+v must stay below 0xB4: rows 0xB4-0xC4 can be addressed as cues, but their bank is refused. In stock only v 158-164 are free, so more new characters need a DLL owner for the voice-set range.
+
+Spoken lines: Voice_FindTable 0x49DD60 and Voice_Play 0x49E1D0 walk the tables; 0x84CA is only a guard and the stock "no line" value. The per-officer line id is officer x 65 + slot (0x2E7AC0), and officers at 150 or more overflow into table 1. The stock id space is full (33,994 entries), so new lines need their own range through a hook rather than a raised immediate.
+
 ## Hard limits
 
 | Limit | Value | Address | Past it |

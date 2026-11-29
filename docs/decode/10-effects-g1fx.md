@@ -373,6 +373,12 @@ FxMgr_InitPools allocates 0x2769CC0 bytes (about 41.3 MB) for the effect heap: 2
 | effect heap | 0x2769CC0 bytes | FxMgr_InitPools 0x2968A0 | allocations fail |
 | effect shader constants | < 32 KB | shader register assignment | stack overwrite |
 
+## Free effect ids
+
+No loader checks for duplicate ids. FxResSlot_FindFree 0x29DE70 takes the lowest free slot, and FxMgr_SpawnById 0x29DEC0 returns the first used slot holding the id. A pack registered before the stock packs (11891 is registered by Fx_BattleSetupPacks 0x294450, then the actor packs) therefore shadows the stock effects with the same ids for the whole battle.
+
+A census of every stock pack (11280-11429, 11504-11515, 6737, 11891, stage packs 1664-1843), the ids named in data (files 11882, 11885, 11887, 11889), the 211 constant spawn calls (58, 59, 1266, 1934-1936, 1939 and others) and the footstep and ground cue tables (183-380, 512-590, 1586-1610) leaves 522 free ids below 0x680. The largest runs are 591-637, 1555-1585, 773-802, 807-834 and 844-871. Above 0x680 only 1844, 1940, 1941 and 1963-1981 are free. Ids below 0x680 are also covered by file 6734 part 1, whose rows for free ids match no pack and carry a budget of 0, so a new pack must set its budgets. The musou-presentation records (file 10059, spawned as 0xE3 + u16 by 0x2B1C70) are still being checked against this list.
+
 ## Converter rules
 
 These rules apply to anyone writing G1FX files, for example when converting effects from Samurai Warriors 4.
