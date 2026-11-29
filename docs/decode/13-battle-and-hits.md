@@ -214,7 +214,7 @@ A dropped item moves by CActItem vf8 0x44A60. It rests on the floor and bobs, fa
 
 ## Melee hit volumes
 
-The only writer of hit context +0x54 is HitShape_Fill 0xDA0B0. Its source is archive 10108: 2,500 part records of 0x4C bytes, indexed by weapon piece +0x48. A record holds two s16 shapes (start x, y, z and delta x, y, z) at +0x00 and +0x0C, the hand at +0x18, a reach mode at +0x1A, 13 triplets (bone, to-next, shape) from +0x1B and an idle effect at +0x43..+0x4A. At most 12 triplets and 2 shapes per part are used.
+The only writer of hit context +0x54 is HitShape_Fill 0xDA0B0. Its source is archive 10108: 2,500 part records of 0x4C bytes, indexed by weapon piece +0x48. A record holds two s16 shapes (start x, y, z and delta x, y, z) at +0x00 and +0x0C, the hand at +0x18, a reach mode at +0x1A, 13 triplets (bone, to-next, shape) from +0x1B and an idle effect at +0x43..+0x4A; +0x42 overrides the attach bone for weapon trail cues (ids 6-15 and 0x1B, reader 0x2B20A0). At most 12 triplets and 2 shapes per part are used.
 
 A shape is a swept segment with no radius. Start and start + delta are placed in the previous pose (0xB4460) and in the current pose, and the quad between them is tested against the target's upright cylinder. Older notes that call these boxes are wrong. The shape kind is attack record +0x10 for channel 0 and +0x21 for channel 1; kinds 8-25 are fixed body volumes from .data 0xB8F3A0, and kinds 4 and 5 use a stale shape and should be avoided.
 

@@ -29,7 +29,7 @@ Action record:
 | Offset | Meaning |
 |---|---|
 | +0x08 | body motion slot (u32) |
-| +0x12 / +0x13, +0x1C / +0x1D | weapon-part hide windows, end then start (reader 0x2F2F0) |
+| +0x12 / +0x13, +0x1C / +0x1D | weapon-part hide window for hand 0 / hand 1, end then start (reader 0x2F2F0); the window is [start - 8, end], end 0xFF = the motion's end, and action flag bits 44 / 45 invert it |
 | +0x14 / +0x18 | weapon motion slots (0x1FF = none) |
 | +0x1E / +0x22 / +0x24 / +0x26 | four sound or effect cue ids, with frames at +0x20 / +0x21 / +0x28 / +0x29 (UnitSound_Tick 0x6C950) |
 | +0x2D | camera mode |
