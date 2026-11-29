@@ -232,5 +232,5 @@ Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes fro
 
 - **Settled:** region +0xA4C is a map-area id 0-4 (0xFF = none) used by script actions 330 / 340 / 350; the area owner sits at BD +0x114054 + area x 0x20. Area grid bytes: +0 / +1 region ids, +4 / +5 exit masks, +6 cell class.
 - **Partly settled:** minimap sheet 5 holds 80 markers and sheet 4 holds 16 object rows. The other sheets are still open.
-- **Unproven:** what sets area grid +0x3514 (the 500-point raise). No static writer exists; a write-watch through a Gauntlet mission clear would settle it.
+- **Settled:** area grid +0x3514 is never set in stock. It read 0 in every 0.1 s sample over three Gauntlet battles and has no static setter; the write-watch hits were the freed grid memory being reused by zlib (inflate_fast 0x740AE0) and pool memsets. The neighbouring +0x3510 is set by 0x224800 at Gauntlet battle setup (OR 0x3FF when the stage record carries the hub-entry flags): stage event trigger bits.
 - **Partly settled:** the world +0x60 wind object was never written in a battle on scenario 32. Other wind stages are not checked.
