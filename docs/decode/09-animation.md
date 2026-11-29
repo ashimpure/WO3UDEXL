@@ -29,6 +29,7 @@ Action record:
 | Offset | Meaning |
 |---|---|
 | +0x08 | body motion slot (u32) |
+| +0x0C | next action, played when the motion ends (Unit_PickNextAction 0x25BA0); next = self loops up to the repeat limit |
 | +0x12 / +0x13, +0x1C / +0x1D | weapon-part hide window for hand 0 / hand 1, end then start (reader 0x2F2F0); the window is [start - 8, end], end 0xFF = the motion's end, and action flag bits 44 / 45 invert it |
 | +0x14 / +0x18 | weapon motion slots (0x1FF = none) |
 | +0x1E / +0x22 / +0x24 / +0x26 | four sound or effect cue ids, with frames at +0x20 / +0x21 / +0x28 / +0x29 (UnitSound_Tick 0x6C950) |
@@ -39,6 +40,11 @@ Attack record (Motion_GetAttackRecord 0xD960):
 
 | Offset | Meaning |
 |---|---|
+| s16 +0x08 | sign marks a buffered combo row (Y picker); 1 = X / 2 = Y on link rows 0x172-0x17F |
+| +0x0A | from: the row is offered while the current action equals it (0xFFFE and 511 never match) |
+| +0x0C | the action the target plays when paired or grabbed (Paired_Start 0x80240) |
+| +0x0E | start-frame cap when the row begins with a target search |
+| +0x0F | cancel frame for the buffered follow-up (0x74740) |
 | +0x10 / +0x21 | hit shape kind, channel A / B (see 13-battle-and-hits.md) |
 | +0x17 | damage scale |
 | +0x18 / +0x28 | guard reaction index into the u16 table at 0xA5BEB0 |
@@ -48,6 +54,8 @@ Attack record (Motion_GetAttackRecord 0xD960):
 | +0x46 / +0x47 | voice line and its frame (see 11-sound.md) |
 | +0x48 / +0x49 | map-object hit sound gate (0xD4FF0, then 0x28A200) |
 | flag bits 30 / 31 | guard break for channel A / B (the guarded hit plays action 0x54) |
+
+Chaining: X runs 0x7F7C0, which scans attack rows 128-218, and Y runs 0x7F8C0, which scans 224-319 and 369-379. A row matches on its from field plus its gates (tier +0x4E, unit type +0x54, and +0x55 event 0x26 with status 4), and the first match in scan order wins. Action flag bit 0 makes an action cancellable, bit 13 marks it airborne (X then starts row 158 instead of the ground pickers), bit 17 is the mounted chain and bits 12 / 10 pick an alternate combo branch; attack bit 2 makes the search key the current attack's own from, bit 20 accepts Y during the attack and bits 12 / 21 mark link rows. Code starts some rows by literal id: 158 (jump attack), 171-173 (switch-in attacks), 148 (dash), 224, 234 and 360. The stock jump-X loop (158 -> 159 -> 159, X restarting 158, landing to 160) is driven by code; both rows carry from = 511.
 
 Item 2 trigger kinds index the same table as the shape kind (0xA5B6F0): 0-7 hand part points, 8-35 body bones, 36-75 part bones, 80-88 the carried model; +0x0A is the repeat interval. Attack bytes +0x42, +0x4A, +0x53 and +0x58 are still unread, and 9 action and 45 attack flag bits are unnamed. Action rows 59-66 are built at run time and look like four knocked-down variants with their get-ups; who requests them is not yet traced.
 
