@@ -175,7 +175,7 @@ The solve path:
 ## Unknown / unproven
 
 - **Settled:** ops 3, 0x15 and 0x16 read a packed cubic-spline motion format: 16.16 time, binary key search, coefficients c0..c3 packed as three 20-bit values plus a 4-bit exponent, and track types rotation (axis x angle), translation and scale. Op 3 pairs joints by index, 0x16 uses a mask byte (2 overwrite, 3 blend) and 0x15 blends all. Nothing in the exe writes ops 3, 0x15, 0x16, 0x1B, 0x1D or 0x1F, so stock never runs them.
-- **Partly settled:** 277 of 61,725 stock G1A motions (in 7 packs) drive bone ids of 114 or more, but on models whose main skeleton has 174 joints, so those are main joints there. Which models play those 7 packs is a game check.
+- **Partly settled:** 277 of 61,725 stock G1A motions (in 7 packs) drive bone ids of 114 or more, but on models whose main skeleton has 174 joints, so those are main joints there. Which models play those 7 packs is still open: the loader 0x55290 loads archive 6783 + id, and its caller 0x54DC0 takes the id from 0x5C8F0 (short[section x 7 + k] at +0x4EBF6 of an object whose base is not yet traced).
 - **Partly settled:** op 0x1C is op 0x12 with the skeleton taken from runner state and a 16-byte payload. It ran 0 times in a crowded battle, so it is likely never emitted in stock.
 - **Settled:** the model faces +Z (measured), so bones 3, 5, 7 and 9 are the left leg and 4, 6, 8 and 10 the right.
 - **Settled:** the 3-joint IK solver belongs to the player actor: CActPlayer vf101 (0x49E80) calls 0x6AA1E0, which reaches 0x6AE440.
