@@ -198,7 +198,18 @@ Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes fro
 
 ## Rebuilding and new stages
 
-Every stage file a map loads now has a parser and a rebuilder that recompute all counts, offsets and padding. Each round-trips byte for byte on all 76 stock maps (0..0x45 and 0x5A..0x5F; maps 48, 49 and 56-59 have no stage files). Still stored raw, so not yet authorable field by field: the terrain node region, GTSO cell bytes 0-2 and 5-7, nav pack 5974 + m items 1-4, the minimap columns, file 6601 + m, the gimmick link records and one COLK count.
+Every stage file a map loads now has a parser and a rebuilder that recompute all counts, offsets and padding. Each round-trips byte for byte on all 76 stock maps (0..0x45 and 0x5A..0x5F; maps 48, 49 and 56-59 have no stage files). A second pass named most of what was raw:
+
+- KFTK (terrain): header +0x3C / +0x40 are the vertex and index buffer byte sizes, not offsets, and the file is read strictly in sequence. The vertex declaration, draw groups, sub-batches and tree nodes (centre, half-size, group, level, child flag) are named; each node's five neighbour links are read and discarded.
+- GTSO: cell bytes 0-2 and 5-7 and the trailer are never read. +0x26 is water (2 = height from the water grid), +0x30 the post-processing mode, +0x48 / +0x4A ambient stage effects and +0x10 a sky flag; +0x20 / +0x22 set flag bits nothing tests.
+- BO2O section 4 holds the water surface objects (MDLK group RI).
+- COLK: the unread count is the index count rounded up to 8, so a rebuilder derives it.
+- The gimmick link records are an XL table of ship routes, read by the ship gimmick.
+- Nav pack 5974 + m: items 0 / 1 are two 512 x 512 one-bit maps for AI path search, item 2 the starting side for 100 AI points, item 3 ten rectangles and items 4 / 5 nav planes.
+- File 6601 + m belongs to the sound manager: ground and ambient sound grids, 256 point emitters and 306 line emitters.
+- Minimap sheets 0-3 hold the zoom levels, scales and per-level image rectangles.
+
+Still open: the KFTK material records and some draw-group fields, the readers of the four grass vectors, GTSO +0x40, byte 4 of the link-table rows and three tail bytes of the 6601 point emitters.
 
 Corrections to the loader picture:
 
@@ -207,7 +218,7 @@ Corrections to the loader picture:
 - The height map lives inside the terrain item. The nav pack is 5974 + m, read by 0x1514E0, 0x1521A0 and 0x10D4B0.
 - A map with one lighting set reads the wrong table in modes 0x130-0x134 and 0x145-0x147, so a new map should ship two sets.
 
-New map ids: about 20 loaders refuse 0x60 and up. The map header and background-image loaders have no guard and read unrelated files, and the effect mask, the table at 0xA63860 and about 25 hard-coded map-id checks give a new id nothing or row 0. The cheapest route is the DLC block 0x46..0x59: its loader bases exist and its files are empty, and only the DLC ownership check 0x2739F0 / 0x273F90 gates it. Ids of 0x60 and up need one id-to-file table at the archive lookup plus redirects at each guard.
+New map ids: about 20 loaders refuse 0x60 and up. The map header and background-image loaders have no guard and read unrelated files, and the effect mask and about 25 hard-coded map-id checks give a new id nothing or row 0 (the table at 0xA63860 is one row of UI rectangles and needs nothing). The select menus never filter on map id: scenario row column 0 goes straight to the battle, so any scenario row that names a new map id selects it, with no map image at id 99 and up and the Edit comment window closing early above 0x62. That is read from the code; one launch would confirm it. The cheapest route is the DLC block 0x46..0x59: its loader bases exist and its files are empty, and only the DLC ownership check 0x2739F0 / 0x273F90 gates it. Ids of 0x60 and up need one id-to-file table at the archive lookup plus redirects at each guard.
 
 ## Hard limits
 
