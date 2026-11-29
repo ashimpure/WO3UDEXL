@@ -190,7 +190,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | sound | voice-set ids | 0 to 0xB3 | CharSound_Request 0x491A20 | refused |
 | sound | PCM sample width | 16-bit or float | 0x6F9180 | 24-bit negative samples become loud distortion |
 | sound | output channels | 8 | 0x6EBBE0 | not supported |
-| sound | voice ids | 0x84CA | 0x49E1D0 | refused |
+| sound | voice ids | 0x84CA (stock space full: 33,994 used) | 0x49E1D0 | refused |
+| sound | voice set v (unit table row +8) | below 0xB4 (stock free: 158-164) | bank archive 6189 + v | bank refused |
 | sound | voice index tables | 32 | 0x49D5C0 | fixed in code |
 | sound | sound banks | 450 | 0x491630 | falls back to archive 0x182D |
 | sound | bank slot groups / slots | 9 / 15 | 0x491630 / 0x655B90 | uninitialised pointer released |
@@ -226,7 +227,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | stage | map size | 0..128000 on x and z | all grids | queries fail outside |
 | stage | map ids | < 0x60 | per-map loaders, Stage_LoadFileTable 0x4AEEC0 | rejected before a file id is built (the failure is ignored at 0x4CEA30); header loader reads a wrong file. The scenario sheet's s16 map id is unchecked |
 | stage | minimap / stage effect ids | <= 0x62 | Minimap_Load 0x154CD0 | no minimap or stage effects |
-| stage | sky pack ids | < 0x30 | Stage_LoadSkyPack 0x4B8470 | no sky pack |
+| stage | sky pack index (BO2O header +0x10) | < 0x30 | Stage_LoadSkyPack 0x4B8470 | no sky pack |
 | stage | regions | 128, 8 links each | battle data +0x9E020 | region byte must be < 0x80 |
 | stage | region-cell memberships | 19660 | battle data +0x162534; Region_BuildCellLists 0x2207F0 | overwrites area groups and the unit-type list |
 | stage | stage model groups (MDLK) | <= 5 | 0x4D2FC0 | slot arrays overwritten |
@@ -362,7 +363,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | skinning | joints per shader record | 32 | 0x50C310 (Shader_SetJointCount) | 33-40 read the next constants; 41+ read past the constant buffer |
 | skinning | bone palette | 512 matrices (0x6000 bytes) | 0x500410 (ModelMesh_BindJointPalette) | file count not checked against the block |
 | skinning | weights per vertex | 7 | 0x50CF40 (ConstSet_SetSkinWeightCount) | 8-row tables indexed past the end |
-| sky | sky pack map ids | below 0x30 | 0x4B8760 | no sky for higher map ids |
+| sky | sky pack index | below 0x30 | 0x4B8760 | no sky |
 | sky | shadow cascades | <= 4 | ShadowCascade_SetView 0x56CD60 | object tail overwritten |
 | story | intermission rows | 50 per scenario block (file 14099) | InterMission_Build 0x3EE290 | row 51 overwrites count and speaker marks |
 | terrain | material layers | <= 3 | BlendTerrainOld_BindMaterial 0x4DD750 | shader fields and heap overwritten |

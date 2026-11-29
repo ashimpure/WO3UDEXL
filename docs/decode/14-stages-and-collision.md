@@ -37,14 +37,14 @@ Each per-map file is "base + m" in archive 002 unless noted.
 | 0x315F | 12639 | AXEF (0x50-byte records) | MapAnimXforms_Load 0x4D7F30 | map animation |
 | 0x31AA | 12714 | per-object lightmap pack | 0x4D2400 | object lightmaps |
 | 0x31F4 | 12788 | _COK | Stage_LoadCOK 0x4D8520 | occluder quads for unit visibility (0x9D080) |
-| 0x323E | 12862 | G1M + texture pack | Stage_LoadSkyPack 0x4B8470 | sky dome / far backdrop, m < 0x30 only |
+| 0x323E | 12862 | G1M + texture pack | Stage_LoadSkyPack 0x4B8470 | sky dome / far backdrop; the pack index comes from BO2O header +0x10 (below 0x30) |
 | 0x3273 | 12915 | XLS, 6 sheets | Minimap_LoadTable 0x155110 | minimap layout table |
 | 0x32B9 / 0x32FF | 12985 / 13055 | texture packs | Minimap_Load 0x154CD0 | two minimap images |
 | 0x38B6 | 14518 | XLS rows of 0x11 | ScnPoints_Load 0x1AA560 | map event points |
 
 Common files: 12114 (78-entry table, also the stage common shader file), 11276 (common texture pack), 12912 (opened before every map header).
 
-Id ranges: the file loaders accept m below 0x46 (stock), 0x46..0x59 (DLC block) and 0x5A..0x5F (extra block), each with its own base, and reject 0x60 and up. Map ids 90..95 use their own bases; for COLK and GTSO those bases make maps 90..95 read the files of maps 68..73 (0x30FC + m = 0x3112 + m - 0x16). The map header loader (MapHeader_Load 0x2269D0) has no such guard. An id of 0x60 or more reads an unrelated file (0x1710 + m). Minimap_Load maps ids up to 0x62, the stage effect pack loader refuses ids above 0x62, and the sky pack exists only for m < 0x30.
+Id ranges: the file loaders accept m below 0x46 (stock), 0x46..0x59 (DLC block) and 0x5A..0x5F (extra block), each with its own base, and reject 0x60 and up. Map ids 90..95 use their own bases; for COLK and GTSO those bases make maps 90..95 read the files of maps 68..73 (0x30FC + m = 0x3112 + m - 0x16). The map header loader (MapHeader_Load 0x2269D0) has no such guard. An id of 0x60 or more reads an unrelated file (0x1710 + m). Minimap_Load maps ids up to 0x62, the stage effect pack loader refuses ids above 0x62, and the sky pack index (from BO2O header +0x10) must be below 0x30.
 
 Every battle path takes the map id from party config +0x30. Its writers are Scenario_MapId 0x400500 (Free, Story and Gauntlet set-up), fixed values (0x5A at 0x39AEC0, 0x5A + n at 0x3B7520 / 0x3B9470, 0x25 at 0x4166C0) and the online set-up 0x42ADB0. Scenario_MapId bounds only the stage id (below 0x19A; DLC banks 100..299 and 400..409) and returns column 0 of the scenario sheet as an s16 with no range check, so any scenario row can name a map id up to 0x7FFF. Only the map header loader accepts such an id. The GTSO loader 0x4CDEB0, Stage_Load 0x4C5D10 and the other per-map loaders refuse m of 0x60 or more before they build a file id, and Stage_Load's caller 0x4CEA30 ignores the failure, so the battle goes on without stage objects (Stage_BuildObjects 0x4C9700 is skipped). Serving files at base + m does not help, because the loaders never compute that id. A new map id therefore needs the per-map loaders patched, or reuse of the DLC block 0x46..0x59, whose files are empty in stock archives.
 
@@ -216,7 +216,7 @@ New map ids: about 20 loaders refuse 0x60 and up. The map header and background-
 | Map size | 0..128,000 on x and z | every grid | outside the map, queries fail |
 | Map ids | < 0x60 (stock / DLC / extra blocks) | per-map loaders | rejected; header loader reads a wrong file |
 | Minimap / stage effect pack ids | <= 0x62 | 0x154CD0 and the stage pack loader | no minimap / effects |
-| Sky pack ids | < 0x30 | 0x4B8470 | no sky pack |
+| Sky pack index (BO2O +0x10) | < 0x30 | 0x4B8470 | no sky pack |
 | Regions | 128, 8 links each | battle data +0x9E020 | region byte must be < 0x80 |
 | Bases | 24 | battle data +0x111050 | fixed |
 | Region-cell memberships | 19,660 | battle data +0x162534 | overwrites area groups and the unit-type list |

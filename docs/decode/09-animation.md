@@ -14,11 +14,42 @@ A character's moveset lives in motion packs. A pack starts with a u32 item count
 |---|---|
 | 0 | action records, 64 bytes each, index = action id |
 | 1 | attack records, 96 bytes each |
-| 2 | 16-byte records |
+| 2 | per-attack bullet trigger list, 16-byte records (0xD73E0) |
 | 3 | motion bundle |
 | 4 | weapon motions (used by the action record's weapon motion slot) |
 
 The motion bundle holds a u32 slot count and a u32 G1A size per slot (0 = empty slot), padded to 16 bytes, then the G1A files in slot order. The pack loader is at 0xC54D0. An action record names its body motion by slot (u32 at +8) and its weapon motion by slot (u16 at +0x18). Slot 0x1FF (511) means none; for the weapon that leaves the weapon in its bind pose.
+
+### Action and attack record fields
+
+The loader (0xC54D0 / 0xC38B0) converts each 64-byte file action record into a 0x50-byte record in memory; file bytes +0x2F and +0x34..+0x3F are never copied. 63 of the 64 action bytes have a known reader (only +0x11 has none), 92 of the 96 attack bytes, and all 16 bytes of the item 2 records. 1,006 stock packs exist, 331 of them distinct; pack 7112 is stored big-endian and the PC loader reads it as garbage.
+
+Action record:
+
+| Offset | Meaning |
+|---|---|
+| +0x08 | body motion slot (u32) |
+| +0x12 / +0x13, +0x1C / +0x1D | weapon-part hide windows, end then start (reader 0x2F2F0) |
+| +0x14 / +0x18 | weapon motion slots (0x1FF = none) |
+| +0x1E / +0x22 / +0x24 / +0x26 | four sound or effect cue ids, with frames at +0x20 / +0x21 / +0x28 / +0x29 (UnitSound_Tick 0x6C950) |
+| +0x2D | camera mode |
+| +0x2E | repeat limit |
+
+Attack record (Motion_GetAttackRecord 0xD960):
+
+| Offset | Meaning |
+|---|---|
+| +0x10 / +0x21 | hit shape kind, channel A / B (see 13-battle-and-hits.md) |
+| +0x17 | damage scale |
+| +0x18 / +0x28 | guard reaction index into the u16 table at 0xA5BEB0 |
+| +0x19 / +0x29 | guard push speed (0xCC150) |
+| +0x1A / +0x2A | grounded reaction motion |
+| +0x1E, +0x20, s16 +0x22 / +0x2E, +0x34, s16 +0x36 | airborne and landed reaction and knockback set, used when unit +0x148 bit 8 is set (0xE010, 0xCDBE0) |
+| +0x46 / +0x47 | voice line and its frame (see 11-sound.md) |
+| +0x48 / +0x49 | map-object hit sound gate (0xD4FF0, then 0x28A200) |
+| flag bits 30 / 31 | guard break for channel A / B (the guarded hit plays action 0x54) |
+
+Item 2 trigger kinds index the same table as the shape kind (0xA5B6F0): 0-7 hand part points, 8-35 body bones, 36-75 part bones, 80-88 the carried model; +0x0A is the repeat interval. Attack bytes +0x42, +0x4A, +0x53 and +0x58 are still unread, and 9 action and 45 attack flag bits are unnamed. Action rows 59-66 are built at run time and look like four knocked-down variants with their get-ups; who requests them is not yet traced.
 
 The motion cartridge entries are u16 with 0x1FF as the empty marker, so a pack with more than 511 entries breaks.
 
