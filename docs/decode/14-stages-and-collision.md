@@ -209,7 +209,13 @@ Every stage file a map loads now has a parser and a rebuilder that recompute all
 - File 6601 + m belongs to the sound manager: ground and ambient sound grids, 256 point emitters and 306 line emitters.
 - Minimap sheets 0-3 hold the zoom levels, scales and per-level image rectangles.
 
-Still open: the KFTK material records and some draw-group fields, the readers of the four grass vectors, GTSO +0x40, byte 4 of the link-table rows and three tail bytes of the 6601 point emitters.
+A third pass closed the rest that static reading can reach:
+
+- KFTK draw group (0x6577E0 / 0x657D60): +0 first sub-batch, +4 count, +6 / +8 / +0xA cut points, +0xC material index, +0xE layer count, +0xF flags. Sub-batch: +0 shader id, +2 bit 6 primitive type, +0x10 / +0x14 index range.
+- GTSO +0x40, when non-zero, makes 0x291050 pick three random living officers near the camera and spawn stage effect 0x670 at bone 0x71 (likely the head).
+- Link-table byte 3 is unused (all 8 readers touch bytes 0-2 only); 6601 point-emitter bytes +5..+7 are padding and line-emitter +9 is unread.
+
+Two reads need the running game: the binder at render context +0x15B0 that consumes the KFTK material records and sub-batch +2..+7, and the readers of the four grass vectors.
 
 Corrections to the loader picture:
 
