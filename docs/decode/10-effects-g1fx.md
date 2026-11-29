@@ -32,7 +32,7 @@ Every pack file is a plain list: u32 item count n, then n pairs of (u32 offset, 
 | 11591 + q | battle setup, Duel mode only; q comes from the two 4-card decks; 9 slots, refcounted | same as 11280. In the PC files these are 16-byte stubs with one 4-byte item |
 | 11430 + s (s < 0x46), 11408 + s (s 0x5A to 0x5F), 21939 + s (s 0x46 to 0x59, DLC) | battle start, when the stage has an effect set | item 0 = G1T; items 1 to n-2 = G1FX for each id 0x680 to 0x733 whose byte is 1 in the stage's 180-byte mask; last item ME1G (empty in 11430 onward and 11498 to 11503) |
 | 6737 | battle setup | item 0 = G1T; item i (1 to n-1) = G1FX for id 0x733 + i (no id table) |
-| 11891 | battle setup | item 0 = G1T; item 1 = ME1G; item i (2 to n-1) = G1FX for id 0x748 + i |
+| 11891 | some battle setups (not every battle; the condition is not yet traced) | item 0 = G1T; item 1 = ME1G; item i (2 to n-1) = G1FX for id 0x748 + i |
 | 11504 + p | on an actor request | item 0 = G1T; then G1FX for ids 0x796 + i, stopping at 0x7BD; last item may be a mesh |
 | 11883 | battle start, only when a size field in the system block is non-zero | G1T only; replaces 11281's textures |
 
@@ -375,7 +375,7 @@ FxMgr_InitPools allocates 0x2769CC0 bytes (about 41.3 MB) for the effect heap: 2
 
 ## Free effect ids
 
-No loader checks for duplicate ids. FxResSlot_FindFree 0x29DE70 takes the lowest free slot, and FxMgr_SpawnById 0x29DEC0 returns the first used slot holding the id. A pack registered before the stock packs (11891 is registered by Fx_BattleSetupPacks 0x294450, then the actor packs) therefore shadows the stock effects with the same ids for the whole battle.
+No loader checks for duplicate ids. FxResSlot_FindFree 0x29DE70 takes the lowest free slot, and FxMgr_SpawnById 0x29DEC0 returns the first used slot holding the id. A pack registered before the stock packs (11891 is registered by Fx_BattleSetupPacks 0x294450, then the actor packs) therefore shadows the stock effects with the same ids for the whole battle. Live, in a Free Mode battle on map 17, the registry held stage effects in slots 0-7, pack 0 (11280) in 8-233, the mod's own pack in 234-285, then pack 1, 6737 and four actor packs; the extra pack registered synchronously right after pack 0 (the async field +0x84EF4 stayed 0), and 11891 did not load at all.
 
 A census of every stock pack (11280-11429, 11504-11515, 6737, 11891, stage packs 1664-1843), the ids named in data (files 11882, 11885, 11887, 11889), the 211 constant spawn calls (58, 59, 1266, 1934-1936, 1939 and others) and the footstep and ground cue tables (183-380, 512-590, 1586-1610) leaves 522 free ids below 0x680. The largest runs are 591-637, 1555-1585, 773-802, 807-834 and 844-871. Above 0x680 only 1844, 1940, 1941 and 1963-1981 are free. Ids below 0x680 are also covered by file 6734 part 1, whose rows for free ids match no pack and carry a budget of 0, so a new pack must set its budgets. The musou-presentation records come from files 9977 + g (g below 0x52, loaded by 0x2BD630, copied by 0x2B3540) and are spawned as u16 + 0xE3 by 0x2B1C70; their 333 distinct ids (227-588, 638-772, 1391-1525) are all registered by stock packs and fall outside the free runs. Id 638 is used, so the 591-637 run ends there.
 
