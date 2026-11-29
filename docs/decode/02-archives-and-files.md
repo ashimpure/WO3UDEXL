@@ -180,4 +180,4 @@ A packer that writes the real compressed byte count for every chunk, complete zl
 
 ## Unknown / unproven
 
-- **Partly settled:** the per-unit model file table comes from file 10102, a per-model table (flag word plus two file / G1T triples) loaded by 0x58390 into hub +0x4EBF4. (Older notes called it a motion-pack table; that was wrong.) How the costume table picks rows in it is still open.
+- **Settled (corrected):** file 10102 is the motion-pack table after all: 255 rows x 7 shorts, loaded by 0x58390 into hub +0x4EBF4 and indexed by moveset section. Word 0 is a flag word; words 1-6 are motion pack ids (archive 6783 + id): the Gallery loads words 1-3 and battle loads words 4-6. The "file / G1T triples" reading was wrong. See 09-animation.md.
