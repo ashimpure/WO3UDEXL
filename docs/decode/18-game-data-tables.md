@@ -1,6 +1,6 @@
 # Game data tables
 
-This file covers the main data tables the engine loads at boot: the game-data pack (archive file 32, 22 items) with the unit table, character master table and weapon table, plus the Gauntlet tactic tables, growth and EXP tables, alchemy recipes (file 14119), bonds and the camp tables. Checked in WO3U PC (Steam, current build).
+This file covers the main data tables the engine loads at boot: the game-data pack (archive file 32, 22 items) with the unit table, character master table and weapon table, plus the Gauntlet tactic tables, growth and EXP tables, alchemy recipes (file 14119), bonds, the camp tables and the move-list text. Checked in WO3U PC (Steam, current build).
 
 Addresses are RVAs (offsets from the start of the loaded exe); they match a dumped image only, since SteamStub encrypts the code section on disk. GD is the game-data block (pointer at RVA 0xBC4D48). A "section" is a playable character's row number: 0-144 stock, with 150-row tables whose rows 145-149 are blank templates.
 
@@ -193,6 +193,20 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 | 14099 | CStory | intermission table (50 rows per scenario block) |
 | 14286 | `StoryTables_Create` 0x42FDE0 | 26-byte rows, count = file size / 0x1A |
 
+## Move-list text
+
+The Battle Preparations "Action" page takes its move descriptions from the names table (language archive entry 33, table 5; table object at 0xBD4778, 17,277 rows), read through the generic XL text getter 0x270650. The only reader is 0x311700, called from CBriActionWinPart1 vf11 0x310190. It takes the section s from the character record +0x368 and turns any s of 0x96 (150) or more into -1 (`cmp eax, 0x95` then `cmovbe`). It then reads three rows:
+
+| Read at | Row | Stock example |
+|---|---|---|
+| 0x3117DC | 0x25DA + s (9690 + s) | "Unleash a fiery shockwave." |
+| 0x311823 | 0x2A27 + s (10791 + s) | a jump-and-slash description |
+| 0x31186A | 0x2AB8 + s (10936 + s) | a giant-shockwave description |
+
+Each row is read only when it is at most 0x437C, the last row of the table. No other code adds these three bases. A section of 150 or more, clamped to -1, reads rows 9689 and 10790 (blank) and 10935, the last row of the 0x2A27 block, which shows another character's move text. Raising the clamp alone does not work either: 9690 + s reaches the help titles from row 9840, and the other two bases run into skill text.
+
+WO3U has no officer biography text. A search of all 2,022 English language entries, entry 33 tables 0-6, entry 34 (subtitles), entries 49-59, the per-officer files 55-199, the stage message packs from 5502 and the story narration file 6064 found none. The Officer Info window (CCharacterInfoWin) draws stats; its "moves" are the three rows above.
+
 ## Hard limits
 
 | Limit | Value | What breaks past it |
@@ -211,7 +225,7 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 | Event scenes | 87 | |
 | Level | 99 | EXP stops |
 | BGM ids | 0x11D (285) | |
-
+| Move-list section | below 0x96 (150) | clamped to -1 at 0x311700; shows blank rows and one wrong row |
 ## Unknown / unproven
 
 - Item 5 (94 x 7) is not unpacked by the loader, and the only load of file 32 frees the buffer afterwards; no other reader was found, but one is not ruled out.
