@@ -1,6 +1,6 @@
 # UI, menus, HUD and input
 
-This file covers the 2D UI framework (frames, windows, prims, lists and their item arena), the scene and front-end flow, the battle HUD, the main menus (camp, weapon shop, alchemy, gallery, Duel, Gauntlet), the fixed list sizes, and controller and keyboard input. Checked in WO3U PC (Steam, current build).
+This file covers the 2D UI framework (frames, windows, prims, lists and their item arena), UI placement (the virtual canvas, window origins, the shared menu-button table, non-16:9 scaling bugs), the scene and front-end flow, the battle HUD, the main menus (camp, weapon shop, alchemy, gallery, Duel, Gauntlet), the fixed list sizes, and controller and keyboard input. Checked in WO3U PC (Steam, current build).
 
 Addresses are RVAs (offsets from the start of the loaded exe); they match a dumped image only, since SteamStub encrypts the code section on disk. GD is the game-data block (pointer at RVA 0xBC4D48). A "section" is a playable character's row number (0-144 stock; the per-character tables have 150 rows, 145-149 blank).
 
@@ -54,13 +54,28 @@ CSystemWin, CResumeWin, CMessageWindow and the screen chrome object are not CPar
 |---|---|
 | +0x08 | next window in the same frame layer |
 | +0x20 | state: 6 not registered, 0 hidden, 1 opening, 2 open, 3 closing |
-| +0x24 | transition style 0-5 (fade with slide or zoom), 6 none |
+| +0x24 | transition style 0-5 (see Transitions below), 6 none |
 | +0x28 / +0x2C | transition timer / length in frames |
 | +0x30 / +0x60 | "transform on" / "transform off" CPrimVSTrans2D blocks |
 | +0x90 / +0x94 | fade counter 0-8 / fade mode (0 in, 1 out, 2 half, 3 none) |
 | +0x98 | the concrete window's own members |
 
-Virtuals: vf1 update (timers, then vf10), vf3 draw (0x2E6410: applies the transition through 0x2E6510, calls the window's vf12, closes the transform), vf8 on-open. `0x2E6290` registers a window in the first free of the frame's 20 layer slots. Opening and closing slide in from 64 px and out by 32 px with a sine ease.
+Virtuals: vf1 update (timers, then vf10), vf3 draw (0x2E6410: applies the transition through 0x2E6510, calls the window's vf12, closes the transform), vf8 on-open. `0x2E6290` registers a window in the first free of the frame's 20 layer slots, so a window's layer depends on open order.
+
+Most windows push one prim range `[+0x98, end)` in vf12, and the end of that range is usually the member that holds the window's origin (CFormationSettingWindow `[+0x98, +0x1198)`). A vf12 of 0xB120 (an empty function) means the window's children or buttons draw it. Several list windows share vf12 bodies: 0x307020, 0x323700, 0x324180, 0x35F320, and 0x434D00 for menus. Draw order is layer slot (0-19), then chain order in the layer, then chrome, screen fade, frame prims and Help boxes.
+
+### Transitions
+
+Open sets state +0x20 = 1, style +0x24, timer +0x28, length +0x2C and fade mode +0x94. The slide offsets come from .rdata floats at 0xAE0A28, 0xAE0A00, 0xADFCC8 and 0xADFC30, with a sine ease.
+
+| Style | Effect |
+|---|---|
+| 0 | fade in |
+| 1 | fade out |
+| 2 / 4 | slide in from -64 / +64 px |
+| 3 / 5 | slide out to -32 / +32 px |
+
+The slide is applied in screen pixels by the CPrimVSTrans2D transform, after the virtual-to-pixel mapping, so the offsets stay 64 and 32 px at every resolution. The Formation Settings family opens with style 0 over 12 frames and closes with style 1 over 8 frames, so it fades with no slide.
 
 ### Frame loop
 
@@ -68,7 +83,61 @@ Virtuals: vf1 update (timers, then vf10), vf3 draw (0x2E6410: applies the transi
 
 ### Layout and coordinates
 
-Positions are float constants in the exe, in 1280 x 720 virtual units. Every draw multiplies by W / 1280 and H / 720 at draw time; the width comes from a 9-entry resolution table at 0xAC9D38 (640 to 3840; an index of 9 or more falls back to 1280). Sprite rectangles come from layout tables in the exe, 8 x u16 per record (texture index, sprite id, x, y, w, h, texture w, texture h). UVs are computed from the record's own texture size, so a replacement texture must keep the record's size. The common UI pack is archive file 37 (615 textures).
+Positions are float constants in the exe, in a 1280 x 720 virtual canvas. The sprite draw (CPrimSprt vf2, 0x1FC460) maps them to pixels at draw time as x * W / 1280 and y * H / 720, with 1280 and 720 read from .rdata at 0xAE0754 and 0xAE0538. W comes from a 9-entry resolution table at 0xAC9D38 (640, 800, 1024, 1280, 1366, 1600, 1920, 2560, 3840; an index of 9 or more falls back to 1280), indexed by the settings object from 0x27A9F0 (+0x10). H comes from 0x27AB00. Some code scales a vertical value by W instead; those sites are listed under "Non-16:9 scaling bugs" below.
+
+Sprite rectangles come from layout tables in the exe, 8 x u16 per record (texture index, sprite id, x, y, w, h, texture w, texture h). UVs are computed from the record's own texture size, so a replacement texture must keep the record's size. The common UI pack is archive file 37 (615 textures).
+
+Prim flag word +8 picks how a prim's rect is mapped:
+
+| Prim, flags | Mapping |
+|---|---|
+| CPrimSprt, bits 29 and 30 clear | both corners mapped by (W/1280, H/720) |
+| CPrimSprt, bit 29 set | top-left mapped by (W/1280, H/720); the size stays in pixels (0x211460): x1' = x0 * s + (x1 - x0). Bit 31 scales about the centre instead |
+| CPrimSprt, bit 30 set | already in pixels, no mapping (the CBriefingWin backdrop, the loading backdrop, HUD panels) |
+| CPrimStretch9 (vf2 0x1FF180) | bit 30 clear: all 9 patch rects mapped by (W/1280, H/720); bit 29 has no effect |
+| CPrimLine (vf2 0x1FDE10) | both axes mapped by W/1280 (a bug, see below) |
+
+The CPrim constructor (0x1E4D60) sets bit 29 by default, so a prim keeps a pixel size unless its window clears the bit. Check the flag before treating a stored size as virtual.
+
+Atlas art is authored for 1920 x 1080. A sprite's size is its atlas size in pixels times (W/1920, H/1080); the two factors are cached in prim +0xC / +0x10 at setup (0x420770, 0x427280 and 0x426480 set them on the sprite set at 0xC074C0), while positions stay virtual. The cached factors go stale after a live resolution change until the window is rebuilt. A few helpers use W/1920 on both axes, which keeps the art's aspect and follows the width only: the CMenuButton spin icon, the HUD party portraits, the mode-select glows and arrows (0x423B50, 0x423E10) and 0x20C850. On a non-16:9 screen those are proportionally too large or too small for the height; min(W/1920, H/1080) would keep them inside it.
+
+### Window placement
+
+Windows have no anchor fields. Every position is an absolute virtual constant in code, written in one of two ways:
+- the parent writes the child's origin field before opening it (CFormationSettingWindow +0x1198, CTacticsBonusInfoWindow +0xDD8, CBattleSkillInfoWindow +0x1A8, CCharacterInfoWin +0x108, Gauntlet keystone window +0x598, difficulty window +0x658, battlefield info window +0x1258, CWeaponInfoWin +0xB8 / +0xC8);
+- or the window's own vf8 or constructor writes it.
+
+vf11, called from vf2 every frame, lays out every element from that origin, so moving the origin field moves the whole window. A window's screen side is implied by its numbers only: the Select Stage panels all end at x 1190 (1280 - 90), and Formation Settings uses columns at x 96, 426, 886 and 970.
+
+The origin field differs per class; read it from the class's own vf11.
+
+| Class | Origin field |
+|---|---|
+| CGemWin, CWeaponLineupWin | +0x9C / +0xA0 |
+| CWeaponSellLineupWin | +0x98 / +0x9C |
+| CWeaponCatalogueWin, CMaterialInfoWin, CItemInfoWin, CWeaponFusionStepWin | +0xA0 / +0xA4 |
+| the select-number windows, CCharaStllWin | +0xA4 / +0xA8 |
+| COrbInfoWin, CNeedMaterialInfoWin, CAttributeExplainWin | +0xA8 / +0xAC |
+| CWeaponChooseWin family | +0x98 / +0x9C, set through 0x350580 (win, x, y), which also lays out its 9 buttons |
+| CCharacterInfoWin | +0x108 / +0x10C |
+| CGetWeaponInfoWin | +0xB8 / +0xBC |
+| CUnlimitedQuestInfoWindow, CBFLeaderSelectWindow, CBFFieldSelectWin, CBFFieldSelectNaviWin | +0x8F8, +0xF98, +0x3DAC0, +0x12760 |
+
+Some windows lay out in vf10 and leave vf11 empty (CCustomizeWinComment, CNetPlatformSelectWin, CNetDifficultySelectWin). The options pages, the Duel and online windows (except COnlineAccountWin +0x119C) and CKeyboardWin have no usable origin field and draw at absolute constants. The castle wrappers CWeaponShopWin, CRestaurantWin, CInGameStoreWin and CAngelWin have no prims; each holds its real menu at +0xC0 and shares vf5 0x464A20.
+
+A parent's write does not stick on windows that re-set their own origin every frame in vf11: CAllNeedMaterialInfoWin's four CMaterialInfoWin children (vf11 0x437990), CQuestRewardWindow (panel at (400,180), 344 x 236) and CBFLeaderSelectWindow. Moving these means changing the constants.
+
+Layouts that depend on the language index:
+
+| Window | Language 0, 2, 3 | Language 1 and above 3 |
+|---|---|---|
+| CWeaponShopChooseWin, the lot chooser | x 234 | x 258 / 274 |
+| Customize lists | 744 / 758 wide at x 261 / 268 | 1052 / 1066 wide at x 107 / 114 (both centred on 640) |
+| CWeaponFusionStepWin | linked | not linked |
+
+Pause history list x is 96 or 56, Gallery voice list x 76 or 60, and wallpaper icon x 910 or 914, by language. CNeedMaterialInfoWin rows also change with language. A placement table for these windows needs a language key.
+
+Helpers: 0x20A2F0 (set, prim, &size, &pos, frame) draws a 9-slice frame; with frame 1 the drawn rect is pos + (-7, -2) and size + (14, 10). 0x1ED8A0 (box, &pos, &size) places a system dialog with a fixed inner padding of 24. 0x200F30 draws a 9-slice of pixel prims mapped by W/1280 and H/720. 0x20C470 draws a band of height atlasH * H/1080. 0x20CFA0 and 0x20D170 draw a column header (rect 28 high, 20 x 20 icon).
 
 The per-character ASCII advance-width tables for text measuring are built by static initialisers before WinMain, scaled from the default resolution index 6 (1920). Non-ASCII glyphs are measured live.
 
@@ -82,6 +151,36 @@ A CListBase list holds item records in a per-frame arena and draws separate row 
 - Visible rows are CListLineCtrl objects (0x110 bytes) embedded in the window and chained at list+0x40. `0x1F2100` lays them out; `0x1F1AC0` draws them between two clip prims.
 
 Template lists (CListTmpl, used by the Promote and Upgrade Stone windows) and a few tab classes have their own vf1 and do not use the arena.
+
+List placement. 0x1F3F70 (list, x, y) stores the CListBase origin at list+0x120 / +0x124. The drawn top-left is list+0x50 = x + left pad and +0x54 = y + top pad + header height. Row pitch is line height plus the spacing at +0x60, and each list clips to its own CPrimScissor members. 0x1F3AF0 draws the frame (the frame object sits at list+0x138).
+
+| CListBase field | Meaning |
+|---|---|
+| +0x120 / +0x124 | origin (x, y) |
+| +0x128 | top pad |
+| +0x12C | left pad |
+| +0x130 | third pad (right) |
+| +0x134 | bottom pad |
+| +0x378 | fixed-frame flag: when non-zero the frame uses the size at +0x37C / +0x380 instead of content + pads |
+| +0x368 / +0x36C | a second flag and point pair, used by CLevelUpWin, CBriBondPanelListWin and CMBPanelListWin |
+
+Shop lists use pads 6 / 36 / 36 (officer lists) or 42 / 36 / 36 (item lists). What sets the +0x378 byte was not found.
+
+**Unproven:** that +0x130 is the right pad, and what the +0x368 / +0x36C pair does (CMBPanelListWin holds (1165, 173) there; the likely use is a scroll-bar anchor). A read-or-write watch on the pair with the party-invite screen open would settle it.
+
+Template grid lists (0x21AF40) read a layout record L at list+8 and put the origin at list+0x40:
+
+| L field | Meaning |
+|---|---|
+| +0x00 | frame size (output) |
+| +0x08 | tab bar offset |
+| +0x10 | pad left / top |
+| +0x18 | cell w, h |
+| +0x20 | gap x, y |
+| +0x28 | pad right / bottom |
+| +0x30 / +0x34 | columns / rows |
+
+Frame width = cols x cellW + padL + (cols - 1) x gapX + padR, and the height likewise; row pitch = cell + gap. Example: the quest list (CQuestListWindow) uses tab (275, 22), pad (36, 74), cell (476, 44), gap (0, 6), pad (36, 12), 1 column x 8 rows, giving a 548 x 480 frame.
 
 ## Battle HUD
 
@@ -104,6 +203,20 @@ Battle setup (0x1BD100) builds the HUD set by mode: one 0x3410-byte object per p
 
 The two message windows (0x9BD8 bytes each) are laid out every frame from the live resolution, with three text layouts by language. Overhead and target name labels hold at most 12 two-byte glyphs or 21 Latin bytes.
 
+### HUD panel anchors
+
+HUD panel positions are baked into each panel's setup code, in 1280 x 720 units. The panel objects are reached through pointers at the RVAs named below. "Split" is the two-player split screen, with p the player (0 or 1).
+
+| Panel | Code | Anchor |
+|---|---|---|
+| Gauntlet party panel (0xBC2C48) | setup 0x184970 | member base table 0xAE3600: (92, 532) single player, (92, 226) split P1, (92, 538) split P2. Members are placed right to left at base.x + (4 - i) x pitch, pitch 72 single or 64 split. Team gauge base table 0xAE3630: (88, 644) / (88, 337) / (88, 649). The threshold marker x is scaled by 0.722, or 0.642 split |
+| K.O. counter (0xBC2C60) | 0x165FC0 | single player (1134, 596). Split: x 1003 (1134 in Gauntlet), y = 310p + 312 (310p + 322 in Gauntlet). Digit cell 48 x 64, scaled by W/1280 on both axes |
+| Feed panel (0xBC2C10) | | header (169, 272), or (169, 156) / (169, 466) split; lines from (213, 230), or y = 114 + 310p split. In Gauntlet the panel moves to the right side: header (1086, 565), lines (1134, 523) |
+| HUD minimap (holder 0xBC2C78) | | a 256 x 240 render target shown in a 208 x 208 frame prim (holder +0x98) at 0.8 scale |
+| Pause info map (CInfoMap, 0xBC2C88) | vf3 0x163600 (draw queue) | frame prim 416 x 416 at 0.8; runs only while the pause screen map is open |
+
+Pause info windows (CInfoMap set): history list at (96, 111) or (56, 111) by language, army list at (117, 111), win / lose panels at (852, 111 + 222i), 350 x 202.
+
 ## Main menus
 
 ### Base camp
@@ -111,6 +224,55 @@ The two message windows (0x9BD8 bytes each) are laid out every frame from the li
 CWBCastleFrame (0x212AF0 bytes, shared by Story and Gauntlet) is the "To camp" loading page shown on the way into camp, not the camp screen itself; a live Gauntlet run confirmed this. Its item arena holds 0x3000 records of 0x28 bytes. The conversation and event list is built from the camp tables (see file 15) and offers at most 5 entries. The officer lists of camp, battle prep and Gallery use the generic list widget with a 12-label tab strip: the 9 faction tabs, an unused slot, Favourite and Team. CTabBase has 28 label slots and the PC variant uses 20.
 
 A character's tab is the character master field at record +0x26 (GD+0x51766 + section x 0x628), value 0-8. Every reader treats 9 or more as "no tab"; character select drops that character entirely, and the Musou Battlefields officer list (0x37E5C0 builder, 0x1F00E0 add) turns -1 into a write far outside the list.
+
+### Battle Preparations and shared windows
+
+Formation Settings and the equipment screens live inside CBriefingWin (global pointer at 0xBC8118), not in CWBCastleFrame. Three callers build CBriefingWin: the CWBCastleFrame helper 0x456400 (Gauntlet camp), CFreeFrame vf12 (Free Mode) and 0x1BCEF0 (the pre-battle menu). The same window objects, at the same positions, serve all three. CTacticsSetWindow sits at CBriefingWin +0xEAB50 and again in CArmoryWin (constructor 0x360110).
+
+The castle shops are shared the same way. CWBCastleFrame (constructor 0x4558C0) holds CWeaponShopWin at +0x8D7D8, whose +0xC0 is CWeaponShopMenuWin; CFreeFrame holds the same CWeaponShopMenuWin at +0xB0298 with no wrapper, and the same vf8 runs, so every shop position applies in Free Mode too.
+
+| CWBCastleFrame offset | Window |
+|---|---|
+| +0x8D7D8 | CWeaponShopWin (menu at +0xC0) |
+| +0xDEB38 | CInGameStoreWin |
+| +0x14B640 | CRestaurantWin (CPartyMenuWin at +0xC0) |
+| +0x177128 / +0x177220 | CWBCastleEventWin / CWBCastleEnlivenWin |
+| +0x1772F8 | CAngelWin |
+| +0x180858 | CUnlimitedAutoSaveWin |
+| +0x18A7A8 | CBFFieldSelectMainWindow (Select Battlefield) |
+| +0x1DF510 | Select Stage |
+| +0x20D000 | CModelViewWindow |
+
+CWBCastleEventWin draws through the global CMessageWindow (0xBC9CB0, constructor 0x4E3450) and the castle help box. CWBCastleEnlivenWin draws no 2D UI: it reloads castle character models, so its effect is the 3D camp scene. CResumeWin belongs to the front-end mode select, not the battle pause menu.
+
+Sub-menu vf8 functions write the CCharacterInfoWin origin: (356, 146) in team and character select, (629, 146) in equip, (832, 105) in weapon, (725, 145) in item, (761, 243) in level-up, (656, 121) in tactics, (831, 243) in weapon fusion and (464, 146) in reset growth. Shop columns are fixed: officer list at x 62 (buy / sell) or 88 (fusion), item lists at x 49-80, centre panels at x 352-392, CGemWin top right near (947-997, 119-128), and the screen title at (87, 101) on every menu that has one.
+
+The Battle Preparations "Action" page (CBriActionWinPart1) reads its move descriptions from the names table; the three row bases and the section clamp are in [18-game-data-tables.md](18-game-data-tables.md#move-list-text).
+
+### Menu buttons and the shared slot table
+
+CMenuButton (vtable 0xAC2268, 0x230 bytes, constructor 0x1E5DD0) is linked into a CButtonManager (0x1E5650, add 0x1E5860) or a CMultiButtonManager (add 0x1E5BB0). The managers never position anything. A button's origin is +0x30 / +0x34 in virtual units. Its draw (vf3 0x1E5F30) puts the idle label at (x + 2, y); when focused, the glow sprite 0x1A2 at (x - 50, y - 28), the spinner at (x - 49, y - 20) and the label at (x, y - 9); a value text at (x + 395, y + 7), or two lines at (x + 395, y - 6 + 24i). The sprite records are at +0x48 (idle) and +0x50 (alt), sheet rows at +0x58, frame at +0x5C. Button size is (rec w - 4, rec h / rows) atlas pixels times (W/1920, H/1080), so the art scales in pixels while the origin stays virtual.
+
+Every menu that positions buttons from a table reads one .data table at 0xBA7200: 10 slots of (x, y) on a slight arc at a 49-50 unit pitch.
+
+| Slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| x | 117 | 120 | 121 | 122 | 123 | 122 | 121 | 121 | 118 | 115 |
+| y | 127 | 177 | 227 | 277 | 326 | 376 | 426 | 476 | 526 | 575 |
+
+Readers include the CBriefingWin menu, the shop (5 buttons), sell (3), alchemy (2), store (4) and fairy (2) menus, the options menu (8) and its pages, the Gallery menus, CFreeOnlineSelectWindow, CCustomizeWinEditDialogueMenu, CArmoryMenuWin, CBriOptionWin, CPadSelectWin, CSaveLoadWin and CResetGrowWin (2 each), and the Duel frames 0x3B4460 (5) and 0x3B5330 (2). The owner writes button +0x30 = slot at build time:
+
+| Owner | Buttons | Rule |
+|---|---|---|
+| CBriefingWin (buttons at +0x460, page builder 0x336CB0 from vf5) | 32 | visible buttons are compacted: the k-th visible button gets slot k. When the mode is not 8, the last visible button gets slot 9 (115, 575) |
+| CArmoryMenuWin (vf8 0x35FCD0) | 7 | same compaction, no last-slot rule |
+| CBriOptionWin (vf8 0x3221A0) | 5 | fixed slots 0-4, no compaction; button 4 shows only in modes 7, 8 and 15 |
+
+CBriefingWin button visibility is the byte at state 0xBC8120 +0x14 + i, filled by 0x3340F0 from the per-mode table at 0xACD5FC [mode x 32 + i], then adjusted by flag and save overrides; the mode is state +8. Each mode shows 1 to 11 buttons before the overrides. Button frame ids come from the table at 0xA90650. A menu has no origin field of its own, so moving one means changing the 10 slots (which moves every menu that reads them) or the owner's write.
+
+**Unproven:** that 0xBA7200 is static data. No code writer was found, and the live values were not compared with the image. One read of the table in a running game would settle it.
+
+CTacticsSettingMenuWindow (vtable 0xAD7120, built inline by 0x444940) has 3 CMenuButtons at +0xF8 and a manager at +0x98, but its vf6 / vf7 / vf8 are empty and no code adds the buttons or writes their +0x30: there is no caller, thunk, data pointer or vtable route to either add function. Its select handler 0x445B40 reads a focused index (0 tactics list, 1 edit formation, 2 skill settings) that can never be set. A live check agrees: the window never opens in the Gauntlet or pre-battle flow, and its button list head (+0xB0) is null.
 
 ### Character select
 
@@ -136,9 +298,46 @@ The Gallery menus open the officer menu, Move Test, model change, voice list, fa
 
 Gauntlet ("Unlimited") screens include the dungeon select, formation setting, tactics set and tactics list, keystones, summon and fairy menus. The tactics windows list tactic ids 0..0xFF (0xFD..0xFF are user tactics); `TacticsSet_AssignTactic` (0x4457B0) writes one of 3 saved slots at GD+0x36939E. Unlock state and party come from the Gauntlet progress block (see file 17).
 
+Key placements in 1280 x 720 units:
+
+| Screen | Placement |
+|---|---|
+| Select Stage | map centred on (640, 360), node pitch 100, scrolled every frame from map data (nodes leave the screen by design); the keystone, difficulty and battlefield info panels all end at x 1190 |
+| Formation Settings | CSetTacticsSkillWindow 268 x 164 at (86, 135); CTacticsSkillListWindow 601 x 416 at (361, 135); grid columns x 96 / 426 / 886 / 970 |
+| Officer lists | CMusouBushouListWin at (88, 119), frame 238 x 486; CBriBushouSelWin at (104, 160), frame 206 x 156 or 206 x 240, in party mode and (88, 119) in all-officers mode (picked by the parent's vf13) |
+| Loading page | progress bar (264, 572), 752 wide; scenario panel (109, 213), 440 x 217; officer panel (619, 213), 540 x 318; BGM list origin (176, 89); info panel (584, 415), 520 x 124; the embedded battlefield info window at (304, 100); backdrop in pixels (bit 30) |
+| Results | list origins (102, 136) items, (288, 150) field parts, (200, 124) missions, (236, 119) cards; voice panel (206, 219), 862 x 110; dialogs through 0x1ED8A0: bonus weapon (369, 288) 542 x 166, got weapon (634, 443) 542 x 142, bond list (495, 329) 542 x 112 |
+| Gauntlet relation list | origin (216, 144) |
+
+CUnlimitedMenu, CUnlimitedInterMission and CUnlimitedLoadMenu are development menus built from CTxtButton with fixed Shift-JIS labels; only CUnlimitedMenu sets positions, at (300, 100 + 50i).
+
 ### DLC store
 
 The in-game DLC list rows are CDLCListLine objects; their constructor is at 0x3E92B0.
+
+## Non-16:9 scaling bugs
+
+These sites scale a vertical quantity (a y position, a height or a dim rect) by the screen width. They show correctly at 16:9 only; at any other aspect they are misplaced or mis-sized. The correct vertical factor is H/720 for virtual units and H/1080 for atlas pixels.
+
+| Site (RVA) | Owner / caller | Scaled wrong | Correct |
+|---|---|---|---|
+| CPrimLine vf2 0x1FDE10 | every line prim, engine-wide | with bit 30 clear, x0, y0, x1, y1 all times W/1280, so line y and length are off | y x H/720 |
+| CAllNeedMaterialInfoWin vf11 0x437990, prim +0x8E8 | castle and Free alchemy "all needed materials" overlay | screen dim W x (W/1280) x 720, short of the full height on taller screens | W x H |
+| 0x441430, prim +0xA0 (rect +0xD8 / +0xE0) | CFormationSettingWindow vf11 0x4409F0, cell portrait | size (64 x W/1280, 40 x W/1280) | height 40 x H/720 |
+| CUnlimitedBtlTutorialWindow vf11 0x4524C0 | Gauntlet tutorial picture | size (512, 292) x W/1280 | height 292 x H/720 |
+| CBushouChangeWin vf11 0x3A68F0, band +0x14D0 | Duel preset officer change | band height atlasH x W/1280 | atlasH x H/1080 |
+| 0x1CD940 | HUD helper, from the per-panel HUD update 0x1E1A70 | pixel branch: centre y 330 x W/1280, half-size (128, 192) x W/1280 / 2, gauge y 40 x W/1280 (the other branch, 310n + 256, is unscaled) | x H/720 |
+| 0x1CE300 | HUD helper, from 0x1E2D40 / 0x1E3D60 | y 330 x W/1280; height 32 x W/1280 (and 32 x 0.75 x W/1280) | x H/720 |
+| 0x1CCA80 | HUD helper, called 4 times from `HelpPrompt_Draw` 0x1CC2A0 | y = input y x W/1280, plus 56 x W/1280 | x H/720 |
+| 0x1807B0 | HUD helper, from 0x1E1A70 | vertical offsets 50 x W/1280 and 310n x W/1280 | x H/720 |
+| 0x1693D0 | battle HUD element, from 0x1678F0 | vertical offset 48 x W/1280 | x H/720 |
+| CInfoMapArmyListWin vf10 0x15EE40 | pause map army list | a position pair with x and y both times W/1280 | y x H/720 |
+
+The backgrounds of the select-number windows (orb and material count) are sized W x (W x 720 / 1280) like the CAllNeedMaterialInfoWin dim. The CInfoMapArmyListWin row is likely rather than confirmed (see below). These sites were found by scanning every function that reads the width table with 1280 or 1920 and never calls the height getter (44 functions), then tracing each W-derived value into y slots.
+
+Checked and correct: COrochiWorldSubWin +0xB0 and CEditColorPartsSelectWindow +0x1E28 are CPrimStretch9 panels, which ignore bit 29 and scale. The CCardCheckLoadingWin and CCardCheckWin card views are bit-29 sprites whose stored pixel size, (280 x W/1280, 380 x H/720), is correct.
+
+**Unproven:** the role of the CInfoMapArmyListWin pair. 0x33F0 fills a .data metrics table at 0xC06AD0 (18, 7, 12, 20, 24, 23, 8, 13, 22, ...) with every value times W/1280, and whether any reader uses one vertically is not traced. The other scan hits (HUD and battle code at 0x2280-0xA230 and 0x156CE0-0x1CE300, text helpers 0x1E8330, 0x1E8DD0, 0x1E9D40) were checked by the data-flow pass only, not each read in full. A full read of each, or a capture at a 4:3 or 21:9 resolution, would settle them.
 
 ## Fixed list sizes
 
@@ -178,13 +377,18 @@ The in-game DLC list rows are CDLCListLine objects; their constructor is at 0x3E
 
 The 32 button ids: 0-3 D-pad, 4 Start, 5 Back, 6/7 L3/R3, 8/9 LB/RB, 10/11 A/B, 12/13 X/Y, 14/15 LT/RT, 16-19 left stick, 20-23 right stick, 24 special, 25-31 Duel / Gauntlet extras. `Input_SetLogical` passes ids 25-28 to the extra button word only in Duel (Mode byte +7 bit 0, mode bit 56) and ids 29-31 only in Gauntlet (mode bit 32), and drops them otherwise; mode bits 24 and 25 play no part. The digital stick deadzone is 7864. Menus swap A and B when option bit 5 at GD+0x5136C is set.
 
+Battle and menus use different confirm / cancel handling. The pad block (pointer at 0xBC9C98, 0x918 bytes, allocated at boot) holds the menu confirm and cancel masks at +0x908 (default 0x200000) and +0x90C (default 0x400000), and a menu-input byte at +0x915 (default 1). Map mode 2 (input +0x54658) picks its map from that byte through 0x283DA0. The main routine's state switch (0x1BFBF0) sets +0x915 = 1 when it moves from state 0 to state 1, 2, 3 or 6. The event main routine's state switch (0x2D3ED0) sets it to 0 when it starts the battle runtime (state 2 to 0) and on 1 to 0, and back to 1 on 0 to 1. The event-scene skip prompt and the camp view reset (0x45A6C0) clear it; the Gallery move test clears it while open and sets it on close.
+
+**Unproven:** whether the option-bit-5 swap is applied through the +0x908 / +0x90C masks or tested by each menu. Reading every reader of GD+0x5136C bit 5 would settle it.
+
 The fixed keyboard map: Arrows D-pad, Space Start, Delete Back, Q / E LB / RB, Esc id 10, Enter id 11, J / K X / Y, WASD left stick, G / H and Y / B right stick. Mouse movement drives the right stick with gain (sens x 0x400 + 0x200) / 16. In Duel and Gauntlet menus a click is B. The custom maps are saved in inputmap0.dat and inputmap1.dat (0xC0 bytes each; reset to defaults when the size differs). inputmapN.dat is player slot N's map (writer 0x282A50, reader 0x282970, buffer input +0x18 + N x 8). The keyboard binding readers (0x281A20, 0x281B90, 0x282260, 0x2823E0) always use slot 0, so inputmap0.dat also holds the keyboard layout.
 
 Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpPrompt_Draw` (0x1CC2A0) maps each bound key to an icon through a 256-pair table; with a pad it reads the player's controller block at GD+0x51374 + p x 0x68. The tab-switch icons use textures 499 / 500 with a pad.
 
 ## Unknown / unproven
 
-- Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode. Gauntlet is now seen live: the battle HUD shows the minimap, three tactic icons, five party portraits with tactic labels, the Miasma level and the K.O. count. Which sub-panel draws each part, and the Duel HUD, are still open. The pause screen map is a separate object: 0x163600 draws a CInfoMap held at [exe+0xBC2C88], 416 x 416. The battle minimap frame is 208 x 208 at 0.8 scale; its screen position is not found yet. The sub-panels at 2bf0, 2c00 and 2c48 have been dumped live and need the CPrimSprt field layout to read.
+- Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode. Gauntlet is now seen live: the battle HUD shows the minimap, three tactic icons, five party portraits with tactic labels, the Miasma level and the K.O. count. Which sub-panel draws each part, and the Duel HUD, are still open. The HUD minimap's screen position (see HUD panel anchors), the status panel rects (0xBC2BF0 / 0xBC2C00, whose update path was not reached) and the CMessageWindow prim rects (built from layout data in its constructor 0x4E3450) are also open. The status and party panels have been dumped live; reading the dumps needs the CPrimSprt field layout.
+- Placement gaps: the CCheckBondListWin list y, the Gauntlet bond / material grid origins, the CWeaponFusionStepWin origin (vf8 writes 0, 0 and no other writer was found), and the pad values of CBriWeaponSelWin / CBriItemSelWin. A read of each live window would settle them; the result screens need a battle win. Some sizes depend on data and have no fixed value: the CSlotList2 slot panel height (slot count), the CTacticsInfoWindow rows (tactic id) and the Select Stage nodes (map data).
 - **Partly settled:** a cold boot at 1280x720 scales the pre-battle text correctly. The battle message window was not captured.
 - **Settled:** HUD bit 8 is the button-mash meter, and message 0xA4 draws the beam prompt.
 - **Partly settled:** scene 6 was never requested in any check (CMainRoutine +8 seen as 0, 1, 3 and 0x200000000). A request would still have no dispatcher case.

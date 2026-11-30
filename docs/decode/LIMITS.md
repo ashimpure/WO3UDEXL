@@ -268,6 +268,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | UI | suspended teams on Resume card | 2 | ModeSelWin_Open 0x422660 | 3-13 overwrite window fields |
 | UI | message window text | 0xA0 / 0x200 bytes | Msg_PrepareText 0x2E6CD0 | truncated |
 | UI | overhead name label | 12 two-byte glyphs or 21 Latin bytes | 0x1EADA0 |  |
+| UI | menu-button slots | 10 (x, y) slots shared by every table-driven menu | slot table 0xBA7200; CBriefingWin page builder 0x336CB0 | menus have no origin field of their own; editing a slot moves every menu that reads it |
+| UI | move-list section | below 0x96 (150) | 0x311700 (`cmp eax, 0x95`) | section clamped to -1: blank rows and another character's move text |
 | save | character records in SAVEDATA.BIN | 150 | Save_Serialize 0x2488F0 | no room |
 | save | rejected character record | first one | 0x258CA0 | every later record left zeroed |
 | save | weapons in SAVEDATA.BIN | 145 x 16 | 0x26C8C0 | no room |
@@ -354,7 +356,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | resolution | stored registry index | 0..8 | 0x27AB60 | value above 8 becomes 6 |
 | resolution | fullscreen size | exact table size the monitor can show | 0x27A570 | other sizes refused at boot |
 | resolution | display-mode search | adapter 0, output 0 only | 0x278B40 (DXGI_FindDisplayMode) | other monitors and GPUs not checked |
-| resolution | 2D virtual space | 1280 x 720 | 0x1E6D90 (2D flush) | UI stretches to any aspect |
+| resolution | 2D virtual space | 1280 x 720 | 0x1E6D90 (2D flush); sprite draw 0x1FC460 | UI stretches to any aspect; sites that scale y by W/1280 (CPrimLine vf2 0x1FDE10 and the others in 16-ui-and-menus.md) are misplaced away from 16:9 |
 | resolution | effect-layer view aspect | 16:9, baked at battle start | Fx_BattleStart 0x295550, 0x4FE805 | effects drawn through the four fixed views stretch on 21:9 and other non-16:9 screens |
 | resolution | swap-chain MSAA index | 0..2 | 0x53D590 (SwapChain_Create) | index 3 gives 0 samples and CreateSwapChain fails |
 | scenarios | scenario ids | 410 (0x19A) | Story_PostBattle 0x417340 | stage clear table and event block B end |
