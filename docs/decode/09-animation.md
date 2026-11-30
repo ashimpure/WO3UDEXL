@@ -47,7 +47,7 @@ Attack record (Motion_GetAttackRecord 0xD960):
 | +0x0F | cancel frame for the buffered follow-up (0x74740) |
 | +0x10 / +0x21 | hit shape kind, channel A / B (see 13-battle-and-hits.md) |
 | +0x17 | damage scale |
-| +0x18 / +0x28 | guard reaction index into the u16 table at 0xA5BEB0 |
+| +0x18 / +0x28 | guard reaction index into the u16 table at 0xA5BEB0 (20 rows of 0x61; live memory matches the file image) |
 | +0x19 / +0x29 | guard push speed (0xCC150) |
 | +0x1A / +0x2A | grounded reaction motion |
 | +0x1E, +0x20, s16 +0x22 / +0x2E, +0x34, s16 +0x36 | airborne and landed reaction and knockback set, used when unit +0x148 bit 8 is set (0xE010, 0xCDBE0) |

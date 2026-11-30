@@ -61,6 +61,7 @@ The game-data constructor (0x2466E0) gives each block a class: CAllUnitTypeData 
 2206 (0x89E) rows. In memory: GD+0x19DC0, 0x30 bytes per row. The file row is 40 bytes laid out by the XL types as 17 x u16, 3 x u8, u16, u8. The title scene re-initialises all 0x89E records on every visit (0x26B2F0).
 
 - Rows 0-144 are the playable characters in section order (136-144 are the later additions, Xu Shu to Sophitia).
+- In battle, rows 136-144 run as sections 200-208, not 136-144. Row 136 reads 136, 3, 171, 230, 200. PlayMode +8 holds the select id (136) while the unit's +0x50 holds 200. A tool that guards or picks a DLC officer in battle must use 200 + (row - 136). Measured live on 29 Nov.
 - Fields include name, voice, model, moveset, life, parameters, jump, speed, behaviour level, weapon (a weapon-table row) and costume. Model and moveset are independent fields; 15 stock characters use another model's moveset.
 - Officer tests treat unit types below 0x60E as officers; generic officers are ids 150..0x60D.
 

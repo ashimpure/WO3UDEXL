@@ -215,7 +215,7 @@ A third pass closed the rest that static reading can reach:
 - GTSO +0x40, when non-zero, makes 0x291050 pick three random living officers near the camera and spawn stage effect 0x670 at bone 0x71 (likely the head).
 - Link-table byte 3 is unused (all 8 readers touch bytes 0-2 only); 6601 point-emitter bytes +5..+7 are padding and line-emitter +9 is unread.
 
-Two reads need the running game: the binder at render context +0x15B0 that consumes the KFTK material records and sub-batch +2..+7, and the readers of the four grass vectors.
+Both were settled live on 29 Nov. The terrain binder is embedded at +0x15A0 of CShaderDecorator<CBlendMapTerrainShader_Old> (vtable 0xADC9B8); the slots that read the material records are +0x20, +0x30 and +0x38 (0x4DDEA0, 0x4DD750, 0x4DD630). Grass vectors 1 and 2 are read every frame by 0x50B8A0, vector 3 by 0xE77F0, and vector 4 is never read, so a stage can leave it at any value.
 
 Corrections to the loader picture:
 

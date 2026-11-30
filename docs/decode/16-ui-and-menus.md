@@ -184,7 +184,7 @@ Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpProm
 
 ## Unknown / unproven
 
-- Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode. Gauntlet is now seen live: the battle HUD shows the minimap, three tactic icons, five party portraits with tactic labels, the Miasma level and the K.O. count. Which sub-panel draws each part, and the Duel HUD, are still open.
+- Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode. Gauntlet is now seen live: the battle HUD shows the minimap, three tactic icons, five party portraits with tactic labels, the Miasma level and the K.O. count. Which sub-panel draws each part, and the Duel HUD, are still open. The pause screen map is a separate object: 0x163600 draws a CInfoMap held at [exe+0xBC2C88], 416 x 416. The battle minimap frame is 208 x 208 at 0.8 scale; its screen position is not found yet. The sub-panels at 2bf0, 2c00 and 2c48 have been dumped live and need the CPrimSprt field layout to read.
 - **Partly settled:** a cold boot at 1280x720 scales the pre-battle text correctly. The battle message window was not captured.
 - **Settled:** HUD bit 8 is the button-mash meter, and message 0xA4 draws the beam prompt.
 - **Partly settled:** scene 6 was never requested in any check (CMainRoutine +8 seen as 0, 1, 3 and 0x200000000). A request would still have no dispatcher case.
