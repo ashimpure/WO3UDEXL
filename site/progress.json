@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-28",
+  "asOf": "2026-11-30",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -41,7 +41,7 @@
           "progress": 60,
           "summary": "Playable in testing with his Samurai Warriors 3 model, katanas, moves and musou. His button inputs follow Samurai Warriors 3, and his effects are being worked on.",
           "activity": "Working on his Samurai Warriors 3 effects.",
-          "description": "Takamaru is ported from Samurai Warriors 3 into his own character slot and is in game in testing. He has his own model, character select art and katanas, named as in Samurai Warriors 3. His moveset and musou use the same button inputs as in Samurai Warriors 3, along with his invisibility Special Skill. His Samurai Warriors 3 effects are being worked on. Computer-controlled Takamaru uses his moves too. He has his own voice set, no longer shared with Nobuyuki, and his own faces in the Emotion Chart and battle messages, plus his picture in the lottery.",
+          "description": "Takamaru is ported from Samurai Warriors 3 into his own character slot and is in game in testing. He has his own model, character select art and katanas, named as in Samurai Warriors 3. His moveset and musou use the same button inputs as in Samurai Warriors 3, along with his invisibility Special Skill. His Samurai Warriors 3 effects are being worked on. Computer-controlled Takamaru uses his moves too. He has his own voice set, no longer shared with Nobuyuki, and his own faces in the Emotion Chart and battle messages, plus his picture in the lottery. His attack shouts now come from Samurai Warriors 3.",
           "substreams": [],
           "screenshots": [
             {
@@ -1141,7 +1141,7 @@
       "progress": 75,
       "summary": "Filmic colour, ambient occlusion, sharper textures, softer character shadows and skin, water reflections, and metal armour that reflects its surroundings.",
       "activity": "Trying the new HD stage textures, bounce lighting and better hair and eye shading.",
-      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: brief screen flashes during camera pans, a rare one-frame darkening of the screen, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next.",
+      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: a rare hang while a battle loads, slowdown on the Gauntlet DLC stage, brief screen flashes during camera pans, a rare one-frame darkening of the screen, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next.",
       "substreams": [],
       "screenshots": [
         {
@@ -1262,10 +1262,10 @@
       "title": "Ultrawide screens",
       "area": "Display",
       "state": "ready-to-test",
-      "progress": 80,
-      "summary": "Menus, movies and loading screens now fit 21:9 and 32:9 screens, and the game starts at the chosen ultrawide resolution.",
+      "progress": 85,
+      "summary": "Menus, movies, loading screens and the battle HUD fit 21:9 and 32:9 screens, with no black bars in borderless or fullscreen mode.",
       "activity": "Ultrawide support is ready for a full play-through.",
-      "description": "Support for 21:9 and 32:9 displays. Menus and Officer Select sit in the centre of the screen, movies and loading screens keep their shape with borders at the sides, and the game starts at the ultrawide resolution you last chose. A full play-through is next. An option to fill an ultrawide screen in borderless or fullscreen mode, with no black bars, is in testing.",
+      "description": "Support for 21:9 and 32:9 displays. Menus and Officer Select sit in the centre of the screen, movies and loading screens keep their shape with borders at the sides, and the game starts at the ultrawide resolution you last chose. A full play-through is next. In borderless and fullscreen mode the game now fills an ultrawide screen with no black bars, by default. The battle HUD sits at the screen edges, name tags keep their shape, menu art fills the screen, and the Gauntlet HUD is fixed.",
       "substreams": [],
       "screenshots": [
         {
@@ -1283,7 +1283,7 @@
       "progress": 90,
       "summary": "Battles can now hold up to 1,000 characters instead of 180. The busiest stage reached 999, all armed, with no slowdown.",
       "activity": "Raising the number of characters drawn at once in the biggest battles.",
-      "description": "The game normally limits a battle to 180 characters, so soldiers disappear and reappear as others spawn. The limit is now 1,000, and the busiest stage reached 999 characters, all armed, with no slowdown. Characters are also drawn further away. Crashes found in the busiest battles have been fixed, and musou close-ups now show in big battles. Gameplay testing comes later. In very large battles, an officer you switch to no longer turns invisible. Short freezes in battle when the PC's drive is busy are fixed.",
+      "description": "The game normally limits a battle to 180 characters, so soldiers disappear and reappear as others spawn. The limit is now 1,000, and the busiest stage reached 999 characters, all armed, with no slowdown. Characters are also drawn further away. Crashes found in the busiest battles have been fixed, and musou close-ups now show in big battles. Gameplay testing comes later. In very large battles, an officer you switch to no longer turns invisible. Short freezes in battle when the PC's drive is busy are fixed. Overhead health bars now show for up to 1,000 characters instead of 180, battles hold up to 122 items instead of 42, party weapons no longer flicker out, characters no longer vanish in long busy battles, and a crash at the Gauntlet camp is fixed.",
       "substreams": [],
       "screenshots": [
         {
@@ -1326,11 +1326,11 @@
       "id": "more-battles",
       "title": "New stages",
       "area": "Battle content",
-      "state": "planning",
+      "state": "in-progress",
       "progress": 5,
-      "summary": "New stages and stages from other games are planned. None chosen yet.",
-      "activity": "New stages are planned.",
-      "description": "New stages and stages brought over from other games. None have been chosen yet.",
+      "summary": "The game's stage files are decoded and can be rebuilt exactly. No new stages chosen yet.",
+      "activity": "Mapping how the game's stages are built.",
+      "description": "New stages and stages brought over from other games. The game's own stage files are decoded and every stock map can be rebuilt exactly, the first step towards adding new ones. None have been chosen yet.",
       "substreams": [],
       "screenshots": []
     },
@@ -1360,6 +1360,41 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-11-30",
+      "title": "Characters stay in view",
+      "detail": "In long, busy battles, characters no longer vanish from view."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Gauntlet and loading fixes",
+      "detail": "The Gauntlet DLC stage no longer slows down, and a rare hang while a battle loads is fixed."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Takamaru's battle shouts",
+      "detail": "Takamaru's attack shouts now come from Samurai Warriors 3."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "More in the biggest battles",
+      "detail": "Overhead health bars now show for up to 1,000 characters instead of 180, battles hold up to 122 items instead of 42, party weapons no longer flicker out, and a crash at the Gauntlet camp is fixed."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Stage files decoded",
+      "detail": "The game's stage files are decoded, and every stock map can be rebuilt exactly. This is the first step towards new stages."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Nobuyuki's effects clash fixed",
+      "detail": "Some of Nobuyuki's effects replaced effects the game already uses. They now have their own place."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Ultrawide by default",
+      "detail": "On ultrawide screens the game now fills the screen with no black bars, the battle HUD sits at the screen edges, name tags keep their shape and the Gauntlet HUD is fixed."
+    },
     {
       "date": "2026-11-27",
       "title": "More of the game mapped",
