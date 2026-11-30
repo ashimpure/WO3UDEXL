@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091427">
+  <meta name="description" content="How the Warriors Orochi 3 Ultimate PC engine works, written for modders.">
+  <title>WO3U Xtreme Legends: engine decode reference</title>
+  <link rel="stylesheet" href="map.css?v=7">
+</head>
+<body>
+  <header class="masthead">
+    <a class="masthead-brand" href="index.html">
+      <img src="assets/wo3u-xl-logo-trim.png" alt="Warriors Orochi 3 Ultimate Xtreme Legends">
+      <span class="masthead-title">Engine decode</span>
+    </a>
+    <nav class="masthead-nav" aria-label="Site">
+      <a href="index.html">Progress</a>
+      <a href="decode.html">Decode</a>
+      <a href="https://github.com/ashimpure/WO3UDEXL">GitHub</a>
+      <a href="https://discord.com/channels/606031682708963328/1555967493070393426">Discussion</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="map-head" aria-labelledby="title">
+      <div>
+        <h1 id="title">How the engine works</h1>
+        <p>A reference to the Warriors Orochi 3 Ultimate PC engine, written for modders. It comes from a full read of the game executable. Each page covers one system: what the engine does, the functions and data layouts involved, the file formats it reads, the limits that crash or corrupt the game when content goes past them, and what is still unknown.</p>
+        <p>Everything was checked in WO3U PC (the Steam release). Addresses are offsets from the start of the loaded exe.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="pages-title">
+      <h2 id="pages-title">Pages</h2>
+      <ul class="stations">
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/README.md">Start here</a><p>How to read the addresses, and the crash rules modders hit most often.</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/01-engine-and-threads.md">01. Engine, boot order, threads and memory</a><p>Exe layout, boot order, main loop and frame timing, threads, heaps and arenas, C runtime behaviour</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/02-archives-and-files.md">02. Archives and file loading</a><p>LINKFILE / LINKIDX archives, file ids, compressed entries, file threads and caches, loaders that trust sizes</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/03-copy-protection.md">03. Copy protection (SteamStub)</a><p>The SteamStub section, what runs before game code, what makes the game close itself</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/04-online.md">04. Online layers</a><p>Steam glue, the ktol online library, TUS storage, UGC, leaderboards</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/05-rendering-and-shaders.md">05. Rendering and shaders</a><p>Direct3D 11 device, render command buffer, draw lists and culling, shaders, post effects, shadows, sky and grass, resolution</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/06-textures-g1t.md">06. Textures and the G1T format</a><p>The G1T texture container, formats, mips, texture binding</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/07-models-g1m.md">07. Models (G1M): loading, skeleton, geometry, skinning and limits</a><p>G1M chunks, skeletons, geometry, skinning, LOD, model pools</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/08-cloth-physics.md">08. Cloth and soft-body physics: NUNO1-5, NUNV, NUNS</a><p>NUNO1-5, NUNV, NUNS, HAIR and SOFT chunks, the cloth solvers</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/09-animation.md">09. Animation: motion files, pose queues, sampling, foot IK and per-frame pose memory</a><p>Motion files, pose queues, sampling, blends, foot IK, per-frame pose memory</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/10-effects-g1fx.md">10. Effects: G1FX packs, emitters and the effect manager</a><p>G1FX packs, emitters, operators, curves, shapes, trails, the effect manager</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/11-sound.md">11. Sound: KTSL2, KWB2 banks, voices and streams</a><p>KTSL2, KWB2 banks, voices, streams (Ogg, KOVS, RIFF, KTAC), codecs, mixer</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/12-units-and-ai.md">12. Units and AI</a><p>Actor slots and pools, unit types and officer sections, squads and tactics, unit AI, spatial grid, spawning, mounts</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/13-battle-and-hits.md">13. Battle and hits</a><p>Hit detection, damage, bullets, reactions, musou, EXP and drops, battle camera</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/14-stages-and-collision.md">14. Stages and collision</a><p>Stage files, map header, collision and physics queries, terrain, grass, area hazards, minimap</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/15-scripts-and-events.md">15. Scripts, events and story flow</a><p>Battle trigger scripts, scenario packs, event scenes and movies, story flow</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/16-ui-and-menus.md">16. UI, menus, HUD and input</a><p>2D UI framework, front-end flow, HUD, menus, list caps, input</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/17-save-data.md">17. Save data</a><p>SAVEDATA.BIN layout, serializer, commit and rollback, suspend data, old-format import</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/18-game-data-tables.md">18. Game data tables</a><p>The game-data pack, unit table, character and weapon tables, tactics, growth, recipes, bonds</p></li>
+        <li><a href="https://github.com/ashimpure/WO3UDEXL/blob/main/docs/decode/LIMITS.md">Engine limits table</a><p>Every hard limit from the pages above in one table, with addresses</p></li>
+      </ul>
+    </section>
+
+    <p class="fine">Items marked Unproven are readings a full trace has not settled yet. Corrections are welcome on <a href="https://github.com/ashimpure/WO3UDEXL/issues">GitHub</a>.</p>
+  </main>
+</body>
+</html>

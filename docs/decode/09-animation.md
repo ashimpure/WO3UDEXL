@@ -1,0 +1,223 @@
+# Animation: motion files, pose queues, sampling, foot IK and per-frame pose memory
+
+This file covers how the engine stores and loads motions, how each model's pose is built every frame (the pose command queues and their 192-joint scratch), how blends and root motion work, the player foot IK, and the per-frame memory that posed models draw from. Checked in WO3U PC (Steam, current build). Addresses are RVAs (offsets from the start of the loaded exe), read from the unpacked image.
+
+How to carry motions over from another game (keeping joint rotations, rescaling hip travel, weapon helper bones) is in [CHARACTER_PORTING.md](../../CHARACTER_PORTING.md). Skeleton parsing and bone ids are in [07-models-g1m.md](07-models-g1m.md).
+
+## Motion files
+
+### Motion packs
+
+A character's moveset lives in motion packs. A pack starts with a u32 item count and u32 item sizes, padded to 16 bytes, then the items:
+
+| Item | Content |
+|---|---|
+| 0 | action records, 64 bytes each, index = action id |
+| 1 | attack records, 96 bytes each |
+| 2 | per-attack bullet trigger list, 16-byte records (0xD73E0) |
+| 3 | motion bundle |
+| 4 | weapon motions (used by the action record's weapon motion slot) |
+
+The motion bundle holds a u32 slot count and a u32 G1A size per slot (0 = empty slot), padded to 16 bytes, then the G1A files in slot order. The pack loader is at 0xC54D0. An action record names its body motion by slot (u32 at +8) and its weapon motion by slot (u16 at +0x18). Slot 0x1FF (511) means none; for the weapon that leaves the weapon in its bind pose.
+
+### Action and attack record fields
+
+The loader (0xC54D0 / 0xC38B0) converts each 64-byte file action record into a 0x50-byte record in memory; file bytes +0x2F and +0x34..+0x3F are never copied. 63 of the 64 action bytes have a known reader (only +0x11 has none), 92 of the 96 attack bytes, and all 16 bytes of the item 2 records. 1,006 stock packs exist, 331 of them distinct; pack 7112 is stored big-endian and the PC loader reads it as garbage.
+
+Action record:
+
+| Offset | Meaning |
+|---|---|
+| +0x08 | body motion slot (u32) |
+| +0x0C | next action, played when the motion ends (Unit_PickNextAction 0x25BA0); next = self loops up to the repeat limit |
+| +0x12 / +0x13, +0x1C / +0x1D | weapon-part hide window for hand 0 / hand 1, end then start (reader 0x2F2F0); the window is [start - 8, end], end 0xFF = the motion's end, and action flag bits 44 / 45 invert it |
+| +0x14 / +0x18 | weapon motion slots (0x1FF = none) |
+| +0x1E / +0x22 / +0x24 / +0x26 | four sound or effect cue ids, with frames at +0x20 / +0x21 / +0x28 / +0x29 (UnitSound_Tick 0x6C950) |
+| +0x2D | camera mode |
+| +0x2E | repeat limit |
+
+Attack record (Motion_GetAttackRecord 0xD960):
+
+| Offset | Meaning |
+|---|---|
+| s16 +0x08 | sign marks a buffered combo row (Y picker); 1 = X / 2 = Y on link rows 0x172-0x17F |
+| +0x0A | from: the row is offered while the current action equals it (0xFFFE and 511 never match) |
+| +0x0C | the action the target plays when paired or grabbed (Paired_Start 0x80240) |
+| +0x0E | start-frame cap when the row begins with a target search |
+| +0x0F | cancel frame for the buffered follow-up (0x74740) |
+| +0x10 / +0x21 | hit shape kind, channel A / B (see 13-battle-and-hits.md) |
+| +0x17 | damage scale |
+| +0x18 / +0x28 | guard reaction index into the u16 table at 0xA5BEB0 (20 rows of 0x61; live memory matches the file image) |
+| +0x19 / +0x29 | guard push speed (0xCC150) |
+| +0x1A / +0x2A | grounded reaction motion |
+| +0x1E, +0x20, s16 +0x22 / +0x2E, +0x34, s16 +0x36 | airborne and landed reaction and knockback set, used when unit +0x148 bit 8 is set (0xE010, 0xCDBE0) |
+| +0x46 / +0x47 | voice line and its frame (see 11-sound.md) |
+| +0x48 / +0x49 | map-object hit sound gate (0xD4FF0, then 0x28A200) |
+| flag bits 30 / 31 | guard break for channel A / B (the guarded hit plays action 0x54) |
+
+Chaining: X runs 0x7F7C0, which scans attack rows 128-218, and Y runs 0x7F8C0, which scans 224-319 and 369-379. A row matches on its from field plus its gates (tier +0x4E, unit type +0x54, and +0x55 event 0x26 with status 4), and the first match in scan order wins. Action flag bit 0 makes an action cancellable, bit 13 marks it airborne (X then starts row 158 instead of the ground pickers), bit 17 is the mounted chain and bits 12 / 10 pick an alternate combo branch; attack bit 2 makes the search key the current attack's own from, bit 20 accepts Y during the attack and bits 12 / 21 mark link rows. Code starts some rows by literal id: 158 (jump attack), 171-173 (switch-in attacks), 148 (dash), 224, 234 and 360. The stock jump-X loop (158 -> 159 -> 159, X restarting 158, landing to 160) is driven by code; both rows carry from = 511.
+
+Item 2 trigger kinds index the same table as the shape kind (0xA5B6F0): 0-7 hand part points, 8-35 body bones, 36-75 part bones, 80-88 the carried model; +0x0A is the repeat interval. Attack bytes +0x42, +0x4A, +0x53 and +0x58 are still unread, and 9 action and 45 attack flag bits are unnamed. Action rows 59-66 are built at run time and look like four knocked-down variants with their get-ups; who requests them is not yet traced.
+
+The motion cartridge entries are u16 with 0x1FF as the empty marker, so a pack with more than 511 entries breaks.
+
+### G1A
+
+WO3U reads G1A version 0042. Times are in seconds, rotations are quaternions. Musou camera clips use the same container: version 0042, type 0x0101, one track with opcode 0x66 (9 cubic-spline components: camera position, look-at target, roll, field of view and a weight).
+
+Camera clips from Samurai Warriors 4 (checked in Samurai Warriors 4 data) use the identical format, so they load as they are.
+
+### Motion ids and slots
+
+The motion pack manager (`CMotionCartridgeDataMgr`, vf1 at 0xC53A0) places motion id m (archive entry 6783 + m) by range:
+
+| Motion ids | Where |
+|---|---|
+| 0-624 and 635-924 | pooled slots of 0x70 bytes, first free slot |
+| 925-1011 | one fixed shared slot |
+| 625-634 and 1012 up | array at +0x90, index m - 625, no bound check seen |
+
+Every archive id from 6783 to 8382 (motion ids 0 to 1599) holds a stock pack, so there is no free range inside 0-1599. The resource table holds at most 96 motion cartridges at once and drops requests past that.
+
+### Motion memory and compaction
+
+World set-up builds a motion allocator at world +0x268. It takes all of its parent allocator's free space minus 0x47FF1 bytes as one block, with 120 entity slots (0x60 bytes) and 120 block records (0x20 bytes: data pointer, id with -1 = free, start, size). When all 120 records are in use, a unit that needs a new pack waits to spawn.
+
+Freeing a block (0xC65E0) sets a "needs compaction" bit. MotionPool_Compact (0xC6650) then moves up to three used blocks down per call, fixes each block's internal pointers by the move distance, merges free neighbours, and calls the world's relocation callback (World_RelocateMotion, 0xC50F0). That callback walks every place that can hold a pointer into the moved range (the unit list, 392 records of 0x130 bytes, groups of 0x490-byte records and more) and adds the distance. Any code that keeps a pointer into motion data across frames must read it again after a compaction.
+
+Before a unit spawns, Spawn_ResourcesReady (0x5BAC0) asks the motion slot tables at world +0x1B0 (0xC62E0) whether the unit's motion set fits. Those tables are fixed lists of 612 entries x 0x18 bytes, set up by 0xC41B0.
+
+## Timing
+
+Actions run on a 60 Hz clock: the unit's current motion frame is unit +0x78 and its end frame +0x7C. Samurai Warriors 4 uses the same 60 Hz action clock, so frame counts carry over one for one (checked in both games). When the engine samples a motion it divides the frame by 60.0, the float at RVA 0xADFCB8 (bytes 00 00 70 42; 82 code sites read it), to get seconds. Every pose writer does this, the animal and vehicle writer (0x24430) included: it loads the constant at 0x24463, 0x24671 and 0x248AD and divides at 0x24511, 0x24595, 0x245FA and 0x24BF0. The 0.5 it multiplies by at 0x248BE scales unit +0xD8. A motion header whose +0xD low nibble is 1 stores its length in seconds, and the engine multiplies it by 60.
+
+## Building a pose: commands and ops
+
+Each frame, every model with a pose source adds one record to a pose command queue, and its model object writes the ops for that record. The ops are byte codes with 16-byte argument records:
+
+| Op | Meaning | Written by |
+|---|---|---|
+| 0x17 | sample a motion at a time into the pose | model objects, animals |
+| 0x14 | blend-sample a motion with a weight (24 bytes) | model objects (0x467F3..0x469ED) |
+| 3 | two-motion blend into pose buffer A (payload 0x20: two pointers, three floats), body 0x4EEFF0 | |
+| 0x16 | sample into pose buffer B (payload 0x18: two pointers, two floats), body 0x4EFA90 | |
+| 0x15 | sample into pose buffer B (payload 0x10: one pointer, two floats), body 0x4EFCA0 | |
+| 0x13, 0x1A | blend steps (0x1A takes a pointer to a saved pose) | animals and vehicles |
+| 0x12, 0x1C | copy joint transforms between the scratch and a caller buffer | per-frame emitters (0x12); no writer of 0x1C found |
+| 0x19 | copy the skeleton's bind pose into the scratch | record runner |
+| 10 | skeleton step, no extra tracks | 0xE6870 |
+| 0xD, 0xE | cloth steps sent to the cloth worker pool | 0xE6870, 0xE6690 |
+
+### Cross-fade, overlay and root motion
+
+ModelObj_EmitPoseSamples (0x467A0) is the shared pose writer of 19 model-object classes:
+
+- Cross-fade (frame +0x78 below 0, blending allowed, a previous motion at +0xA0): sample the old motion at +0xA8, blend in the old secondary motion (+0xB8 at +0xC0, weight +0xC4) if any, then blend in the new motion (+0x70 at +0x94) with weight +0x78 / +0x90 + 1. The frame counts up from minus the fade length to 0, so the weight goes from 0 to 1.
+- Overlay (byte +0x8D set): sample +0x70 at +0x78, then blend motion +0xC8 at the same time with weight +0xD0.
+- Otherwise one sample of +0x70 at +0x78.
+
+ModelObj_RootMotionAndBlend (0x25930) moves the model by the motion's root. With bit 3 of +0xB2 set it samples the root delta of the motion at +0x70, scales it by frame step x speed (+0xF4) / length (+0x90), rotates it by the unit's facing and adds it to the position (+0x220 / +0x228). During a cross-fade with bit 2 of +0xB2 it keeps the old and new motions phase-aligned, each wrapping at its own length.
+
+Motion_SampleRoot (0x471A0) evaluates only the root track of a motion at a time. Unit_ActionChangeRootAdjust (0x2D3C0) uses it when an action changes. It samples the root of the old motion at the current frame and the new motion at 0, and adds the root-height difference so the body does not jump.
+
+Animals and vehicles (falcon, horse, elephant, vehicle classes) share one pose writer (0x24430). For attacks (actions 0x80 to 0x17F) and motions 900 to 1199 it samples bones 2 and 0xB of both motions, moves them into one space and lerps them by the fade weight, so the blend does not slide the body.
+
+## The pose command queues
+
+The scene's worker set-up (0xBADF0) creates 4 pose command queues at scene +0x68 to +0x80. Each queue has its own thread (priority 4, stack 0x10000) and is double-buffered. The config it passes holds 0xC0 (192) at +0x18; the immediate sits at 0xBB174.
+
+### One heap block per queue
+
+The queue constructor (0x569AA0) makes a single heap allocation per queue:
+
+size = (cfg +0x18 + 2) x 0x30 + ((2 x command bytes + 0x57) rounded down to 16)
+
+| Part | Size |
+|---|---|
+| "OM00" header | 0x48 bytes |
+| two command buffers | command bytes each (a weighted sum of 30 budget fields x 8, rounded to 16) |
+| queue object | 0x58 bytes in a 0x60-byte slot (the "+ 2" records) |
+| joint transform scratch | cfg +0x18 x 0x30 bytes, pointer stored at queue object +0x50 |
+
+The 30 budget fields are built at 0xBB0CC..0xBB15D and passed to the constructor. Stock values: 0xD5 for fields 0, 5, 7, 8, 12, 13 and 18; 0x1AA for fields 14 and 16; 0x27F for fields 10 and 17; 5 for field 9; 2 for field 11; 0 for the rest. The constructor weighs each field in 8-byte units (0x569AD3..0x569B78): field 0 by 6 (0x30 bytes, the record header), field 3 by 5, fields 2, 16 and 21 by 4, fields 5, 15 and 24 by 3, fields 8, 19 and 29 by 1, fields 9 and 11 by 0, every other field by 2. That gives (sum x 8 + 15) & ~15 = 0x11790 (71,568) bytes per command buffer. Which field belongs to which op is not proven.
+
+With the stock 192, the scratch is 192 x 0x30 = 0x2400 bytes per queue. A joint transform record ("TRS") is 0x30 bytes: scale at +0, rotation quaternion at +0x10, translation at +0x20.
+
+### Running a record
+
+The queue thread (0x56A3F0) runs its records one after another through PoseCmd_RunRecord (0x569D20), 16 per pass with a yield between passes. PoseCmd_RunRecord switches on op byte - 1 through a 33-entry table at 0x56A360 (bound test at 0x569E70). Op 0x1C (case 0x56A28A) has no payload: it reads the record's model (record +0 -> +0x40 -> +0x10) and LOD word +0x20, like op 0x12. One thread per queue means one record at a time per queue, and every record reuses the same scratch. The 192-joint limit therefore applies per skeleton; the number of models on screen does not use it up.
+
+For each record the runner binds two views of the scratch to the record's skeleton (skeleton index = record u16 +0x20, model = record +0):
+
+- Sampling ops write the scratch at the joint's local index from the bone-id table (id < table length checked, local = table entry, -1 skipped). The bound is local index < joint count. Nothing checks the scratch size.
+- Ops 0x12 and 0x1C copy count x 0x30 bytes between the scratch and a caller buffer, where count is the skeleton header's main joint count (the joints without physics chains, see [07-models-g1m.md](07-models-g1m.md)). Op 0x19 (Anim_CopyTRSRecords, 0x4EE3C0) copies the bind pose with the same count.
+- Skeleton_BindPoseToMatricesMasked (0x4F14D0) turns the bind pose into matrices only for joints whose mask byte is 0, so animated joints keep their sampled matrices. The unmasked version (0x4ED9C0) converts every joint.
+
+So a skeleton must have at most 192 joints in total. A skeleton with more main joints overruns the scratch on every copy; a skeleton with more total joints overruns it as soon as a motion targets a joint past 192.
+
+### Queue capacity
+
+Each queue's command buffers hold about 213 (0xD5) model records. ModelList_BuildFrame (0xBC210) queues every model with a pose source, without culling, round-robin over queues 0 to 2 only; queue 3 gets no model records. That gives about 639 model records per frame. Each model counts once: a body, each weapon model and a horse body are separate records.
+
+The appender (0xB16F0) checks only the 0x30-byte record header against the capacity. When the buffer is full it still writes the op byte at an address near NULL and appends the payloads unchecked. More posed models than the queues hold crashes the game.
+
+## Sampling
+
+- Anim_EvaluateTRS (0x4EF4D0) writes a joint's transform at buf + local index x 0x30.
+- AnimTrack_Evaluate (0x4FD420) stores the joint's local index as its output slot.
+- Anim_SampleScaleKey (0x502650) fills the whole 0x30-byte transform record (position, rotation and scale).
+- The function at 0x501540 is an empty stub that returns 0. The real sampler code starts at 0x501550. Anim_BlendMotionPair (0x4EEFF0), Anim_SampleMotion (0x4EFA90) and Anim_SampleRotationTrack (0x4EFCA0) call the stub first.
+- Those three are the bodies of pose ops 3, 0x16 and 0x15, each with one caller in PoseCmd_RunRecord (0x569F50, 0x56A1F9, 0x56A1CF). Op 3 runs the motion path (0x502650 -> 0x501EA0 -> 0x5028E0 -> 0xE8580) twice, which fits a two-motion blend into pose buffer A. Ops 0x16 and 0x15 use 0x5020E0 (0x4EFA90 also 0x502790) into pose buffer B.
+
+## Per-frame pose buffers
+
+The same set-up also allocates three per-frame pose buffers, each a {pointer, used, capacity} triple at manager +0x0, +0x18 and +0x30. Each buffer is 0x400000 bytes (4 MiB) in the main mode and 0x100000 or 0x80000 bytes in the other modes. Posed models take space from them with a bump allocator:
+
+- ModelList_AddModel (0xB1620): for player-type models, jc x 0x30 bytes for a saved pose (stored at model +0x5A8), used as the destination of op 0x12.
+- DynMesh_AllocVerts (0xE6F00): jc x 0x40 bytes of bone matrices plus, per LOD set, (palette total, LOD set +0x1C) x 0x30 bytes, or x 0x60 when the set's skin mode is 1 and the record asks for two ([07-models-g1m.md](07-models-g1m.md)).
+
+Both return NULL when the buffer is full, and the callers do not handle the NULL: the copy still runs and the game crashes. A 192-joint model takes at least 12 KB of matrices (21 KB if it is a player-type model); a 114-joint model takes about 7.3 KB. The sum over every model drawn in a frame has to fit in one buffer.
+
+### Skel_BeginFromModelPose and the frame arena
+
+Skel_BeginFromModelPose (0x6A90C0) takes bones x 0x30 + bones x 4 bytes from the model list's frame arena (list +0). When the arena is full it gets NULL and still writes every bone record through it. It fails for the same reason as the pose buffers above, when too many posed models are drawn in one frame.
+
+## Bone overrides after sampling
+
+Model_OverrideSixBones (0x2E1F0) rewrites the matrices of skeleton bones 15, 16, 61, 62, 63 and 64 for a drawn model, after the body motion. Each is rebuilt from identity or, when the unit has a second motion, from that motion sampled at frame +0x78 / 60, combined with bone 12's matrix and a fixed quarter turn. It then re-skins the model. **Unproven:** this looks like a hand and finger pose layered over the body motion; reading which stock motions feed it would settle it.
+
+## Player foot IK
+
+CActPlayer vf98 (0x49C30) runs foot IK on the leg bones by fixed id: 3, 5, 7, 9 for one leg and 4, 6, 8, 10 for the other (hip, knee, ankle, toe in that order). The ids are not checked against the skeleton's joint count, so a ported skeleton has to keep these joints at these ids.
+
+Foot IK runs only where CActPlayer vf99 returns true. The actor has a player bit set (+0x148 & 3) and mode bit 0 is clear. That limits it to at most 2 units (the human players).
+
+The solve path:
+
+- IK_UpdateChain (0x4B2E50): when the target offset is within a small range on every axis, no IK is needed; it copies the rest pose to the output and marks the chain solved. Otherwise it halves the target, rejects degenerate lengths, honours the enable bytes (+0x1F0, +0x1C0) and the limit (+0x1C8), and calls the two-bone solve.
+- IK_SolveTwoBone (0x4B34A0): measures the upper and lower segment lengths from the joint points, applies a law-of-cosines reach test, picks the bend side by the sign of a pole dot product, and sets the solved flag +0x1C1. It returns 0 when the target is out of reach.
+
+## Hard limits
+
+| Limit | Value | Where (RVA) | Past it |
+|---|---|---|---|
+| Joints per animated skeleton | 192 | 0xBB174 (size), 0x569D20 (use) | scratch overrun on copy or sample |
+| Model records per pose queue | about 213 | 0xB16F0 | op byte written near NULL, crash |
+| Queues used for model records | 3 of 4 | 0xBC210 | about 639 records per frame in total |
+| Per-frame pose buffer | 4 MiB (main mode) | 0xBADF0, 0xE6F00, 0xB1620 | NULL, then crash in the copy |
+| Frame arena for Skel_BeginFromModelPose | bones x 0x34 per call | 0x6A90C0 | writes through NULL |
+| Motion pack entries | 511 | cartridge entries | 0x1FF read as empty |
+| Motion allocator block records | 120 | 0xC6410 | unit waits forever to spawn |
+| Motion cartridges held | 96 | resource table | request dropped |
+| Foot IK leg bones | 3/5/7/9 and 4/6/8/10 | 0x49C30 | wrong joints bent |
+
+## Unknown / unproven
+
+- **Settled:** ops 3, 0x15 and 0x16 read a packed cubic-spline motion format: 16.16 time, binary key search, coefficients c0..c3 packed as three 20-bit values plus a 4-bit exponent, and track types rotation (axis x angle), translation and scale. Op 3 pairs joints by index, 0x16 uses a mask byte (2 overwrite, 3 blend) and 0x15 blends all. Nothing in the exe writes ops 3, 0x15, 0x16, 0x1B, 0x1D or 0x1F, so stock never runs them.
+- **Settled:** stock motions never drive physics-chain joints. 277 of 61,725 stock G1A motions (7 packs) name bone ids of 114 or more, but the 6 loaded packs belong only to file 10102 row 205 (Hundun, unit 141), whose body 8104 has no chain joints, and pack 627 is never loaded. File 10102 (255 rows x 7 shorts, copied to the hub static exe+0xC07650 +0x4EBF6 by 0x58390, indexed by moveset section) holds motion pack ids in words 1-6 (archive 6783 + id, 0x55364): battle loads words 4-6, the Gallery loads 1-3, and Duel uses 635 + c / 780 + c. For mods: do not pair moveset 205 with a body that has 114 main joints (such as 8044).
+- **Partly settled:** op 0x1C is op 0x12 with the skeleton taken from runner state and a 16-byte payload. It ran 0 times in a crowded battle, so it is likely never emitted in stock.
+- **Settled:** the model faces +Z (measured), so bones 3, 5, 7 and 9 are the left leg and 4, 6, 8 and 10 the right.
+- **Settled:** the 3-joint IK solver belongs to the player actor: CActPlayer vf101 (0x49E80) calls 0x6AA1E0, which reaches 0x6AE440.
+- **Settled:** the 612-entry lists are per-cartridge loaded-motion tables (add 0xE03C0, find 0xE04D0). More than 612 fails the load; the stock maximum is 142.
+- **Settled:** the budget fields at 0xBB0CC only size the buffer (0x11790 bytes). No field maps to an op at run time.
+- **Settled (stock crash risk, reachable in code, not seen at run time):** a pose record header is 0x30 bytes with 8 op slots. Writers bump builder +0x48 with no check, and the runner 0x569D20 stops at 8. The body path 0xB16F0 -> 0x24430 (vtable +0x20, cross-fade branch) -> 0xB19F0 -> closer can emit 0x19, 0x17, 0x13, 0x1A, 0x13, 0x1A, 0x1A, 0x1A and then 0xB or 0x12 as a 9th op (unit type 0xEB adds a 10th). The 9th overwrites the low byte of the first motion pointer; a 0x12 closer or the 0xEB case misaligns every later record in the queue. More units on screen make it likelier. A fix widens the header to 0x38 (16 slots): the header size at six builder sites (0xB0258, 0xB0354, 0xB1825, 0xB2366, 0xB279F, 0xB28C8 and their pairs), the matching clears, the runner payload start 0x569D47 and the limit at 0x56A31F.

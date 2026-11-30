@@ -8,6 +8,8 @@ This project explores re-adding missing content from the original Definitive Edi
 
 Progress bars on the tracker are very very broad estimates. 
 
+[**Read the engine decode reference**](https://ashimpure.github.io/WO3UDEXL/decode.html): how the WO3U PC engine works, its file formats and its limits, written for modders. The pages are also in [docs/decode](docs/decode/README.md).
+
 [Suggest an update](https://github.com/ashimpure/WO3UDEXL/issues/new?template=tracker-update.yml).
 
 ## Community
