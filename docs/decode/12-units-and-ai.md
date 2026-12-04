@@ -182,6 +182,8 @@ The AI level comes from AI data: file 14128 gives an s16 range at +0x64A / +0x64
 
 Readers through the global: the AI module 0x109D50..0x10ECA0 plus 0x13A7C0, 0x146F30 and 0x14D860 read the 14128 fields, 0x10ABC0 and AI_ActionWeights 0x14DED0 the 14125 records, 0x10E630, 0x10E8B0 and 0x146F30 the 14124 data, and 0x1BE360 the two heap buffers and 14295.
 
+AI officers fight through the same controls as a player. The AI writes a 64-bit command word at ai +0x80 (command c is bit c, the held copy bit c + 27), with up to four queued presses at ai +0x310 popped by 0x10DEA0. AI_ApplyToUnit (0x12C980) copies the word to unit +0x100 every frame, with steering from ai +0xEC / +0xF4. The unit then picks moves through the same from-field pickers as a player, so a new character's moveset needs no AI-specific data. AI code requests an action directly only to reset to action 0. The classic states are tabled by the command they press (X, Y, A, B, RB, LB, Back and the AI-only commands 16-18). State 69, the officer one-on-one standoff set up by state 68, presses command 9 when it cannot close in, which starts attack row 203.
+
 ### Behaviour trees (Gauntlet)
 
 BT_LoadTrees 0x134830 loads archive entry 14293 (trees), 14296 (AI type table) and 14297 (per-officer overrides).
