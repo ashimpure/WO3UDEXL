@@ -110,7 +110,7 @@ CPrimSprt record (constructors 0x1FC3B0 / 0xBF4D60, draw vf2 0x1FC460):
 | +0x30 | RGBA colour, gamma 2.2 |
 | +0x34 | second colour, for the outline pass |
 | +0x38 | rect x0, y0, x1, y1 |
-| +0x48 | float sent with every sprite draw: 0x547DF0 writes opcode 0x49, the rect, four UVs, the colour and this value into the command buffer (+0x2B58). Values seen are 0.0 and 0.1. The render-thread handler for opcode 0x49 was not found, so its meaning (depth or a blend parameter) is unproven |
+| +0x48 | vertex z (draw depth) for all four corners, default 0.0. 0x547DF0 writes opcode 0x49 with the rect, UVs, colour and this value into the command buffer (+0x2B58); the render thread's handler (table 0x78AAD0, entry 0x49 = 0x5460F0, then 0x54F050) emits the quad through 0x54F220 into the 2D batch (device +0x2A20 / +0x2A28), four 0x18-byte vertices (x, y, z, colour, u, v) and six indices. The status panel sets 0.1 on 13 of its sprites |
 
 CPrimQuad keeps four UVs at +0x20, four colours at +0x50 and four corners at +0x60. CPrimStretch3 and CPrimStretch9 keep their rect at +0x38, and their draw ignores bit 29.
 
