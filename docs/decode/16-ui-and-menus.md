@@ -99,6 +99,21 @@ Prim flag word +8 picks how a prim's rect is mapped:
 
 The CPrim constructor (0x1E4D60) sets bit 29 by default, so a prim keeps a pixel size unless its window clears the bit. Check the flag before treating a stored size as virtual.
 
+CPrimSprt record (constructors 0x1FC3B0 / 0xBF4D60, draw vf2 0x1FC460):
+
+| Offset | Field |
+|---|---|
+| +0x08 | u32 flags. Low byte: prim type, bit 7 hidden. Byte +0x09: layer. u16 +0x0A & 0x1F: sampler. Bits 21-24: blend mode (table 0x489E88); mode 1 adds an outline or shadow pass using offset tables 0x7FF7695B7150 / 0x7190. Bits 25-28: gated by language, purpose not traced. Bits 29-31 as in the table above |
+| +0x0C / +0x10 | cached scale, W/1280 and H/720; the atlas setters overwrite it with W/1920 and H/1080 |
+| +0x18 | texture |
+| +0x20..+0x2C | uv0 and uv1 (set by 0xC0CEF0) |
+| +0x30 | RGBA colour, gamma 2.2 |
+| +0x34 | second colour, for the outline pass |
+| +0x38 | rect x0, y0, x1, y1 |
+| +0x48 | u32 passed to the draw call, not decoded |
+
+CPrimQuad keeps four UVs at +0x20, four colours at +0x50 and four corners at +0x60. CPrimStretch3 and CPrimStretch9 keep their rect at +0x38, and their draw ignores bit 29.
+
 Atlas art is authored for 1920 x 1080. A sprite's size is its atlas size in pixels times (W/1920, H/1080); the two factors are cached in prim +0xC / +0x10 at setup (0x420770, 0x427280 and 0x426480 set them on the sprite set at 0xC074C0), while positions stay virtual. The cached factors go stale after a live resolution change until the window is rebuilt. A few helpers use W/1920 on both axes, which keeps the art's aspect and follows the width only: the CMenuButton spin icon, the HUD party portraits, the mode-select glows and arrows (0x423B50, 0x423E10) and 0x20C850. On a non-16:9 screen those are proportionally too large or too small for the height; min(W/1920, H/1080) would keep them inside it.
 
 ### Window placement
@@ -166,7 +181,7 @@ List placement. 0x1F3F70 (list, x, y) stores the CListBase origin at list+0x120 
 
 Shop lists use pads 6 / 36 / 36 (officer lists) or 42 / 36 / 36 (item lists). What sets the +0x378 byte was not found.
 
-**Unproven:** that +0x130 is the right pad, and what the +0x368 / +0x36C pair does (CMBPanelListWin holds (1165, 173) there; the likely use is a scroll-bar anchor). A read-or-write watch on the pair with the party-invite screen open would settle it.
+**Unproven:** that +0x130 is the right pad, and what the +0x368 / +0x36C pair does. CMBPanelListWin holds (1165, 173) there, written by 0x3F18C0 (with the word 0x101 at +0x368) and cleared by the list reset 0x1F3A50. A scan of all code for reads at +0x350..+0x370 finds none in the list module (0x1E0000-0x230000), CMBPanelListWin or the CPanelListCtrl vtable (0xAC1098), so it is read through a copy or pointer, or not at all. It is not the fixed frame (+0x378 / +0x37C). The window sits in CInviteCharaSelWin inside CPartyMenuWin, which the banquet shares (its confirm spends gems and writes the save), so it was not opened for a live watch.
 
 Template grid lists (0x21AF40) read a layout record L at list+8 and put the origin at list+0x40:
 
@@ -212,8 +227,18 @@ HUD panel positions are baked into each panel's setup code, in 1280 x 720 units.
 | Gauntlet party panel (0xBC2C48) | setup 0x184970 | member base table 0xAE3600: (92, 532) single player, (92, 226) split P1, (92, 538) split P2. Members are placed right to left at base.x + (4 - i) x pitch, pitch 72 single or 64 split. Team gauge base table 0xAE3630: (88, 644) / (88, 337) / (88, 649). The threshold marker x is scaled by 0.722, or 0.642 split |
 | K.O. counter (0xBC2C60) | 0x165FC0 | single player (1134, 596). Split: x 1003 (1134 in Gauntlet), y = 310p + 312 (310p + 322 in Gauntlet). Digit cell 48 x 64, scaled by W/1280 on both axes |
 | Feed panel (0xBC2C10) | | header (169, 272), or (169, 156) / (169, 466) split; lines from (213, 230), or y = 114 + 310p split. In Gauntlet the panel moves to the right side: header (1086, 565), lines (1134, 523) |
-| HUD minimap (holder 0xBC2C78) | | a 256 x 240 render target shown in a 208 x 208 frame prim (holder +0x98) at 0.8 scale |
+| HUD minimap (map object 0xBC2C78) | draw into target 0x16D0E0; screen rect 0x1691D0, called per player panel from 0x1693D0 | 0x16D0E0 draws the 208 x 208 map prim (+0x98, bit 30) and the markers (+0x15F8) into a render target (0xF56F70). 0.8 is the map zoom at map +0x40, set by 0x16C320 from a setting / 100. On screen: w = h = target size x zoom = 166; x = 1184 - w (constant 0xAE0740), or 1051 + 256 - w when w is over 512 (1056 in two-player); y = 84 (0xADFD18), or 310p + 54 split (355p + 54 in Gauntlet); stored at panel +0x430 / +0x434. The frame is a 3 x 3 slice at (x - 5, 84), size (w + 10, h + 10). At 1280 x 720 the map sits at about (1018, 84), 166 x 166 |
 | Pause info map (CInfoMap, 0xBC2C88) | vf3 0x163600 (draw queue) | frame prim 416 x 416 at 0.8; runs only while the pause screen map is open |
+
+Panel contents, from live dumps read with the CPrimSprt layout (1280 x 720 units; per-row data on the PC in research\decode\UI_PLACEMENT_HUD_30NOV.tsv):
+
+| Panel | Contents |
+|---|---|
+| 0xBC2BF0 (story / free, one per player) | main officer card (layout 0x178E70) at (118, 497), 136 x 156; two sub cards at (79, 497) and (195, 497), 90 x 110; a four-slot icon row at x = 221 + 20i, y 599, 24 x 24 |
+| 0xBC2C00 (all modes) | bottom-right element at (1045, 644), 216 x 44 pixels; in Gauntlet also (1134, 596), 96 x 72 pixels, the K.O. counter |
+| 0xBC2C48 (Gauntlet) | three party cards (layout 0x1834F0) at x 392 / 320 / 248, y 532-697. Each has a name plate 88 x 36 at y 626, gauges 68 x 20 at y 609 and 68 x 12 at y 618, digits at y 628 and a portrait frame of 135 x 165 pixels. Card x is anchor + gauge length x 0.722, so it moves with data |
+
+Not yet read: the Duel HUD (never captured), about 90 empty prims in 0xBC2C00, and the 0xBC2BF0 block at +0x3180.
 
 Pause info windows (CInfoMap set): history list at (96, 111) or (56, 111) by language, army list at (117, 111), win / lose panels at (852, 111 + 222i), 350 x 202.
 
@@ -387,7 +412,7 @@ Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpProm
 
 ## Unknown / unproven
 
-- Which screen element each Duel and Gauntlet HUD sub-panel draws. Settle with one screenshot per mode. Gauntlet is now seen live: the battle HUD shows the minimap, three tactic icons, five party portraits with tactic labels, the Miasma level and the K.O. count. Which sub-panel draws each part, and the Duel HUD, are still open. The HUD minimap's screen position (see HUD panel anchors), the status panel rects (0xBC2BF0 / 0xBC2C00, whose update path was not reached) and the CMessageWindow prim rects (built from layout data in its constructor 0x4E3450) are also open. The status and party panels have been dumped live; reading the dumps needs the CPrimSprt field layout.
+- The Duel HUD layout (never captured live), and the CMessageWindow prim rects (built from layout data in its constructor 0x4E3450).
 - Placement gaps: the CCheckBondListWin list y, the Gauntlet bond / material grid origins, the CWeaponFusionStepWin origin (vf8 writes 0, 0 and no other writer was found), and the pad values of CBriWeaponSelWin / CBriItemSelWin. A read of each live window would settle them; the result screens need a battle win. Some sizes depend on data and have no fixed value: the CSlotList2 slot panel height (slot count), the CTacticsInfoWindow rows (tactic id) and the Select Stage nodes (map data).
 - **Partly settled:** a cold boot at 1280x720 scales the pre-battle text correctly. The battle message window was not captured.
 - **Settled:** HUD bit 8 is the button-mash meter, and message 0xA4 draws the beam prompt.
