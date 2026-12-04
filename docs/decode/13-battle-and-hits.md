@@ -258,7 +258,7 @@ Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 cas
 
 ## Unknown / unproven
 
-- **Settled:** bit 43 (+0x64 bit 11, mask 0x80000000000) means never hit a target whose motion has flag bit 20. Bits 0x200 / 0x400 / 0x800 / 0x1000 in 0xD6000 / 0xD73E0 pick the launch direction. 0x8000 (tested through 0xA1D190 on the attacker's motion) keeps the target's current momentum: for reaction 0x1A on a target in state 0xB0, the push is the target's stored velocity (+0x2F4) instead of frame step x the constant at 0x7FF7695A06C0 x attack byte +0x6D (push speed). The result is negated along the attack direction before the launch-direction bits apply.
+- **Settled:** bit 43 (+0x64 bit 11, mask 0x80000000000) means never hit a target whose motion has flag bit 20. Bits 0x200 / 0x400 / 0x800 / 0x1000 in 0xD6000 / 0xD73E0 pick the launch direction. 0x8000 is bullet record +0x60 bit 15, tested through BulletDef_HasFlag (0xD190). When set, the knock (0xD6000 / 0xD73E0) pushes with the target's stored speed (unit +0x2F4); when clear, with frame step x the constant at 0x7FF7695A06C0 x bullet byte +0x6D (shot speed). It applies only to bullets whose effect id (+0x8C, remapped by 0xD1B0) is 0xB0 and reaction kind 0x1A. The result is negated along the attack direction before the launch-direction bits apply.
 - **Settled:** camera mode 1 is unreachable. Live, the mode field +0x44 is written 3 then 0 every frame and never 1.
 - **Settled:** in Weapon_RollDrop, f is the online flag and mode +0x30 is the battle level (file 50 column 1).
 - **Settled:** attack kind 0x5F belongs to Katsuie Shibata (section 95): the grab in motion 0x109.
