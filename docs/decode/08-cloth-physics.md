@@ -91,6 +91,8 @@ Groups are zero-filled, then get a 0xC0-byte header. Arrays: [3] x 0x10 from the
 
 In memory (reader 0x4FA970, every read length-checked) a group is 0x100 bytes with the 0xC0-byte header at +8. Its counts are N (+0xC), R (+0x10), A (+0x14), B (+0x18), C (+0x1C), D in bytes (+0x20) and E (+0x24). The arrays are N x 0x10 from the tail (+0xC8), N x 0x20 (+0xD0), N x 4 (+0xD8), A x 4 (+0xE0), B x 0x30 (+0xE8), C x 0x10 (+0xF0), D raw bytes from the tail (+0xF8) and E x 8 ranges (+0x100). When E is 0 the reader stores one default range {0, R - 1} (0x4FAC67).
 
+Parameters (creator 0x598270; the sim sits at the header record + 0x230): +0x30 gravity scale (x -980), +0x34 / +0x38 drag across and along the sheet (x 30, sim +0x184 / +0x188), +0x40 / +0x44 / +0x48 stiffness k1 / k2 / k3, +0x4C..+0x54 angle limit 1 and +0x58..+0x60 angle limit 2 (lower, upper, strength; 0x596CD0, then ClothAngle_Limit 0x59CA10), +0x64 collision thickness, +0x68 substeps, +0x6C / +0x70 warm-up, +0x74 wind strength (clamped 0..1), +0x78 turbulence (x 0.01), +0x7C constraint mode, +0x7E iterations and +0x80 inherited frame motion. The solver is the NUNV scheme with the block at a different offset.
+
 ### NUNO2 (bone chain)
 
 Header: 0x40 bytes before version 0x30303234, 0x50 bytes before 0x30303238, else 0x5C (older versions clear [0x12..0x15] and copy [9..0xB] into [0x16..0x18]). Arrays: [4] x 0x20 bone records from the tail at [0x1A], [5] x 4 at [0x1C].
@@ -136,6 +138,8 @@ Records are 0xA0 bytes in memory (reader 0x4F9C50). Counts: N (+0xC), M (+0x10),
 
 At creation (Nuno4Sim_Build, 0x5C50B0) the record gives: [0] the root bone, [1] the node count (below 2 refuses the record), +0x30 to +0x67 the parameter block (or a longer block from +0x68, capped at 0x94 bytes), +0x70 the chain start table, +0x80 per-node chain links, +0x88 the COLL group list, +0x90 the pin bone indices. The sim keeps nodes at +0x2F8 (0xE0 bytes each, the same node size as NUNO2), chain starts at +0x300, links at +0x380, pins at +0x368, 0x58-byte constraint records at +0x370 and 0x38-byte records at +0x378.
 
+
+The converter 0x5CA2E0 maps the record into the sim's parameters at +0x20 (with some fields reordered and turned into flags; gravity is p[0] x -480). What each field does needs a full read of the solvers (0x5CA450, 0x5CB880 and seven others). No stock model or Samurai Warriors 4 costume uses NUNO4.
 ### NUNO5
 
 Each group reads a 0x24-byte header into record +8, with the entry count at record +0x10 and the entries (0xB0 bytes in memory) at +0x30. Per entry:
