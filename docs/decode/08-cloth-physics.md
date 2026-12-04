@@ -47,6 +47,26 @@ Header: 100 bytes up to version 0x30303234, 0x74 bytes after it (older versions 
 | [5] + [6] | 4 | heap | [0x26] |
 | [7] | 4 | heap | [0x28] |
 
+The sim keeps the record at sim +0x1A0, and its constructor (0x582350) converts the scalars:
+
+| Record | Meaning | Converted to |
+|---|---|---|
+| +0x24 | gravity scale | x -980 cm/s2 along world down, sim +0xF0 |
+| +0x28 | air drag across the sheet | (+0x28 - +0x2C) x 30, sim +0x184 |
+| +0x2C | drag along the sheet | x 30, sim +0x188 |
+| +0x30 / +0x34 / +0x38 | spring constant for link lists 1, 2 and 3 | x 4900 (70 squared) |
+| +0x3C | stretch limit | (1 + s) x rest length, sim +0x208 |
+| +0x40 | collision thickness | sim +0x18C |
+| +0x44, u16 +0x48 | substep rate (their product) | sim +0x180 |
+| +0x4B | flag for the extra link list | |
+| +0x4C / +0x50 | warm-up pair | no reader found |
+| +0x54 | wind strength | sim +0x214 |
+| +0x58 | wind turbulence | x 0.01 noise, sim +0x218 |
+| +0x5C | length projection | sim +0x20C |
+| +0x60 | inherited frame motion | |
+
+The force model (0x585490) adds gravity, the two drags, the frame's Euler, centrifugal and Coriolis terms, wind with noise and an optional callback force. When porting, source damping goes into +0x28 / +0x2C in 1/30 s units and a source spring constant (1/s2) into +0x30..+0x38 divided by 4900. NUNV's k1-k3 are 0..1 correction fractions per step, so they need a timestep conversion rather than a copy.
+
 ### NUNV (sheet cloth)
 
 Header: 100 bytes for version 0x30303130, 0x74 bytes after (older: [0x1B] = 0). Arrays: [3] x 0x10 from the tail at [0x20], [3] x 0x18 at [0x22], [4] x 0x30 from the tail at [0x24], [5] x 4 at [0x26]. A count of 0 clears model +0xA0 instead of +0xB0.
