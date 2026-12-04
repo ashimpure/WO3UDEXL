@@ -86,20 +86,28 @@ Row loader 0x26A900 places the file fields in the 0x30-byte record:
 | Block offset | GD offset (section 0) | Meaning |
 |---|---|---|
 | +0x08 | 0x51748 | name text id (< 0x76C) |
-| +0x10..+0x1C | | four stat caps (each <= 999) |
+| +0x0A | | per-character id, tested by trigger op 700 |
+| +0x10..+0x1C | | four stat caps (each <= 999), each with a u16 beside it (+0x12..+0x20) |
 | +0x26 | 0x51766 | faction tab 0-8 (master field 15); 9 or more = no tab |
 | +0x64 | 0x517A4 | type / growth type: 0 Power, 1 Speed, 2 Technique, 3 Wonder (master field 46) |
-| +0x66, +0x68 | 0x517A6 / 0x517A8 | skill ids |
+| +0x66, +0x68, +0x6A | 0x517A6..0x517AA | skill ids (three) |
 | +0x6C.. | 0x517AC | s16 slots, -1 = empty, in groups of 5 up to 25 |
 | +0xCA | | unlocked flag (read by list and alchemy filters) |
+| +0xCB, +0xD4 | | bit fields |
 | +0xCF | 0x5180F | level |
 | +0xD2, +0xD3 | 0x51812 / 0x51813 | rank bytes 0-7, points at +0xDC |
+| +0xD0 | | best-value record |
 | +0xD8 | 0x51818 | EXP |
+| +0xE0 | | u32 counter carried into battle |
+| +0xE4..+0xE9 | | six equipped slots |
+| +0xEA, +0xEB | | UI and "seen" flags |
+| +0xEC, +0xF0, +0xF4, +0xF8 | | personal bests; +0xFA a running total |
 | +0xFC | 0x5183C | byte shown on the character view |
 | +0x100..+0x106 | | bonus to the stat caps |
+| +0x10C | | array of 0x18-byte entries |
 | +0x370 | | committed half, 0x2B0 bytes go to the save |
 
-Master field 1 is gender and fields 20-44 are bond-related. Rows 145-149 are blank templates.
+Master field 1 is gender and fields 20-44 are bond-related. A new character must supply +0x0A, +0x62, +0x64, +0x66..+0x6A, the stat caps and +0x368; the rest is save progress and can start at zero. Still unnamed: +0x0E, +0x30, +0x42, +0x8C, +0xF2 and +0x108. Rows 145-149 are blank templates.
 
 ## Weapon table (item 3)
 
