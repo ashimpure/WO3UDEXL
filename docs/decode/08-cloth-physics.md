@@ -102,15 +102,20 @@ Fields the NUNO2 sim reads from the block:
 | +0 | joint (bone id) the chain hangs from |
 | +4 | end-anchor bone id, -1 = free end |
 | +8 | node count |
-| +0x14 | scaled into sim +0x190 |
-| +0x18 | float; when above 0, collider types from +0x37 are enabled |
-| +0x28, +0x2C, +0x40, +0x44 | copied into the sim |
+| +0x0C | collider count (list at +0x68) |
+| +0x10 | gravity scale (x -980) |
+| +0x14 | air drag, x 30 into sim +0x190 |
+| +0x18 | collider contact stiffness, x 4900 / (node mass x rest length); a damping term sqrt(k / 4m) is derived from it. When above 0, the collider types in +0x37 are enabled |
+| +0x1C..+0x24 | version-dependent, no reader found |
+| +0x28 | stretch limit (sim +0x1DC) |
+| +0x2C | collision thickness (sim +0x194) |
+| +0x40 / +0x44 | wind strength / turbulence (sim +0x224 / +0x228, as NUNO1) |
 | +0x30 | float, substep rate factor |
 | +0x34 | byte, substep count; rate = byte +0x34 x float +0x30 |
 | +0x35 | byte, extra link array when set and nodes > 1 |
 | +0x37 | byte, enabled collider types |
-| +0x38 | warm-up duration (seconds) |
-| +0x3C | warm-up step |
+| +0x38 | warm-up duration in seconds (sim +0x188; pre-roll loop in 0x58AD60) |
+| +0x3C | warm-up step (sim +0x18C) |
 | +0x60 | 0x20-byte bone records (values at +0x18 / +0x1C averaged at creation) |
 
 The sim's size is nodes x 0xE0 + 0x230 bytes, plus 0x40 per extra node when +0x35 is set, 0x40 when +4 is not -1, and 0x20 per enabled collider type.
