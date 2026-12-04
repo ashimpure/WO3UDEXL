@@ -207,6 +207,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | units | unit types | 2206 (0x89E) x 0x30 | game data +0x19DC0; UnitData_Serialize 0x26A900 | reads a null-page dummy; table cannot grow in place |
 | units | sections (character ids) | 0..0x95 (150) | Unit_CharacterId 0x19AC0 | returns -1; unit treated as a soldier |
 | units | per-character sub-tables | 145 (0x91) | switch pairs, costume table, AI data pointers, lists | rows past 145 missing |
+| units | bond switch-in attacks (file 10105) | 145 rows x 0x14, up to 3 partner pairs each | 0x35620, indexed by officer id (team +0x1960) | officers past row 144 get no bond switch-in attack |
+| bonus | costume banks paid by bonus campaigns | costume below 25 (0x19) | 0x26F3C0, clamp on character block +0xBC | costumes 25 and up count as none; campaign kind 0 pays only costumes 10-24 |
 | units | officer test by unit type | type < 0x60E | Hit_BaseDamage 0x21E70 and about 40 sites | soldier treatment for damage, EXP, drops, reactions |
 | units | per-unit-type battle list | 0x89E | battle data +0x16BF50; 0x224070 | capacity fixed |
 | units | squad kind | < 37 | table 0x243660 | unbounded read |

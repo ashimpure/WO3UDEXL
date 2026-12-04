@@ -264,6 +264,8 @@ PostFx_RunViewPass (RVA 0x285E60) runs the view's post pass. The variant per vie
 
 PostFx_SetLightShaftParams (RVA 0x285B10) sets `vLightViewPos` (the light projected to the screen, z capped at 0.995) and `vLightShaftPower` (colour x |dot(view direction, light direction)|^3), so light shafts are strongest when looking along the light. Bloom_SetWeight (RVA 0x286300) writes `fBloomWeight` into four parameter tables. ToneMap_SetExposure (RVA 0x2A8460) stores and sends the exposure values.
 
+Reloading the passes: 0x2A7BE0, with rcx the post-effect object ([0xBC8060]), runs the set-up 0x284BB0 and PostFx_LoadPass again, which re-sizes the root targets from device +0x3078 / +0x307C. Stock calls it at battle setup (0x1C49C0), in the event and Gallery loop (0x2D5740) and in camp (CWBCastleFrame vf12 0x45A700, inside the critical section at [0xC07470] +0x10). A renderer that changes resolution in game could call it after ResizeBuffers under that lock; whether that is safe mid-frame is untested.
+
 Post-effect target sizes follow two rules:
 - Root targets are sized once, at pass load, from the render size at dev+0x3078 / +0x307C. Nothing re-sizes them afterwards. The MGF chain, the depth-of-field weight textures (`texWeight`) and the star and anamorphic work targets are created at load.
 - Work targets re-created per run follow their reference target. PostFx_DrawOrDefer (RVA 0x6507B0) and its sibling (RVA 0x6510E0) re-create pass work targets each time their slot runs, with size and format copied from the reference target (+0x40 width, +0x42 height, +0x46 format), not from the device.

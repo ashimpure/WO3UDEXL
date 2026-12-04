@@ -80,7 +80,7 @@ Texture_Alloc (RVA 0x540510) allocates a texture set and its record table. A set
 | Record field | Contents |
 |---|---|
 | +0x00 .. +0x20 | Five COM pointers: the resource and its views |
-| +0x30 / +0x32 | Width / height (the decoders write them in that order; which one the size helpers treat as width is unproven) |
+| +0x30 / +0x32 / +0x34 | Width / height / depth. The volume creator (0x53F53C) fills the D3D11 description with Width = +0x30, Height = +0x32 and Depth = +0x34, and the 2D upload loops (0x53E46A, 0x53F404) take the row length from +0x30 and the row count from +0x32, halving both per mip |
 | +0x34 | Array count, or depth for volume textures |
 | +0x36 | Packed: bits 0-6 format, bits 7-9 kind, bits 10-14 mip count, bit 15 sRGB |
 | +0x38 / +0x3A | Packed sampler bits |
