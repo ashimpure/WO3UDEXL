@@ -51,7 +51,19 @@ Header: 100 bytes up to version 0x30303234, 0x74 bytes after it (older versions 
 
 Header: 100 bytes for version 0x30303130, 0x74 bytes after (older: [0x1B] = 0). Arrays: [3] x 0x10 from the tail at [0x20], [3] x 0x18 at [0x22], [4] x 0x30 from the tail at [0x24], [5] x 4 at [0x26]. A count of 0 clears model +0xA0 instead of +0xB0.
 
-The NUNV creator copies the record's bytes +0x14 to +0x73 into the sim's parameter block (sim +0x280 to +0x2DF). It takes the substep rate from record +0x4C, the warm-up duration from +0x50 and the warm-up step from +0x54.
+The NUNV creator copies the record's bytes +0x14 to +0x73 into the sim's parameter block (sim +0x280 to +0x2DF). It takes the substep rate from record +0x4C, the warm-up duration from +0x50 and the warm-up step from +0x54. Record offset = sim offset - 0x26C. Fields named from the solver reads:
+
+| Record | Meaning |
+|---|---|
+| +0x20 | damping, clamped 0..1, applied as (1 - d) (step 0x58F2C0) |
+| +0x24 / +0x28 / +0x2C | stiffness to the parent (k1) and to the neighbours (k2, k3), clamped 0..1 (constraint 0x58CAA0) |
+| +0x30 / +0x34 / +0x38 | angle limit 1: lower, upper, strength |
+| +0x3C / +0x40 / +0x44 | angle limit 2: lower, upper, strength |
+| +0x60 (byte) | constraint mode |
+| +0x62 (byte) | constraint iterations |
+| +0x64 | inherited frame motion: when 0 < f <= 1 the frame's velocity is scaled by (1 - f) |
+
+When either limit strength is above 0, ClothAngle_Limit (0x59CA10) projects each bone direction into the root frame (sim +0x240..+0x268) and clamps two atan2 angles, as NUNS does, so Samurai Warriors 4 angle limits carry over directly. The rest of the block (sim +0x280..+0x288, +0x2B4, +0x2C4..+0x2C8, +0x2D4..+0x2DC) has no NUNV reader; whether it is unused is not proven.
 
 ### NUNS (sheet cloth with angle limits)
 
@@ -165,7 +177,7 @@ After the step the driver writes every node into the pose. The node's joint id i
 
 ### NUNO3 and NUNO5
 
-One 0x560-byte object handles both. Update (0x5BA680) skips when dt <= 0 or the sim is disabled. It can double-buffer the pose (bit 10 of +0xC0). Mode +0xC8 picks the step: 0 a simple path, 1 a single step with pre-step, post-step, link solve and collision passes, anything else the substep path (0x5B4EA0). The substep path splits dt into floor(dt / max) + 1 equal steps (or fixed-size steps), capped by +0x2C4 when positive, and slerps the root pose across the substeps when the root moved. NUNO5 can copy node ranges from a sibling sim. The group builder (0x5A3FB0) writes +0x3EC (group count), +0x3F0 (group head index) and +0x3F4 (group +0x10) and fills +0x508[i] for every i except the head. The sibling index +0x3F8 is written only by the base constructor (0x59ADA8, zero), so the sibling read at 0x5B3CF0 always takes +0x508[0]. The solver has links, bend triangles, tethers, edge loops, spline groups, volume groups and its own collider passes.
+One 0x560-byte object handles both. Update (0x5BA680) skips when dt <= 0 or the sim is disabled. It can double-buffer the pose (bit 10 of +0xC0). Mode +0xC8 picks the step: 0 a simple path, 1 a single step with pre-step, post-step, link solve and collision passes, anything else the substep path (0x5B4EA0). The substep path splits dt into floor(dt / max) + 1 equal steps (or fixed-size steps), capped by +0x2C4 when positive, and slerps the root pose across the substeps when the root moved. NUNO5 can copy node ranges from a sibling sim. The group builder (0x5A3FB0) writes +0x3EC (group count), +0x3F0 (group head index) and +0x3F4 (group +0x10) and fills +0x508[i] for every i except the head. The sibling index +0x3F8 is written only by the base constructor (0x59ADA8, zero), so the sibling reads (0x5B3CF0, 0x5B7B53, 0x5BA947) always take +0x508[0]. A scan of the whole cloth module (0x570000-0x5E0000) finds no other store to it of any width. The solver has links, bend triangles, tethers, edge loops, spline groups, volume groups and its own collider passes.
 
 ### NUNO4
 
@@ -229,5 +241,5 @@ When the cloth set is built with its GPU flag, Nuno35Gpu_BuildBuffers (0x5D2450)
 - **Partly settled:** all 25 stock models with a HAIR section are sky and backdrop packs (12862 + m, 6693); no character uses it. What reads the field at run time is still open.
 - **Partly settled:** most NUNS, NUNO3 and NUNO4 fields are now named from their readers. The NUNO3 creator is 0x5AA240 (0x5A99B0 creates NUNO5), and the NUNO4 parameters start at +0x28.
 - **Settled:** cloth ops go in a record of their own (at most 6 ops), so cloth cannot overflow a pose record. The real overflow risk is in body records from motion blends alone; see 09-animation.md.
-- **Unproven:** that nothing else writes the NUNO5 sibling index (+0x3F8). Only the base constructor writes it (0). No stock or ported costume checked so far carries NUNO5 (SW4 costumes use NUNV), so a live check waits for one that does. The cloth set is reached as model = [unit +0x10], set = [model +0x248] (built by 0x57AF40); count / array pairs: NUNO1 +0x1C / +0x40, NUNO2 +0x20 / +0x48, NUNV +0x24 / +0x50, NUNS +0x2C / +0x60, NUNO3 and NUNO5 +0x30 / +0x70 (one vtable, exe+0x78DD80), NUNO4 +0x34 / +0x78.
+- **Unproven:** that nothing outside the cloth module writes the NUNO5 sibling index (+0x3F8) through a pointer. Inside the module only the base constructor writes it (0). No stock or ported costume checked so far carries NUNO5 (SW4 costumes use NUNV), so a live check waits for one that does. The cloth set is reached as model = [unit +0x10], set = [model +0x248] (built by 0x57AF40); count / array pairs: NUNO1 +0x1C / +0x40, NUNO2 +0x20 / +0x48, NUNV +0x24 / +0x50, NUNS +0x2C / +0x60, NUNO3 and NUNO5 +0x30 / +0x70 (one vtable, exe+0x78DD80), NUNO4 +0x34 / +0x78.
 - **Unproven:** cloth from games other than Samurai Warriors 4 has not been checked.

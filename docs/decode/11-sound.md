@@ -216,7 +216,7 @@ A converter fills the character's own bank slots with the SW4 lines and avoids 0
 
 v must stay below 0xB4: rows 0xB4-0xC4 can be addressed as cues, but their bank is refused. In stock only v 158-164 are free, so more new characters need a DLL owner for the voice-set range.
 
-Spoken lines: Voice_FindTable 0x49DD60 and Voice_Play 0x49E1D0 walk the tables; 0x84CA is only a guard and the stock "no line" value. The per-officer line id is officer x 65 + slot (0x2E7AC0), and officers at 150 or more overflow into table 1. The stock id space is full (33,994 entries), so new lines need their own range through a hook rather than a raised immediate.
+Spoken lines: Voice_FindTable 0x49DD60 and Voice_Play 0x49E1D0 walk the tables; 0x84CA is only a guard and the stock "no line" value. The per-officer line id is officer x 65 + slot (0x2E7AC0), and officers at 150 or more overflow into table 1. The stock id space is full (33,994 entries), so new lines need their own range through a hook rather than a raised immediate. 0x84CA appears at 74 sites in 36 functions: the voice manager (0x49D850, 0x49DD60, 0x49DDC0, 0x49E1D0, 0x48E440), three init routines that store it as "no line" (0x19C9E0, 0x19DEA0, 0x19E220), twelve functions of the customize dialogue editor, the message log (0x394310, 0x3951F0), the Gallery voice pages (0x3C4A60, 0x3C5260, 0x3C6230), CFairyMessageWindow and nine others.
 
 ## Hard limits
 

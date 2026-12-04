@@ -257,7 +257,10 @@ The NUNS cloth solver reads a per-LOD skip mask (+0x14) so it only writes the bo
 
 ## Unknown / unproven
 
-- **Partly settled:** G1MG type 5 holds the input-layout lists. Types 1, 2 and 7 are still open; reading the consumers of model +0x70, +0x80 and +0x48 would settle them.
+- **Settled:** G1MG type 5 holds the input-layout lists. From the parser (0x4F8EC0) and the mesh draw (0x4FF900):
+  - Type 7 (model +0x48) is the index buffers: a count, then per buffer an 8-byte header (12 bytes when the G1M version is above "0040") with count and format, created through factory vf+0x10, data padded to 4, kept as 16-byte records.
+  - Type 2 (model +0x80) is the materials: 0xC8-byte records with a u16 texture count, two more u16 fields and up to 16 texture entries of 12 bytes. The draw picks one by mesh +0x18; the bind (0xE5FC0) resets the 16 texture slots and skips the work when the material matches the cached one.
+  - Type 1 (model +0x70) is per-mesh render-state records of 0x40 bytes, picked by mesh +0xC. Dword +0x1C is the state mask, compared in 4-bit groups by 0x50B7A0 and applied by 0x50B8A0. The other fields are partly read.
 - **Partly settled:** CPU heap use per stock costume. Measured live in the Gallery, the model-slot manager ([world +0x10] +0xD0, 16 slots, heap at +0x30, cap 0x18FF0) shows 0x5460 to 0xA2C0 bytes in use per stock officer (+0x58). Field +0x50 read 0xA360 and is probably the high-water mark; that is unproven.
 - **Partly settled:** the model +0x40 layout is read from its builder 0x4FB6D0. Fields no reader touches are still open.
 - **Settled:** the 8-slot model manager mode is used by the camp frames (0x416A9C, 0x42DC45, 0x456877).

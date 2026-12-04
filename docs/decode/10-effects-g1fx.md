@@ -12,7 +12,7 @@ The effect manager is one large object built at boot. Battle setup loads effect 
 
 ## Effect ids and packs
 
-Global effect ids run from 0 to 0x7BD (1,982 ids). The per-id instance arrays at manager +0xAE0 and the per-id count table are sized for exactly 0x7BE ids.
+Global effect ids run from 0 to 0x7BD (1,982 ids). The per-id instance arrays at manager +0xAE0 and the per-id count table are sized for exactly 0x7BE ids. A scan of all code finds 596 sites in 140 functions that depend on this: 192 id bounds (0x7BD / 0x7BE), 147 uses of the inline +0xAE0 array (id x 8, up to +0x48D0) and 257 uses of the file 6734 part pointers (+0x4900 / +0x4908 / +0x4910). Raising the cap means moving the 0x3DF0-byte array, patching all of those and growing 6734 part 0 by two bytes per id; the scan matches register-displacement forms only, so the list may not be complete. Using free ids below the cap is the safer route.
 
 | Ids | Count | Filled by | Pack |
 |-----|-------|-----------|------|

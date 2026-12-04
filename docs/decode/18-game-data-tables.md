@@ -189,7 +189,7 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 | 48 | `EditParts_Load` 0x25FB80 | edit-mode parts: 300 x 0x14, then 0x781E0 bytes |
 | 49 | `Movie_SetupSubtitles` 0x2EE2F0 | movie subtitles, 30 rows per movie |
 | 50 | Free scenario list | maps (< 99) and chapters (< 10) |
-| 10100 | | costume table: 145 sections x 106 bytes |
+| 10100 | | costume table: 145 sections x 106 bytes. In memory at +0xE18, read by 0x5C2F0: row = character id (0-0x87, with 0xE6-0xEE folded onto rows 0x88-0x90), a 6-byte header, then 25 entries of 4 bytes whose second u16 is the model id. A costume of 25 or more returns -1, so stock has no model for costume banks past 24. The bonus campaign check (0x26F3C0) clamps the same way and pays campaign kind 0 only for costumes 10-24 |
 | 14099 | CStory | intermission table (50 rows per scenario block) |
 | 14286 | `StoryTables_Create` 0x42FDE0 | 26-byte rows, count = file size / 0x1A |
 
