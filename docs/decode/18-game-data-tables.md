@@ -62,7 +62,7 @@ The game-data constructor (0x2466E0) gives each block a class: CAllUnitTypeData 
 
 - Rows 0-144 are the playable characters in section order (136-144 are the later additions, Xu Shu to Sophitia).
 - In battle, rows 136-144 run as sections 200-208, not 136-144. Row 136 reads 136, 3, 171, 230, 200. PlayMode +8 holds the select id (136) while the unit's +0x50 holds 200. A tool that guards or picks a DLC officer in battle must use 200 + (row - 136). Measured live on 29 Nov.
-- Fields include name, voice, model, moveset, life, parameters, jump, speed, behaviour level, weapon (a weapon-table row) and costume. Model and moveset are independent fields; 15 stock characters use another model's moveset. Field readers (u16 fields counted from 0): f0 name text id (getter 0xB1F0, below 0x76C), f1 a 0-8 class (0x1B1B10, role inferred), f2 voice set (getter 0xB240, capped at 0xC5, though banks load only below 0xB4), f3 body section, f4 moveset section (0x8D-0x91 are stand-ins), f5 / f7 / f9 / f11 stat bases (0x1CEA00, Unit_InitNormal 0x38C50) with the level-99 values in f6 / f8 / f10 / f12 read only as part of 8-byte copies, f16 rank (written, never read alone), f17 class (0xEAAF0, below 0x18), f18 AI type (0xEAB40), f20 weapon row (0x1A350) f13-f15 actor floats, f19 mount kind, and f21 model variant or costume 0-24 (0x1A5C0). The writer 0x221E30 (probably the custom officer editor) rewrites whole field groups, so a new character's row needs real values in every field, not only the ones battle reads.
+- Fields include name, voice, model, moveset, life, parameters, jump, speed, behaviour level, weapon (a weapon-table row) and costume. Model and moveset are independent fields; 15 stock characters use another model's moveset. Field readers (u16 fields counted from 0): f0 name text id (getter 0xB1F0, below 0x76C), f1 a 0-8 class (0x1B1B10, role inferred), f2 voice set (getter 0xB240, capped at 0xC5, though banks load only below 0xB4), f3 body section, f4 moveset section (0x8D-0x91 are stand-ins), f5 / f7 / f9 / f11 stat bases (0x1CEA00, Unit_InitNormal 0x38C50) with the level-99 values in f6 / f8 / f10 / f12 read only as part of 8-byte copies, f16 rank (written, never read alone), f17 class (0xEAAF0, below 0x18), f18 AI type (0xEAB40), f13-f15 actor floats, f19 mount kind, f20 weapon row (0x1A350) and f21 model variant or costume 0-24 (0x1A5C0). The writer 0x221E30 (probably the custom officer editor) rewrites whole field groups, so a new character's row needs real values in every field, not only the ones battle reads.
 - Officer tests treat unit types below 0x60E as officers; generic officers are ids 150..0x60D.
 
 Row loader 0x26A900 places the file fields in the 0x30-byte record:
@@ -103,7 +103,7 @@ Master field 1 is gender and fields 20-44 are bond-related. Rows 145-149 are bla
 
 ## Weapon table (item 3)
 
-1400 (0x578) rows, valid rows 0..0x577. The file row is 18 bytes (tier, attack, value, weapon id, owner section; 65535 = unused, 296 rows). In memory each row is 0x48 bytes from GD+0x8B2B8. Each stock character has 4 rows (tiers 0-3).
+1400 (0x578) rows, valid rows 0..0x577. The file row is 18 bytes (tier, attack, value, weapon id, owner section; 65535 = unused, 296 rows). In memory each row is 0x48 bytes from GD+0x8B2B8. Each stock character has 4 rows (tiers 0-3). The loader (0x26C120) fills +0x08 type, +0x0A class (0 or 1), +0x0B tier 0-4, +0x0C attack, +0x0E price, +0x10 (always 0), +0x12 weapon id and +0x14 owner section; +0x16 is never read and +0x18 is unnamed.
 
 | Resource | Rule |
 |---|---|
