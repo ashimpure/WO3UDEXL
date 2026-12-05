@@ -77,7 +77,9 @@ The motion cartridge entries are u16 with 0x1FF as the empty marker, so a pack w
 
 ### Porting attack records from Samurai Warriors 4
 
-The SW4 side of this table was read from the SW4 PC exe and its data files, not from WO3U. SW4 attack definitions keep their f32 fields in file units after loading. The ground slides scale by 2: SW4 moves first and then halves the speed, so its total slide is twice the speed, while WO3U halves before moving, so its total slide equals the stored value The SW4 per-unit scale +0xEC4 is 1.0 for player officers: its only writer copies class record +0x38 from 1ST file 1625, which is 1.0 in all 99 rows. One SW4 world unit matches one WO3U unit as far as measured (identical bind skeletons, the same root travel, a hips ratio of 1.0 after porting), though no code proves it. Airborne horizontal speed is constant in both games.
+The SW4 side of this table was read from the SW4 PC exe and its data files, not from WO3U. SW4 attack definitions keep their f32 fields in file units after loading. The ground slides scale by 2: SW4 moves first and then halves the speed, so its total slide is twice the speed, while WO3U halves before moving, so its total slide equals the stored value The SW4 per-unit scale +0xEC4 is 1.0 for player officers: its only writer copies class record +0x38 from 1ST file 1625, which is 1.0 in all 99 rows. One SW4 world unit matches one WO3U unit as far as measured (identical bind skeletons, the same root travel, a hips ratio of 1.0 after porting), though no code proves it. Airborne horizontal speed is constant in both games. A launch hit takes the victim off the ground at once, so its horizontal speed is not doubled.
+
+Vertical speed is unit +0x2C8, up positive. Each logic frame the human action update (0x814B0) adds gravity and stores the result through the speed setter 0xD450: g = -1.0 (0xAE095C) x logic steps this frame x unit +0xF4, halved (0xADF878) when the current action record has flag bit 20 set, and scaled by record +0x14 / 36 when action word 1 bit 29 is set. The result is clamped to -30..+64 (double that under word 1 bit 27); there is no other terminal speed. Jumps (actions 21 / 22) fall at 1.0 a frame. Knock-up and bounce reactions (384, 420, 476, 0x1DC-0x1DE) have bit 20 set and fall at 0.5 a frame, which is almost SW4's 0.49 (0.98 x record +0xC4, floor -50). Checked by a write watch in game.
 
 | WO3U attack field | SW4 source | Rule |
 |---|---|---|
@@ -85,7 +87,7 @@ The SW4 side of this table was read from the SW4 PC exe and its data files, not 
 | +0x19 / +0x29 guard push | definition f32 +0x1C | round(2 x value), clamped to 0-254 |
 | +0x1C / +0x2C ground knockback | f32 +0x20 | round(2 x value); for a launch, copy the value (the victim leaves the ground at once, so the halving never applies) |
 | +0x1E / +0x2E airborne reaction | s16 +0x38 (landed +0x36, direction mode +0x34; -1 means the code tables in files 1040 / 1042) | the id has to be translated; the SW4-to-WO3U reaction id table is not done yet |
-| +0x1D, +0x20 / +0x34, +0x22 / +0x36 airborne set | f32 +0x28 / +0x2C | not settled: the WO3U gravity for knocked-up victims has not been found. SW4 uses 0.98 x record +0xC4 (0.49 a frame on air reactions) with a floor of -50 |
+| +0x1D launch speed, +0x20 / +0x34, +0x22 / +0x36 airborne set | f32 +0x28 / +0x2C | copy (strictly x 1.0102, the square root of the gravity ratio 0.5 / 0.49). Example: SW4 330 gives +0x1C 6, +0x1D 9, +0x20 6, +0x22 9; apex about 85.5 against SW4's 87, 36 frames in the air against 37 |
 | +0x42 / +0x43 shot angle and interval | files 1618 (+0x7C / +0x80 / +0x84) and 1619 | only for shots the WO3U record drives itself |
 | +0x4A grab point | none (an SW4 throw moves the victim onto the attacker's action table) | write 0xFF |
 | flag 21 unblockable | flags0 bit 23 | copy |
