@@ -139,7 +139,27 @@ Records are 0xA0 bytes in memory (reader 0x4F9C50). Counts: N (+0xC), M (+0x10),
 At creation (Nuno4Sim_Build, 0x5C50B0) the record gives: [0] the root bone, [1] the node count (below 2 refuses the record), +0x30 to +0x67 the parameter block (or a longer block from +0x68, capped at 0x94 bytes), +0x70 the chain start table, +0x80 per-node chain links, +0x88 the COLL group list, +0x90 the pin bone indices. The sim keeps nodes at +0x2F8 (0xE0 bytes each, the same node size as NUNO2), chain starts at +0x300, links at +0x380, pins at +0x368, 0x58-byte constraint records at +0x370 and 0x38-byte records at +0x378.
 
 
-The converter 0x5CA2E0 maps the record into the sim's parameters at +0x20 (with some fields reordered and turned into flags; gravity is p[0] x -480). What each field does needs a full read of the solvers (0x5CA450, 0x5CB880 and seven others). No stock model or Samurai Warriors 4 costume uses NUNO4.
+The converter 0x5CA2E0 maps the record into the sim's parameters at +0x20 (with some fields reordered and turned into flags; gravity is p[0] x -480). No stock model or Samurai Warriors 4 costume uses NUNO4. Fields named from the solvers (0x5CA450 soft integration, 0x5CB880 joint chain, capsule collision 0x5BE8C0), as sim offsets:
+
+| Sim | Meaning |
+|---|---|
+| +0x20..+0x2C | gravity vector |
+| +0x34 | velocity kept per step |
+| +0x38 | joint stiffness |
+| +0x4C | collision grid cells (built by 0x5C8AB0) |
+| +0x50 | follow / inertia |
+| +0x5C / +0x60 | shape return |
+| +0x68 / +0x6C / +0x70 | pin at the root / tip / along the curve |
+| +0x74 | off-axis spring |
+| +0x78 / +0x7C / +0x80 / +0x84 | turbulence drag, wind flutter, phase and speed (driver 0x5D07A0) |
+| +0x88 | angle limit |
+| +0x8C | twist |
+| +0x90 | spring and torque cap |
+| +0x9A | turbulence without wind |
+| +0xA0 | substep cap |
+| +0xA4 | force-field gain |
+
+No reader was found for +0x30..+0x33, +0x3C..+0x48, +0x54, +0x58..+0x5B, +0x64, +0x94, +0x98 / +0x99, +0x9C or +0xA8..+0xB0.
 ### NUNO5
 
 Each group reads a 0x24-byte header into record +8, with the entry count at record +0x10 and the entries (0xB0 bytes in memory) at +0x30. Per entry:
