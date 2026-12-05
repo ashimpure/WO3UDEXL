@@ -192,6 +192,10 @@ Gimmick pools: 356 gimmicks, 256 placement keys, 80 gate slots, 64 ladders, 8 ac
 
 Stage model groups (MDLK) are limited to 5: the model-group loader at 0x4D2FC0 writes 5-slot arrays at stage models +0xA0 and +0x78. It also caps the model entries of all 5 groups together at 1280 (0x500), in a pool of 0x10-byte slots at stage models +0x68 built by 0x4D2AE0. A group that would reach 1280 gets 0 entries and the loader returns 0.
 
+Movement walls: a 500-unit cell map in archive 11892 + m. The route network that troops follow is archive 5904 + m, queried by 0x117460.
+
+Breakable parts only take hits from units allowed by their part type. The hit check (0x201D0) accepts type 5 parts only from a mount or vehicle ridden by a player, so on-foot hits are refused before any damage or target write. The side test applies to type 3 parts only.
+
 Map event points (file 0x38B6 + m, read for m below 0x30 or 0x3C..0x43): rows of 0x11 bytes, +0x02 / +0x04 x / z in units of 100, eight link bytes, +0x0F timer seconds, +0x10 point kind (0xFF skipped). The heap block holds at most 50 rows.
 
 Scenario area table: ScnAreaTable_Load 0x197410 reads 125 rows of 0x2B bytes from archive id 45 (or 21519 + s for scenarios 70..89) and fills the rest with 0xFF.
