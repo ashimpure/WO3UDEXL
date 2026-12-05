@@ -86,4 +86,4 @@ In battle, Battle_SetupScenarioMap (0x223CCF..0x223F7A) binds items 0-3 to the s
 
 ## Unproven
 
-- **Story pack item 3.** No reader of the 300 u32 values has been found in either path. Settled by a read watch on the bound copy in battle.
+- **Story pack item 3.** No reader of the 300 u32 values, statically or in a live read watch on the battle copy. Its use in Musou Battlefields editing has not been watched.
