@@ -48,7 +48,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | shaders | compute shader through decorators | unsupported | 0x50F620 (ShaderSet_SetCSObject) | compare against absolute address 0 |
 | textures | G1T extended header size | 0xC to 0x14 | 0x53FE80 | stack overwrite |
 | textures | officer texture slot | 1024 x 1024 or 512 x 1024, DXT1 + DXT5 | 0xCF380 (UnitTexSet_Init) | pre-allocated slot sizes |
-| textures | weapon native-size slots | 64 | 0xD2710 (CWeaponTextureSetMgr vf1) | writes through a NULL slot |
+| textures | pooled weapon texture sets per size class | 64 (16 in mode 1) | 0xD2710 (CWeaponTextureSetMgr vf1, branch 0) | writes through a NULL entry (crash); the HD hook guards only the native branch |
 | textures | texture slots per shader decorator | 16 | shader decorator +0x88..+0x100 | slot 0x10 writes the field after the table |
 | G1T | extended header size | 0xC..0x14 | 0x53FFF9 (read in G1T_DecodeAndCreateTextures) | no bound, no stack cookie: loop index, record pointer, output pointer, return address |
 | G1T | offset-table offset | at least the header size | 0x543380 (G1T_ReadHeader) | wraps to a huge unsigned skip |

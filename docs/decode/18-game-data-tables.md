@@ -153,7 +153,7 @@ An enlarged file 14283 overflows part 0 into part 1 and then the memory after GD
 |---|---|---|---|
 | 14284 | 160 x 0x14 | +0x366E00 | stage rows (+6 / +8 pick the start area level) |
 | 14291 | 200 x 0x0E | +0x367A80 | pool records; the first 100 fill 96 cell lists |
-| 14285 | 100 x 0x22 | +0x368570 | Gauntlet quests (side objectives, not the missions): +0 index, +2 type (1 KO N of a unit type, 2, 3 capture points), +4 target, +6 target count; all 100 rows in use in stock. Active quests sit in a 5-slot table from GD+0x3705AE (4 bytes each: s16 quest id, u16 progress), with a 100-byte per-quest state array at GD+0x3705C2 (0xFF locked, 0 available; 0x266500); progress also counts in team block +0x1950 |
+| 14285 | 100 x 0x22 | +0x368570 | Gauntlet quests (side objectives, not the missions): +0 index, +2 type (1 KO N of a unit type, 2, 3 capture points), +4 target, +6 target count; all 100 rows in use in stock. Active quests sit in a 5-slot table from GD+0x3705AE (4 bytes each: s16 quest id, u16 progress), with a 100-byte per-quest state array at GD+0x3705C2 (0xFF locked, 0 available; 0x266500); progress also counts in team block +0x1950. Readers: Mission_CheckKillTarget 0x23FF26 (+2 == 1, +4 target), Mission_CheckType2 0x2400A6, ScnPoint_Capture 0x1AC1B1, 0x256728 (item-unlock requirement words), QuestEntry_Build 0x432D48, QuestInfoWin_Layout 0x3552E3 and CUnlimitedQuestInfoWindow vf11 0x43064E |
 
 For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO of the unit type at +4 when the row type is 1, `ScnPoint_Capture` 0x1AC140 raises it on a point capture for type 3, and 0x250080 handles type 2.
 

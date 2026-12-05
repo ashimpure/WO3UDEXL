@@ -152,7 +152,7 @@ Stage lights: StageLight_Create 0x4CE2A0 allocates a 0x11D0-byte block with two 
 
 Cloth takes its wind from the gameplay wind object at world +0x60. The five StageLight wind objects drive only the grass and tree sway. Each frame 0x9BC60 (from the world update 0x997C0) copies that object's vector (+0x10) to world +0x18 object +0x141CE0 while it is active (0x8C7D0, byte +0x34, LCG gusts) and calls ClothSet_SetWind 0x57C520 for every unit's cloth set (unit +0x248); 0xC12B0 does the same at set-up. Only 0x8C740 sets the object, called only from 0x2D8940 (from 0x2D6C50 <- 0x2B7850, one request type of the 0x2B8CD0 queue): the direction comes from a unit's facing (+0x1084) and the strength from a per-character byte (unit data +0x4FE3D, values 0..2). Stage wind gimmicks do not call 0x8C740.
 
-Wind: wind gimmicks register in a 10-slot table at world +0x68 (all share id 0, so a second is skipped and stopping one frees all). Wind_Push 0x3DF00 pushes units, and the camera reads it too. Stage_IsWindStage 0xD0A0 is true for maps 0x32..0x37, where units drift with the wind.
+Wind: wind gimmicks register in a 10-slot table at world +0x68 (all share id 0, so a second is skipped and stopping one frees all). Wind_Push 0x3DF00 pushes units, and the camera reads it too. Each slot is 0x20 bytes and byte +0x16 is the in-use flag: Wind_Push skips free slots (cmp at 0x3DF70), CGimmickWind vf27 claims a slot by writing 0x101 to word +0x15 (0x4A9654) and 0x3DE70 clears all ten. Stage_IsWindStage 0xD0A0 is true for maps 0x32..0x37, where units drift with the wind.
 
 ## Area hazards and the danger level
 
