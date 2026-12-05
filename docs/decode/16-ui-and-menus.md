@@ -291,7 +291,9 @@ The castle shops are shared the same way. CWBCastleFrame (constructor 0x4558C0) 
 | +0x1DF510 | Select Stage |
 | +0x20D000 | CModelViewWindow |
 
-CWBCastleEventWin draws through the global CMessageWindow (0xBC9CB0, constructor 0x4E3450) and the castle help box. CWBCastleEnlivenWin draws no 2D UI: it reloads castle character models, so its effect is the 3D camp scene. CResumeWin belongs to the front-end mode select, not the battle pause menu.
+CMessageWindow (0xBC9CB0, constructor 0x4E3450) is the menu and story talk window, not the battle one. Its open routine (vf1 0x4E3C00) has four modes (+0x1014C): modes 0 and 1 draw the frame at (228, 501)-(1085, 649) with a 224 x 72 name plate at (456, 458) and text at (492, 563), or (492, 547); mode 2 narrows the frame to (287, 501)-(993, 649); mode 3 uses (180, 486)-(1100, 682) with text at (280, 532). It scales correctly at any aspect.
+
+CWBCastleEventWin draws through this global CMessageWindow and the castle help box. CWBCastleEnlivenWin draws no 2D UI: it reloads castle character models, so its effect is the 3D camp scene. CResumeWin belongs to the front-end mode select, not the battle pause menu.
 
 Sub-menu vf8 functions write the CCharacterInfoWin origin: (356, 146) in team and character select, (629, 146) in equip, (832, 105) in weapon, (725, 145) in item, (761, 243) in level-up, (656, 121) in tactics, (831, 243) in weapon fusion and (464, 146) in reset growth. Shop columns are fixed: officer list at x 62 (buy / sell) or 88 (fusion), item lists at x 49-80, centre panels at x 352-392, CGemWin top right near (947-997, 119-128), and the screen title at (87, 101) on every menu that has one.
 
@@ -380,6 +382,7 @@ These sites scale a vertical quantity (a y position, a height or a dim rect) by 
 | 0x1807B0 | target name plate (0xBC2C00), from 0x1E1A70 | name y, height and split offset 50 x W/1280 and 310n x W/1280 | x H/720 |
 | 0x1693D0 | battle HUD element, from 0x1678F0 | vertical offset 48 x W/1280 | x H/720 |
 | CInfoMapArmyListWin vf10 0x15EE40, prim +0x1AA0 | pause map army-list popup | size (321, rows x 42 + 183) x W/1280; position is the selected army's map point times W/1280 on both axes | height x H/720 |
+| battle message window frame (0x2EA5D0) | 3 x 3 frame band, full width, y 443-499 at 720p | band height x W/1280 | x H/720 |
 | Duel card setup (block init 0x156CE0) | Duel HUD player cards, their art and sub cards | anchor y 44 x W/1280 (anchor x 84 / 1040 x W/1280 is correct); the cards are drawn from the anchor by 0x1718C0 / 0x171ED0. At 2560 x 1080 the cards sit at y 88 px instead of 66 | x H/720 |
 | K.O. counter 0x165FC0, digits prim +0x58 | battle K.O. digits | digit cell 48 x 64, both times W/1280 | height x H/720 |
 
@@ -448,7 +451,7 @@ Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpProm
 ## Unknown / unproven
 
 - **Settled:** the Duel HUD layout (live capture, 5 Dec; see Duel HUD above). The card anchor y uses the width scale (read in code; a 2560 x 1080 capture to confirm it is running). A direct read of PlayMode = 3 during the capture is pending.
-- The CMessageWindow prim rects (built from layout data in its constructor 0x4E3450).
+- The battle message window's text placement (frame band 0x2EA5D0 is read; its text branches are not).
 - Placement gaps: the CCheckBondListWin list y, the Gauntlet bond / material grid origins, the CWeaponFusionStepWin origin (vf8 writes 0, 0 and no other writer was found), and the pad values of CBriWeaponSelWin / CBriItemSelWin. A read of each live window would settle them; the result screens need a battle win. Some sizes depend on data and have no fixed value: the CSlotList2 slot panel height (slot count), the CTacticsInfoWindow rows (tactic id) and the Select Stage nodes (map data).
 - **Partly settled:** a cold boot at 1280x720 scales the pre-battle text correctly. The battle message window was not captured.
 - **Settled:** HUD bit 8 is the button-mash meter, and message 0xA4 draws the beam prompt.
