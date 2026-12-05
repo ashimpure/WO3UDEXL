@@ -405,6 +405,10 @@ Most size readers use the slot table, not the device render size:
 | Post-effect root targets | Device render size at pass load only |
 | Movie D3D9Ex device | Swap-chain size at movie-player init only |
 
+### Display change crash
+
+A stock crash: when Windows sends WM_DISPLAYCHANGE (WndProc 0x2778E4, then Display_Reset 0x278F70) at a moment the monitor cannot be enumerated, for example after the PC has idled long enough to sleep the display, the swap-chain re-create (0x543470) fails and frees the device's query ring (+0x3200). The per-frame renderer 0x5429A0 keeps reading it and faults at 0x5429F4. It happens in windowed mode with or without the mod; preventing it needs an engine patch that skips the frame while the re-create has failed.
+
 ## Hard limits
 
 | Limit | Value | What breaks past it |
