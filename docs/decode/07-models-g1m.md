@@ -109,13 +109,18 @@ Model +0x40 holds the LOD container, read by G1M_ComputeMeshPaletteOffsets and D
 | Container | +8 | Linked (shadow) set count |
 | Container | +0x10 / +0x18 | LOD set array / linked set array |
 | LOD set | +0 | Skeleton header pointer (its u16 at +4 is jc) |
-| LOD set | +0x10 | Low nibble: skinning mode |
-| LOD set | +0x14 / +0x18 | Group counts |
+| LOD set | +0x10 | Low nibble: skinning mode; bit 31 from file +4 |
+| LOD set | +0x14 / +0x18 | Group counts for the two render buckets (lists A and B) |
 | LOD set | +0x1C | Palette total (see Per-frame matrix space) |
 | LOD set | +0x20 / +0x24 | Lowest palette joint / span |
 | LOD set | +0x28 / +0x2C | Lowest high-bit (0x80000000) entry / span. +0x20 to +0x2C are filled only for versions 0x30303431 and below |
 | LOD set | +0x30 | Group array |
+| Group | +0 | Shader name hash |
+| Group | +4 | Shader index (resolved by 0x501110) |
 | Group | +6 | Type (type 3 is skipped) |
+| Group | +9 | Link |
+| Group | +0xA | Part id, tested by the part hide mask (0x57BA40) |
+| Group | +0xC | Palette offset |
 | Group | +0xC | Matrix offset |
 | Group | +0x10 / +0x14 | Submesh count / submesh index list |
 
@@ -262,5 +267,5 @@ The NUNS cloth solver reads a per-LOD skip mask (+0x14) so it only writes the bo
   - Type 2 (model +0x80) is the materials: 0xC8-byte records with a u16 texture count, two more u16 fields and up to 16 texture entries of 12 bytes. The draw picks one by mesh +0x18; the bind (0xE5FC0) resets the 16 texture slots and skips the work when the material matches the cached one.
   - Type 1 (model +0x70) is per-mesh render-state records of 0x40 bytes, picked by mesh +0xC. Dword +0x1C is the state mask, compared in 4-bit groups by 0x50B7A0 and applied by 0x50B8A0. The other fields are partly read.
 - **Partly settled:** CPU heap use per stock costume. Measured live in the Gallery, the model-slot manager ([world +0x10] +0xD0, 16 slots, heap at +0x30, cap 0x18FF0) shows 0x5460 to 0xA2C0 bytes in use per stock officer (+0x58). Field +0x50 read 0xA360 and is probably the high-water mark; that is unproven.
-- **Partly settled:** the model +0x40 layout is read from its builder 0x4FB6D0. Fields no reader touches are still open.
+- **Partly settled:** the model +0x40 layout is read from its builder 0x4FB6D0. Still unproven: container +0, LOD set +8, and group +8.
 - **Settled:** the 8-slot model manager mode is used by the camp frames (0x416A9C, 0x42DC45, 0x456877).
