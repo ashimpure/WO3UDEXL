@@ -110,7 +110,7 @@ CPrimSprt record (constructors 0x1FC3B0 / 0xBF4D60, draw vf2 0x1FC460):
 | +0x30 | RGBA colour, gamma 2.2 |
 | +0x34 | second colour, for the outline pass |
 | +0x38 | rect x0, y0, x1, y1 |
-| +0x48 | vertex z (draw depth) for all four corners, default 0.0. 0x547DF0 writes opcode 0x49 with the rect, UVs, colour and this value into the command buffer (+0x2B58); the render thread's handler (table 0x78AAD0, entry 0x49 = 0x5460F0, then 0x54F050) emits the quad through 0x54F220 into the 2D batch (device +0x2A20 / +0x2A28), four 0x18-byte vertices (x, y, z, colour, u, v) and six indices. The status panel sets 0.1 on 13 of its sprites |
+| +0x48 | vertex z (draw depth) for all four corners, default 0.0. 0x547DF0 writes opcode 0x49 with the rect, UVs, colour and this value into the command buffer (+0x2B58); the render thread's handler (table 0x78AAD0, entry 0x49 = 0x5460F0, then 0x54F050) emits the quad through 0x54F220 into the 2D batch (device +0x2A20 / +0x2A28), four 0x18-byte vertices (x, y, z, colour, u, v) and six indices. The status panel sets 0.1 on 13 of its sprites, and the Duel HUD on 22 (its gauge mask pass) |
 
 CPrimQuad keeps four UVs at +0x20, four colours at +0x50 and four corners at +0x60. CPrimStretch3 and CPrimStretch9 keep their rect at +0x38, and their draw ignores bit 29.
 
@@ -238,7 +238,28 @@ Panel contents, from live dumps read with the CPrimSprt layout (1280 x 720 units
 | 0xBC2C00 (all modes) | a separate 0x1120-byte object (constructor 0x17FA60, update 0x17FC30) whose prims were empty in every capture; its role is open. The earlier reading that put the K.O. counter here came from a dump that ran past it into the K.O. object |
 | 0xBC2C48 (Gauntlet) | three party cards (layout 0x1834F0) at x 392 / 320 / 248, y 532-697. Each has a name plate 88 x 36 at y 626, gauges 68 x 20 at y 609 and 68 x 12 at y 618, digits at y 628 and a portrait frame of 135 x 165 pixels. Card x is anchor + gauge length x 0.722, so it moves with data |
 
-Not yet read: the Duel HUD (never captured), the role of 0xBC2C00, and the 0xBC2BF0 block at +0x3180.
+### Duel HUD
+
+The Duel HUD lives in its own holder at 0xBC2C90 (0x7528 bytes). In a Duel the story, K.O., Gauntlet and minimap holders (0xBC2C00, 0xBC2C08, 0xBC2C60, 0xBC2C68, 0xBC2C78) are all null. A live dump holds 344 prims: a 170-prim block per player and 5 shared prims in the centre. Rects in 1280 x 720 units, checked against screenshots:
+
+| Part | Rect |
+|---|---|
+| centre emblem (+0x7390) | (580, 40), 120 x 48 |
+| time limit digits (+0x73E0) | M'SS at x 612 / 628 / 636 / 652, y 54; digits 16 x 20, the ' mark 8 x 20 |
+| main officer card | top corners: P1 (128, 44), P2 (1084, 44) mirrored; 69.3 x 128. Anchors are x 84 / 1040, y 44 |
+| sub cards | P1 (92, 64) and (184, 88), P2 (1140, 64) and (1048, 88); 48 x 88 |
+| gauge row | frame P1 x 188-592, P2 x 688-1092, y 44-84. Health fill (200, 44) 364 x 28, musou fill (200, 59) 380 x 20 |
+| status icons | P2 (968, 80) and (1004, 88), 40 x 40 |
+| Duel card cross (bottom) | P1 cards at (147, 476), (203, 536), (147, 594), (92, 536), 58 x 78; P2 is P1 + 928 in x. Card counter 25 x 32 at (153, 557) / (1081, 557). The used-card shade is 58 x 72.4 |
+| name slots | (316, 88) and (964, 88), 20 glyphs of 18 x 24; not drawn in offline Duel |
+
+The officer cards do not use the story HUD's bottom-left path (y = 497 x H/720 at 0xB88E70). Their writers are most likely 0xB68280 and 0xB684A0 (not yet read).
+
+Holder flags: +0x7524 = shown, +0x7525 = updated this frame (set by the update, cleared by the draw), +0x7520 = emblem and digit colour mode (2 when the value is below 0x709, 1 below 0x1519, else 0).
+
+The 22 Duel sprites with vertex z 0.1 (flags 0x400C0300) are each paired with a CPrimQuad over the gauges. They are the gauge mask pass, which is what the 0.1 depth is for.
+
+Not yet read: the role of 0xBC2C00, and the 0xBC2BF0 block at +0x3180.
 
 Pause info windows (CInfoMap set): history list at (96, 111) or (56, 111) by language, army list at (117, 111), win / lose panels at (852, 111 + 222i), 350 x 202.
 
@@ -424,7 +445,8 @@ Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpProm
 
 ## Unknown / unproven
 
-- The Duel HUD layout (never captured live), and the CMessageWindow prim rects (built from layout data in its constructor 0x4E3450).
+- **Settled:** the Duel HUD layout (live capture, 5 Dec; see Duel HUD above). Still open: which aspect path its card y uses at non-16:9 (at 16:9, 44 x W/1280 and 44 x H/720 are both 66 px, so a 2560 x 1080 Duel capture is needed), and a direct read of PlayMode = 3 during the capture.
+- The CMessageWindow prim rects (built from layout data in its constructor 0x4E3450).
 - Placement gaps: the CCheckBondListWin list y, the Gauntlet bond / material grid origins, the CWeaponFusionStepWin origin (vf8 writes 0, 0 and no other writer was found), and the pad values of CBriWeaponSelWin / CBriItemSelWin. A read of each live window would settle them; the result screens need a battle win. Some sizes depend on data and have no fixed value: the CSlotList2 slot panel height (slot count), the CTacticsInfoWindow rows (tactic id) and the Select Stage nodes (map data).
 - **Partly settled:** a cold boot at 1280x720 scales the pre-battle text correctly. The battle message window was not captured.
 - **Settled:** HUD bit 8 is the button-mash meter, and message 0xA4 draws the beam prompt.
