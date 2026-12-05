@@ -253,7 +253,7 @@ The Duel HUD lives in its own holder at 0xBC2C90 (0x7528 bytes). In a Duel the s
 | Duel card cross (bottom) | P1 cards at (147, 476), (203, 536), (147, 594), (92, 536), 58 x 78; P2 is P1 + 928 in x. Card counter 25 x 32 at (153, 557) / (1081, 557). The used-card shade is 58 x 72.4 |
 | name slots | (316, 88) and (964, 88), 20 glyphs of 18 x 24; not drawn in offline Duel |
 
-The officer cards do not use the story HUD's bottom-left path (y = 497 x H/720 at 0xB88E70). Their writers are most likely 0xB68280 and 0xB684A0 (not yet read).
+The officer cards do not use the story HUD's bottom-left path. They are written by 0x1718C0 (set up through 0x171750) and every frame by 0x171ED0: x = anchor x + 44 x W/1280, y = anchor y, with P2's x edges swapped. The anchor comes from the Duel block init 0x156CE0, and its y uses the width scale (see the aspect bug table).
 
 Holder flags: +0x7524 = shown, +0x7525 = updated this frame (set by the update, cleared by the draw), +0x7520 = emblem and digit colour mode (2 when the value is below 0x709, 1 below 0x1519, else 0).
 
@@ -380,7 +380,7 @@ These sites scale a vertical quantity (a y position, a height or a dim rect) by 
 | 0x1807B0 | target name plate (0xBC2C00), from 0x1E1A70 | name y, height and split offset 50 x W/1280 and 310n x W/1280 | x H/720 |
 | 0x1693D0 | battle HUD element, from 0x1678F0 | vertical offset 48 x W/1280 | x H/720 |
 | CInfoMapArmyListWin vf10 0x15EE40, prim +0x1AA0 | pause map army-list popup | size (321, rows x 42 + 183) x W/1280; position is the selected army's map point times W/1280 on both axes | height x H/720 |
-| Duel card setup (block init 0x156CE0) | Duel HUD player cards | card y 44 x W/1280 | x H/720 |
+| Duel card setup (block init 0x156CE0) | Duel HUD player cards, their art and sub cards | anchor y 44 x W/1280 (anchor x 84 / 1040 x W/1280 is correct); the cards are drawn from the anchor by 0x1718C0 / 0x171ED0. At 2560 x 1080 the cards sit at y 88 px instead of 66 | x H/720 |
 | K.O. counter 0x165FC0, digits prim +0x58 | battle K.O. digits | digit cell 48 x 64, both times W/1280 | height x H/720 |
 
 The backgrounds of the select-number windows (orb and material count) are sized W x (W x 720 / 1280) like the CAllNeedMaterialInfoWin dim. Whether the army-list position is also wrong depends on whether the pause-map image is width-scaled too; its size is wrong either way. These sites were found by scanning every function that reads the width table with 1280 or 1920 and never calls the height getter (44 functions), then tracing each W-derived value into y slots.
@@ -447,7 +447,7 @@ Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpProm
 
 ## Unknown / unproven
 
-- **Settled:** the Duel HUD layout (live capture, 5 Dec; see Duel HUD above). Still open: which aspect path its card y uses at non-16:9 (at 16:9, 44 x W/1280 and 44 x H/720 are both 66 px, so a 2560 x 1080 Duel capture is needed), and a direct read of PlayMode = 3 during the capture.
+- **Settled:** the Duel HUD layout (live capture, 5 Dec; see Duel HUD above). The card anchor y uses the width scale (read in code; a 2560 x 1080 capture to confirm it is running). A direct read of PlayMode = 3 during the capture is pending.
 - The CMessageWindow prim rects (built from layout data in its constructor 0x4E3450).
 - Placement gaps: the CCheckBondListWin list y, the Gauntlet bond / material grid origins, the CWeaponFusionStepWin origin (vf8 writes 0, 0 and no other writer was found), and the pad values of CBriWeaponSelWin / CBriItemSelWin. A read of each live window would settle them; the result screens need a battle win. Some sizes depend on data and have no fixed value: the CSlotList2 slot panel height (slot count), the CTacticsInfoWindow rows (tactic id) and the Select Stage nodes (map data).
 - **Partly settled:** a cold boot at 1280x720 scales the pre-battle text correctly. The battle message window was not captured.
