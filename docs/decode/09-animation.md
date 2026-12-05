@@ -85,7 +85,7 @@ Vertical speed is unit +0x2C8, up positive. Each logic frame the human action up
 |---|---|---|
 | +0x18 / +0x28 guard index | none (SW4 code always uses guard action 15, or 65 on a guard crush) | write 0, as stock |
 | +0x19 / +0x29 guard push | definition f32 +0x1C | round(2 x value), clamped to 0-254 |
-| +0x1C / +0x2C ground knockback | f32 +0x20 | round(2 x value); for a launch, copy the value (the victim leaves the ground at once, so the halving never applies) |
+| +0x1C / +0x2C ground knockback | f32 +0x20 | round(2 x value), corrected for the difference in clip travel: add the SW4 knock-down clip's root travel and subtract the WO3U one (SW4 about 98; WO3U 121 into 416, 137 for 406 into 430). For a launch, copy the value (the victim leaves the ground at once, so the halving never applies) |
 | +0x1E / +0x2E airborne reaction | s16 +0x38 (landed +0x36, direction mode +0x34; -1 means the code tables in files 1040 / 1042) | the id has to be translated; the SW4-to-WO3U reaction id table is not done yet |
 | +0x1D launch speed, +0x20 / +0x34, +0x22 / +0x36 airborne set | f32 +0x28 / +0x2C | copy (strictly x 1.0102, the square root of the gravity ratio 0.5 / 0.49). Example: SW4 330 gives +0x1C 6, +0x1D 9, +0x20 6, +0x22 9; apex about 85.5 against SW4's 87, 36 frames in the air against 37 |
 | +0x42 / +0x43 shot angle and interval | files 1618 (+0x7C / +0x80 / +0x84) and 1619 | only for shots the WO3U record drives itself |
@@ -97,7 +97,7 @@ Vertical speed is unit +0x2C8, up positive. Each logic frame the human action up
 | flag 53 | transition +0x1C bit 1 (inferred) | copy |
 | flags 25 / 40 | no matching SW4 bit | clear, as stock |
 
-Flag 44 has no SW4 match found yet. Blend frames: SW4 takes them from the incoming action record +0xB4 (4.0 on every shared reaction), or from the transition's +0x18 on a transition switch, so a ported action's +0x0E is SW4 +0xB4.
+Flag 44 has no SW4 match found yet. Attacks that SW4 runs from a schedule take their hit values from the 1618 definition, not from the action record, so a converter has to read the definition for those rows. A killing hit uses the same reaction fields: unit +0x99 marks it (set by 0xCA6C0 / 0xC7560 from the damage call 0x3BB90), sends the victim to RecvAtk_PickReaction instead of 0xCCAE0, and both read the same +0x1A / +0x1E. SW4 uses a transition's own blend (+0x18) when it switches through a transition. WO3U has no transition record: the caller passes the blend (0 on attack chains, -1 = use the row's +0x0E on some starts). Blend frames: SW4 takes them from the incoming action record +0xB4 (4.0 on every shared reaction), or from the transition's +0x18 on a transition switch, so a ported action's +0x0E is SW4 +0xB4.
 
 Reactions are mapped by what they do, not by number. SW4 reaction ids below 1000 belong to the character, ids of 1000 and up are shared (file 2119), and a hit from behind adds 1. -1 means a direction table (ground 50 / 52 / 54 / 56, airborne 1040 / 1042, mode in +0x34). In WO3U the ground pick is 0xCD8E0 (0x1FF = directional flinch, actions 67-74) and the airborne pick is 0xDDBE0 (0x1FF = 0x180 plus direction).
 
@@ -110,7 +110,9 @@ Reactions are mapped by what they do, not by number. SW4 reaction ids below 1000
 | 1040 / 1042 | hit in the air | 0x180-0x183 |
 | 1060-1063 | bounce | 420-423 |
 | 1065 / 1066 | lying | 425-428 |
-| 1053 / 1030 | | 394, or 395 from behind (matched by structure; fallback 476) |
+| 1030 / 1031 | | 394 then 396, or 395 from behind |
+| 1046 | | 0x1FF on the airborne reaction, or 476 on a ground launch |
+| 1053 / 1055 | | no matching clip; use 0x1FF on the airborne reaction |
 | 1070 / 1071 | hit while lying | 420 plus direction |
 | 1080-1087 | special-unit knock-down | nearest is 416 / 417 |
 | 1090 | air recovery | no match: let the fall chain run, then the quick get-up 59-66 |
