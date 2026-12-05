@@ -139,6 +139,8 @@ Records are 0xA0 bytes in memory (reader 0x4F9C50). Counts: N (+0xC), M (+0x10),
 At creation (Nuno4Sim_Build, 0x5C50B0) the record gives: [0] the root bone, [1] the node count (below 2 refuses the record), +0x30 to +0x67 the parameter block (or a longer block from +0x68, capped at 0x94 bytes), +0x70 the chain start table, +0x80 per-node chain links, +0x88 the COLL group list, +0x90 the pin bone indices. The sim keeps nodes at +0x2F8 (0xE0 bytes each, the same node size as NUNO2), chain starts at +0x300, links at +0x380, pins at +0x368, 0x58-byte constraint records at +0x370 and 0x38-byte records at +0x378.
 
 
+Sim bytes +0x58, +0x59, +0x5A, +0x5B, +0x64 and +0x98 are turned into sim flag bits 13, 15, 16, 17 and 24 by Nuno4Sim_Build, and +0x99 is read every frame as flag bit 18 by the chain bend pass (0x5BED23). Sim +0x54 and +0x94 still have no reader found.
+
 The converter 0x5CA2E0 maps the record into the sim's parameters at +0x20 (with some fields reordered and turned into flags; gravity is p[0] x -480). No stock model or Samurai Warriors 4 costume uses NUNO4. Fields named from the solvers (0x5CA450 soft integration, 0x5CB880 joint chain, capsule collision 0x5BE8C0), as sim offsets:
 
 | Sim | Meaning |
