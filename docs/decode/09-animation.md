@@ -31,6 +31,7 @@ Action record:
 | +0x08 | body motion slot (u32) |
 | +0x0C | next action, played when the motion ends (Unit_PickNextAction 0x25BA0); next = self loops up to the repeat limit |
 | +0x12 / +0x13, +0x1C / +0x1D | weapon-part hide window for hand 0 / hand 1, end then start (reader 0x2F2F0); the window is [start - 8, end], end 0xFF = the motion's end, and action flag bits 44 / 45 invert it |
+| +0x0E | blend frames into this action: Unit_PickNextAction (0x25BA0) takes the incoming row's value, or 0 when its next equals the current action, and 0x37070 cross-fades over that many frames. 0 is a hard cut |
 | +0x14 / +0x18 | weapon motion slots (0x1FF = none) |
 | +0x1E / +0x22 / +0x24 / +0x26 | four sound or effect cue ids, with frames at +0x20 / +0x21 / +0x28 / +0x29 (UnitSound_Tick 0x6C950) |
 | +0x2D | camera mode |
@@ -50,6 +51,7 @@ Attack record (Motion_GetAttackRecord 0xD960):
 | +0x18 / +0x28 | guard reaction index into the u16 table at 0xA5BEB0 (20 rows of 0x61; live memory matches the file image) |
 | +0x19 / +0x29 | guard push speed (0xCC150) |
 | +0x1A / +0x2A | grounded reaction motion |
+| +0x1C / +0x2C | ground knockback slide (0x37D00): a speed in world units per 60 Hz frame, halved before each frame's move, so the total slide equals the value |
 | +0x1E, +0x20, s16 +0x22 / +0x2E, +0x34, s16 +0x36 | airborne and landed reaction and knockback set, used when unit +0x148 bit 8 is set (0xE010, 0xCDBE0) |
 | +0x46 / +0x47 | voice line and its frame (see 11-sound.md) |
 | +0x48 / +0x49 | map-object hit sound gate (0xD4FF0, then 0x28A200) |
@@ -75,14 +77,15 @@ The motion cartridge entries are u16 with 0x1FF as the empty marker, so a pack w
 
 ### Porting attack records from Samurai Warriors 4
 
-The SW4 side of this table was read from the SW4 PC exe and its data files, not from WO3U. SW4 attack definitions keep their f32 fields in file units after loading, so they copy across without rescaling (a scale of 1 is assumed, not proven).
+The SW4 side of this table was read from the SW4 PC exe and its data files, not from WO3U. SW4 attack definitions keep their f32 fields in file units after loading. The ground slides scale by 2: SW4 moves first and then halves the speed, so its total slide is twice the speed, while WO3U halves before moving, so its total slide equals the stored value (this assumes the SW4 per-unit scale +0xEC4 is 1).
 
 | WO3U attack field | SW4 source | Rule |
 |---|---|---|
 | +0x18 / +0x28 guard index | none (SW4 code always uses guard action 15, or 65 on a guard crush) | write 0, as stock |
-| +0x19 / +0x29 guard push | definition f32 +0x1C | copy, clamped to 0-254 |
+| +0x19 / +0x29 guard push | definition f32 +0x1C | round(2 x value), clamped to 0-254 |
+| +0x1C / +0x2C ground knockback | f32 +0x20 | round(2 x value) |
 | +0x1E / +0x2E airborne reaction | s16 +0x38 (landed +0x36, direction mode +0x34; -1 means the code tables in files 1040 / 1042) | the id has to be translated; the SW4-to-WO3U reaction id table is not done yet |
-| +0x20 / +0x34, +0x22 / +0x36 knockback | f32 +0x28 / +0x2C (landed +0x20 / +0x24) | copy |
+| +0x1D, +0x20 / +0x34, +0x22 / +0x36 airborne set | f32 +0x28 / +0x2C | not settled: the WO3U gravity for knocked-up victims has not been found. SW4 uses 0.98 x record +0xC4 (0.49 a frame on air reactions) with a floor of -50 |
 | +0x42 / +0x43 shot angle and interval | files 1618 (+0x7C / +0x80 / +0x84) and 1619 | only for shots the WO3U record drives itself |
 | +0x4A grab point | none (an SW4 throw moves the victim onto the attacker's action table) | write 0xFF |
 | flag 21 unblockable | flags0 bit 23 | copy |
@@ -92,7 +95,22 @@ The SW4 side of this table was read from the SW4 PC exe and its data files, not 
 | flag 53 | transition +0x1C bit 1 (inferred) | copy |
 | flags 25 / 40 | no matching SW4 bit | clear, as stock |
 
-Flag 44 has no SW4 match found yet. In SW4 the reaction motion comes from +0x36 / +0x38. The SW4 "93 plus reaction value" lookup indexes the hit effect list at +0xD80, not a motion.
+Flag 44 has no SW4 match found yet. Blend frames: SW4 takes them from the incoming action record +0xB4 (4.0 on every shared reaction), or from the transition's +0x18 on a transition switch, so a ported action's +0x0E is SW4 +0xB4.
+
+Reactions are mapped by what they do, not by number. SW4 reaction ids below 1000 belong to the character, ids of 1000 and up are shared (file 2119), and a hit from behind adds 1. -1 means a direction table (ground 50 / 52 / 54 / 56, airborne 1040 / 1042, mode in +0x34). In WO3U the ground pick is 0xCD8E0 (0x1FF = directional flinch, actions 67-74) and the airborne pick is 0xDDBE0 (0x1FF = 0x180 plus direction).
+
+| SW4 reaction | What it does | WO3U |
+|---|---|---|
+| -1, 50-57 | flinch | 0x1FF (fixed SW4 flinches map only roughly) |
+| 1000-1026 | knocked down from standing | 406-417, 486-490 |
+| 1010-1013 | upright stagger | the 491 chain |
+| 1044 | launch | 476 |
+| 1040 / 1042 | hit in the air | 0x180-0x183 |
+| 1060-1063 | bounce | 420-423 |
+| 1065 / 1066 | lying | 425-428 |
+| 1053 / 1030 | | probably 394 / 395 |
+| 1070 / 1071 | | probably 430-441 |
+| 1090 air recovery, 1080-1087 special-unit knock-down | | no match | In SW4 the reaction motion comes from +0x36 / +0x38. The SW4 "93 plus reaction value" lookup indexes the hit effect list at +0xD80, not a motion.
 
 ### G1A
 
