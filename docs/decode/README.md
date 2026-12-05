@@ -34,6 +34,7 @@ Items marked **Unproven** are readings that a full trace has not settled yet. Ea
 | [16-ui-and-menus.md](16-ui-and-menus.md) | 2D UI framework, front-end flow, HUD, menus, list caps, input |
 | [17-save-data.md](17-save-data.md) | SAVEDATA.BIN layout, serializer, commit and rollback, suspend data, old-format import |
 | [18-game-data-tables.md](18-game-data-tables.md) | The game-data pack, unit table, character and weapon tables, tactics, growth, recipes, bonds |
+| [19-text-and-fonts.md](19-text-and-fonts.md) | XL text tables in the language archive, text readers and their row caps, font glyph lookup |
 | [LIMITS.md](LIMITS.md) | Every hard limit from the pages above in one table, with addresses |
 
 ## Rules that save the most crashes

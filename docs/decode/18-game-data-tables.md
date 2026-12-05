@@ -62,7 +62,7 @@ The game-data constructor (0x2466E0) gives each block a class: CAllUnitTypeData 
 
 - Rows 0-144 are the playable characters in section order (136-144 are the later additions, Xu Shu to Sophitia).
 - In battle, rows 136-144 run as sections 200-208, not 136-144. Row 136 reads 136, 3, 171, 230, 200. PlayMode +8 holds the select id (136) while the unit's +0x50 holds 200. A tool that guards or picks a DLC officer in battle must use 200 + (row - 136). Measured live on 29 Nov.
-- Fields include name, voice, model, moveset, life, parameters, jump, speed, behaviour level, weapon (a weapon-table row) and costume. Model and moveset are independent fields; 15 stock characters use another model's moveset.
+- Fields include name, voice, model, moveset, life, parameters, jump, speed, behaviour level, weapon (a weapon-table row) and costume. Model and moveset are independent fields; 15 stock characters use another model's moveset. Field readers (u16 fields counted from 0): f0 name text id (getter 0xB1F0, below 0x76C), f1 a 0-8 class (0x1B1B10, role inferred), f2 voice set (getter 0xB240, capped at 0xC5, though banks load only below 0xB4), f3 body section, f4 moveset section (0x8D-0x91 are stand-ins), f5 / f7 / f9 / f11 stat bases (0x1CEA00, Unit_InitNormal 0x38C50) with the level-99 values in f6 / f8 / f10 / f12 read only as part of 8-byte copies, f16 rank (written, never read alone), f17 class (0xEAAF0, below 0x18), f18 AI type (0xEAB40), f13-f15 actor floats, f19 mount kind, f20 weapon row (0x1A350) and f21 model variant or costume 0-24 (0x1A5C0). The writer 0x221E30 (probably the custom officer editor) rewrites whole field groups, so a new character's row needs real values in every field, not only the ones battle reads.
 - Officer tests treat unit types below 0x60E as officers; generic officers are ids 150..0x60D.
 
 Row loader 0x26A900 places the file fields in the 0x30-byte record:
@@ -86,24 +86,32 @@ Row loader 0x26A900 places the file fields in the 0x30-byte record:
 | Block offset | GD offset (section 0) | Meaning |
 |---|---|---|
 | +0x08 | 0x51748 | name text id (< 0x76C) |
-| +0x10..+0x1C | | four stat caps (each <= 999) |
+| +0x0A | | per-character id, tested by trigger op 700 |
+| +0x10..+0x1C | | four stat caps (each <= 999), each with a u16 beside it (+0x12..+0x20) |
 | +0x26 | 0x51766 | faction tab 0-8 (master field 15); 9 or more = no tab |
 | +0x64 | 0x517A4 | type / growth type: 0 Power, 1 Speed, 2 Technique, 3 Wonder (master field 46) |
-| +0x66, +0x68 | 0x517A6 / 0x517A8 | skill ids |
+| +0x66, +0x68, +0x6A | 0x517A6..0x517AA | skill ids (three) |
 | +0x6C.. | 0x517AC | s16 slots, -1 = empty, in groups of 5 up to 25 |
 | +0xCA | | unlocked flag (read by list and alchemy filters) |
+| +0xCB, +0xD4 | | bit fields |
 | +0xCF | 0x5180F | level |
 | +0xD2, +0xD3 | 0x51812 / 0x51813 | rank bytes 0-7, points at +0xDC |
+| +0xD0 | | best-value record |
 | +0xD8 | 0x51818 | EXP |
+| +0xE0 | | u32 counter carried into battle |
+| +0xE4..+0xE9 | | six equipped slots |
+| +0xEA, +0xEB | | UI and "seen" flags |
+| +0xEC, +0xF0, +0xF4, +0xF8 | | personal bests; +0xFA a running total |
 | +0xFC | 0x5183C | byte shown on the character view |
 | +0x100..+0x106 | | bonus to the stat caps |
+| +0x10C | | array of 0x18-byte entries |
 | +0x370 | | committed half, 0x2B0 bytes go to the save |
 
-Master field 1 is gender and fields 20-44 are bond-related. Rows 145-149 are blank templates.
+Master field 1 is gender and fields 20-44 are bond-related. A new character must supply +0x0A, +0x62, +0x64, +0x66..+0x6A, the stat caps and +0x368; the rest is save progress and can start at zero. Still unnamed: +0x0E, +0x30, +0x42, +0x8C, +0xF2 and +0x108. Rows 145-149 are blank templates.
 
 ## Weapon table (item 3)
 
-1400 (0x578) rows, valid rows 0..0x577. The file row is 18 bytes (tier, attack, value, weapon id, owner section; 65535 = unused, 296 rows). In memory each row is 0x48 bytes from GD+0x8B2B8. Each stock character has 4 rows (tiers 0-3).
+1400 (0x578) rows, valid rows 0..0x577. The file row is 18 bytes (tier, attack, value, weapon id, owner section; 65535 = unused, 296 rows). In memory each row is 0x48 bytes from GD+0x8B2B8. Each stock character has 4 rows (tiers 0-3). The loader (0x26C120) fills +0x08 type, +0x0A class (0 or 1), +0x0B tier 0-4, +0x0C attack, +0x0E price, +0x10 (always 0), +0x12 weapon id and +0x14 owner section; +0x16 is never read and +0x18 is unnamed.
 
 | Resource | Rule |
 |---|---|
@@ -189,7 +197,7 @@ Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x9
 | 48 | `EditParts_Load` 0x25FB80 | edit-mode parts: 300 x 0x14, then 0x781E0 bytes |
 | 49 | `Movie_SetupSubtitles` 0x2EE2F0 | movie subtitles, 30 rows per movie |
 | 50 | Free scenario list | maps (< 99) and chapters (< 10) |
-| 10100 | | costume table: 145 sections x 106 bytes |
+| 10100 | | costume table: 145 sections x 106 bytes. In memory at +0xE18, read by 0x5C2F0: row = character id (0-0x87, with 0xE6-0xEE folded onto rows 0x88-0x90), a 6-byte header, then 25 entries of 4 bytes whose second u16 is the model id. A costume of 25 or more returns -1, so stock has no model for costume banks past 24. The bonus campaign check (0x26F3C0) clamps the same way and pays campaign kind 0 only for costumes 10-24 |
 | 14099 | CStory | intermission table (50 rows per scenario block) |
 | 14286 | `StoryTables_Create` 0x42FDE0 | 26-byte rows, count = file size / 0x1A |
 
