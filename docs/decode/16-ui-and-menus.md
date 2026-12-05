@@ -144,7 +144,7 @@ A parent's write does not stick on windows that re-set their own origin every fr
 
 Layouts that depend on the language index:
 
-| Window | Language 0, 2, 3 | Language 1 and above 3 |
+| Window | Japanese, Chinese (0, 2, 3) | English (1) |
 |---|---|---|
 | CWeaponShopChooseWin, the lot chooser | x 234 | x 258 / 274 |
 | Customize lists | 744 / 758 wide at x 261 / 268 | 1052 / 1066 wide at x 107 / 114 (both centred on 640) |

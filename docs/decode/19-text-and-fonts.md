@@ -66,6 +66,24 @@ A mod that only rewrites table 5 rows (names) misses most of the text. These com
 - the other six tables;
 - the per-section 5502+s packs.
 
+## Language index
+
+The language index lives at app object 0xEFCE90 +0x24 (read through 0x2E0CA0). App_Boot (0x2DF2BE) copies it from the config object +0x64. The config code (0x27AB60) sets it from Steam's game language through the table at 0x27ADD0: japanese 0, english 1, tchinese 2, schinese 3. Without Steam it falls back to the registry value `Language` under `Software\KoeiTecmo\WARRIORS OROCHI 3 Ultimate\Graphic Setting` (values of 4 or more become 1); the built-in default is 1. So every "language 1" layout in [16-ui-and-menus.md](16-ui-and-menus.md) is the English one, and English text skips the glow pass.
+
+## Story text packs (5502 + s)
+
+Each scenario s has a text pack 5502 + s with five items:
+
+| Item | Content | Readers |
+|---|---|---|
+| 0 | battle info message list | ShortEvOp0F_Message 0x19F8F0, InfoHistory_FormatEntry 0x235E50, LineId_GetText 0x26BFDD (all capped by the list count) |
+| 1 | one flag byte per message | as item 0 |
+| 2 | dialogue lines (300) | the same battle readers; StageRec_TextAt 0x2E8510 in Musou Battlefields |
+| 3 | 300 x u32 | none found yet |
+| 4 | 300 voice ids | StageRec_ValueAt 0x2E8550 in Musou Battlefields |
+
+In battle, Battle_SetupScenarioMap (0x223CCF..0x223F7A) binds items 0-3 to the scenario object [0xBC80B0] +0x38 / +0x50 / +0xD8 / +0xF8. The battle voice table (D28 +0x9CB30) does not come from this pack; it is copied from scenario pack 5101 + s, item 3 +0x60 (0x510 bytes at 0x238A03). Musou Battlefields editing binds all five items per scenario (CustomizeRes_PollLoads 0x2E8250, 0x68-byte records at [0xBC80D8]), and its line ids are 100000 + line x 410 + scenario.
+
 ## Unproven
 
-- **Language indices 1-3.** The font picks a table per language, but which language each index is has not been tied to the language setting. Settled by switching the language and reading the index.
+- **Story pack item 3.** No reader of the 300 u32 values has been found in either path. Settled by a read watch on the bound copy in battle.
