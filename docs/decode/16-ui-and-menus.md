@@ -13,7 +13,7 @@ The scene manager (0x2E08C0) creates the top-level scene object by id and runs i
 | 0 | COpening | startup logos, opening movie, attract demo |
 | 1 | CTitle (vf1 0x424D20) | title screen and mode select |
 | 2 | CStory (vf1 0x415660) | story mode |
-| 3 | CFree (vf1 0x3B96A0) | free mode, 15-state loop |
+| 3 | CFree (vf1 0x3B96A0) | free mode, 15-state loop; a lost battle (outcome other than 2, victory) goes to state 6 at 0x3B9851 and returns to mode select with no result screen |
 | 4 | CCustomize | Musou Battlefields |
 | 5 | CGallery (vf1 0x3C3020) | gallery |
 | 6 | none | no case: creates nothing and returns false (see below) |
