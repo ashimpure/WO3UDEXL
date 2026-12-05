@@ -51,7 +51,7 @@ Attack record (Motion_GetAttackRecord 0xD960):
 | +0x18 / +0x28 | guard reaction index into the u16 table at 0xA5BEB0 (20 rows of 0x61; live memory matches the file image) |
 | +0x19 / +0x29 | guard push speed (0xCC150) |
 | +0x1A / +0x2A | grounded reaction motion |
-| +0x1C / +0x2C | ground knockback slide (0x37D00): a speed in world units per 60 Hz frame, halved before each frame's move, so the total slide equals the value |
+| +0x1C / +0x2C | ground knockback slide (0x27D00): a speed in world units per 60 Hz frame, halved before each frame's move, so the total slide equals the value |
 | +0x1E, +0x20, s16 +0x22 / +0x2E, +0x34, s16 +0x36 | airborne and landed reaction and knockback set, used when unit +0x148 bit 8 is set (0xE010, 0xCDBE0) |
 | +0x46 / +0x47 | voice line and its frame (see 11-sound.md) |
 | +0x48 / +0x49 | map-object hit sound gate (0xD4FF0, then 0x28A200) |
