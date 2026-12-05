@@ -194,7 +194,7 @@ Stage model groups (MDLK) are limited to 5: the model-group loader at 0x4D2FC0 w
 
 Movement walls: a 500-unit cell map in archive 11892 + m. The route network that troops follow is archive 5904 + m, queried by 0x117460.
 
-Breakable parts only take hits from units allowed by their part type. The hit check (0x201D0) accepts type 5 parts only from a mount or vehicle ridden by a player, so on-foot hits are refused before any damage or target write. The side test applies to type 3 parts only.
+Breakable parts check the attacker in the hit check 0x201D0; which part types accept which attackers is being re-checked.
 
 Map event points (file 0x38B6 + m, read for m below 0x30 or 0x3C..0x43): rows of 0x11 bytes, +0x02 / +0x04 x / z in units of 100, eight link bytes, +0x0F timer seconds, +0x10 point kind (0xFF skipped). The heap block holds at most 50 rows.
 
