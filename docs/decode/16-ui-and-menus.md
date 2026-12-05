@@ -261,7 +261,7 @@ The 22 Duel sprites with vertex z 0.1 (flags 0x400C0300) are each paired with a 
 
 The 0xBC2BF0 block at +0x3180 is a dial gauge (a needle quad and 5 sprites, 184 x 80 at (85, 594) from the panel anchor). Its only filler is 0x17C830, called every frame at the end of the Free status update 0x17DFA0. Its value is player +0x5A4, 0 to 30000, which goes up 40 per K.O. (the K.O. handler 0xC8640 writes it). It is probably the True Triple Attack gauge, but that name still needs a check on screen.
 
-Not yet read: the writer of player +0x5C8 (the target when it is an object rather than a unit), and whether 0xB64620 scales the target plate twice.
+Not yet read: the writer of player +0x5C8 (the target when it is an object rather than a unit). The target gauge's bar clip sprite is scaled twice by 0xB64620: at 1920 x 1080 it measures 639 x 63 ((length + 10) x 2.25 by 28 x 2.25) where 426 x 42 is correct, so it is drawn 1.5 times too large at any resolution above 1280 x 720 (live capture). The gauge also works for XL unit ids such as 470.
 
 Pause info windows (CInfoMap set): history list at (96, 111) or (56, 111) by language, army list at (117, 111), win / lose panels at (852, 111 + 222i), 350 x 202.
 
