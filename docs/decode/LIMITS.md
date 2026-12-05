@@ -384,3 +384,6 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | triggers | map event id | below 80 | BattleStart_FireLayoutEvents 0x2D4110 | event left inactive |
 | triggers | battle message ring | 64 | BattleMsg_Push 0x2365D0 | ring wraps over unread messages |
 | triggers | suspend "other" queue area | 0x2800 bytes | Suspend_CaptureTrigQueue 0x198B50 | more than about 75 pending messages overflow into the region records (save corruption) |
+| text | generic text getter row check | none | 0x270650 (222 callers) | an uncapped caller reads past the table |
+| text | table 2 / 3 / 4 rows | below 100 / 200 / 1000 | 0x26FAB0 / 0x1EED00 / 0x26FAF0 | caller refuses the id |
+| text | names table row via id + 0x2148 | at most 0x437C | 0x270010 / 0x2700D0 | caller refuses the id |
