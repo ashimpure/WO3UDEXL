@@ -326,6 +326,8 @@ CTacticsSettingMenuWindow (vtable 0xAD7120, built inline by 0x444940) has 3 CMen
 
 ### Character select
 
+Officer Select is never opened from Battle Preparations in the stock game: its menu item is disabled in all 18 briefing types (enable table 0xACD610). It opens from Gauntlet entry and from the other stock openers. The spinning emblem beside "Select Officer" is two quads with the same corners (the second is the glow), centred on the constant (120, 497), 192 x 192 in 1280 x 720 layout units, turned by the window counter +0x9D9C x 0.01496 rad (measured live). The draw adds a global corner offset, read live as (1.5, 1.5); its writer is not decoded.
+
 `charasel_CCharaselWindow` keeps 9 fixed tab lists of 30 section ids each (count +0x9AC[9], cursor +0x9D0[9], members +0x9F4[9][30]). `0x342FF0` fills them from sections 0-144. `CharaSel_DrawPortrait` (0x346CE0) returns at once for an index above 0x95. `Char_IdUsable` (0x4470B0), used by the tactics and Gauntlet dungeon lists, accepts ids below 0x80, 0x80-0x84 only for created officers that exist, 0x88-0x91 only when the DLC record allows, and nothing above 0x91.
 
 ### Weapon shop
