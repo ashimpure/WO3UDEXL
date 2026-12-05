@@ -178,6 +178,8 @@ The musou gauge is actor +0x1A8 (max +0x1A4). Per-character cost getters are vf5
 | vf57 | one-off | class-3 action |
 | vf58 | - | partner / combined musou (Musou_StartDrain 0x36830) |
 
+Switch-in attacks are picked by Player_AttackSwitch (0x74B10). A quick switch needs the gauge at or above vf55 (vtable +0x1B8) and plays action 210. The heavy switch needs the outgoing character to be in an attack with the charge bit set (flag tester 0x1DE90 with bit 8) and the gauge at or above vf56 (vtable +0x1C0). Checked in game.
+
 Musou_Begin plays the musou motion and spends vf52 unless status 0x21 is on. For player sides it sets the true musou bit (+0x148 bit 20) when life is below 20 % of max or skill effect 0x35 is active. It releases the mount unless bit 54 is set.
 
 Held musou: Musou_BeginHeld 0x7DAC0 (on foot, motions 0x14A normal / 0x14B true, finisher 0x151) and Musou_BeginHeldMounted 0x7D480 (motions 0xB9 / 0xBA) run only when actor +0x148 bit 39 is set. 0x3D460 writes that bit from a per-character u16 at world +0x10 object +0x4EBF4 + char x 0xE. +0x148 bit 40 = held musou active, bit 41 = true held musou, bit 42 = finisher (motions 0x150..0x155, 0xBC..0xBD).
