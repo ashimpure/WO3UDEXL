@@ -10,7 +10,10 @@ Language archive entry 0x21 (33) holds the game's text. The loader 0x2DF210 spli
 
 | Table | Object | What it holds |
 |---|---|---|
-| 0-3 | 0xBD4728, 0xBD4738, 0xBD4748, 0xBD4758 | read by the capped getters below; contents not yet listed |
+| 0 | 0xBD4728 | system confirm prompts (11 readers, including the briefing, edit confirm, options and Gauntlet windows) |
+| 1 | 0xBD4738 | start-up save and DLC messages (CStartupSavedataFrame, CStartupDLCFrame) |
+| 2 | 0xBD4748 | network and online messages (0x26FAB0, 13 call sites plus 5 direct reads) |
+| 3 | 0xBD4758 | button-guide bar strings (Overlay_SetButtonGuide 0x1EED00, 233 call sites) |
 | 4 | 0xBD4768 | rows read by 0x26FAF0 |
 | 5 | 0xBD4778 | the names table: character, officer and item names, move descriptions (17,277 rows) |
 | 6 | 0xBD4788 | key-binding names, read by 0x26FBA0 |
@@ -21,12 +24,14 @@ Language archive entry 0x21 (33) holds the game's text. The loader 0x2DF210 spli
 |---|---|---|
 | +0 | 2 | magic `XL` (or `LX`, the byte-swapped form) |
 | +2 | 2 | version, 0x13 in every stock table |
-| +4..+9 | | not read by any reader found so far |
+| +4 | 2 | table size, low 16 bits |
+| +6 | 2 | column count (one type byte each) |
+| +8 | 2 | row count, used as a row cap or loop bound by some callers (0x247146, 0x26BA94, 0x26BC3F, 0x1AA667 / 0x1AA7A9, 0x3D5102, 0x2E6C8E) |
 | +0xA | 2 | row size in bytes |
 | +0xC | 4 | offset of the row data |
 | +0x10 | | column types, one per column |
 
-The readers are 0x2703D0, 0x2705A0, 0x270650, 0x2706D0, 0x270730 and 0x270530. 0x270650 is the generic "get text by row" call and has 222 callers.
+The readers are 0x2703D0 (byte swap, the only code that touches +4 and +6), 0x2705A0, 0x270650, 0x2706D0, 0x270730 (a float getter) and 0x270530. Checked against all 7 tables in entry 0x21 and the 19 in entry 32. 0x270650 is the generic "get text by row" call and has 222 callers.
 
 ## Row caps live in the callers
 
@@ -63,6 +68,4 @@ A mod that only rewrites table 5 rows (names) misses most of the text. These com
 
 ## Unproven
 
-- **XL header +4..+9.** No reader touches these bytes. Settled by finding a writer or a reader in the tool chain.
-- **Contents of tables 0-3.** Only the capped getters are known. Settled by dumping each table's rows next to the screens that read them.
 - **Language indices 1-3.** The font picks a table per language, but which language each index is has not been tied to the language setting. Settled by switching the language and reading the index.
