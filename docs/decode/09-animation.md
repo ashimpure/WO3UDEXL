@@ -92,7 +92,7 @@ The SW4 side of this table was read from the SW4 PC exe and its data files, not 
 | flag 53 | transition +0x1C bit 1 (inferred) | copy |
 | flags 25 / 40 | no matching SW4 bit | clear, as stock |
 
-Flag 44 has no SW4 match found yet. The reaction motion comes from +0x36 / +0x38 (and the WO3U pair above); 93 plus the reaction value indexes the hit effect list at +0xD80, not a motion.
+Flag 44 has no SW4 match found yet. In SW4 the reaction motion comes from +0x36 / +0x38. The SW4 "93 plus reaction value" lookup indexes the hit effect list at +0xD80, not a motion.
 
 ### G1A
 
