@@ -175,7 +175,7 @@ The AI level comes from AI data: file 14128 gives an s16 range at +0x64A / +0x64
 | 14123 | +0x698 (40 bytes) |
 | 14124 (pack) | +0x1214, +0x125C, +0x129C, +0x135F + k x 0x2C0, +0x355E, +0x365E |
 | 14125 | +0x2EDF and +0x317E (32 x 0x21) |
-| 14127 | +0x6C0 (0xB54 bytes) |
+| 14127 | +0x6C0 (0xB54 bytes), per-unit AI parameters read by AiData_UnitParam 0x14F8F0 (11 call sites) |
 | 14128 | +0x638 (64 bytes) |
 | 14294 | +0x3A1E |
 | 14295 | Heap buffer at +0x43E0, plus +0x43E8..+0x4411 |
@@ -306,7 +306,10 @@ Other pools shared by all units:
 ## Unknown / unproven
 
 - **Settled:** all 105 classic AI states are named from their handlers: idle router 0; interrupts 1-13 and 26-28; gimmick watch 15-23 and 43-45; no-ops 24, 29, 37, 63, 95; siege 46 / 47; combo continue 58 / 85; duel handshake 67-72; ranged loop 75-79; rally 91 / 92; opening waits 98-104; the rest are engage deciders and button states. States 0x69-0x77 belong to a separate Duel-unit AI at 0x10DEA0 (tables 0xA5C0A0 / 0xA5C120 / 0xA5C0F8). AI_ActionWeights 0x14DED0 serves that Duel AI: weights 0-0x1D and 0x20 come from the moveset's own AI file, 0x1E / 0x1F / 0x21 / 0x22 are generic sequences (14121 / 14120), 0x23-0x36 come from 14123 / 14122, 0x37-0x3D are non-attack orders, and gauge gates come from 14128. 0x147E00 checks whether the AI's own unit is mounted.
-- **Partly settled:** 14120 / 14122 are 12-byte input steps, 14121 / 14123 sequence indexes, 14124 condition rows with weights, and 14294 the Gauntlet lottery weights. Each moveset has its own AI file at 0x373A + moveset (loaded by 0x54DC0). Files 14126 and 14127 have no reader.
+- **Partly settled:** 14120 / 14122 are 12-byte input steps, 14121 / 14123 sequence indexes, 14124 condition rows with weights, and 14294 the Gauntlet lottery weights. Each moveset has its own AI file at 0x373A + moveset (loaded by 0x54DC0). File 14127 is read by AiData_UnitParam (0x14F8F0) through a scaled operand that plain scans miss. File 14126 has no reader found yet.
 - **Partly settled:** tactic part 1 u16 is a bullet-hub entry id, +4 is the duration, +0x1E the gauge cost and +0x20 the target. The meaning of each effect kind is still open.
 - **Settled:** mount kind 7 is Red Hare, 8 is Matsukaze, 9 is the elephant and 13 is the bear; the rest are generic horses by stat tier.
-- **Unproven:** the meaning of the slot value (0..5) in formation records. No reader of record +0x50..+0x77 exists.
+- **Unproven:** the meaning of the slot value (0..5) in formation records. No reader of record +0x50..+0x77 has been found, but see the scan note below.
+- **Settled:** army +0x54 is a 0-999 gauge that behaves like morale.
+
+Scan note: some readers address data relative to the image base (`lea r9, [rip - X]`, then `[r9 + 0xBCAE70]`) or through scaled index operands. A plain `[reg + disp]` scan does not see them, so a "no reader found" on any page may be wrong. A re-scan of every such item with those patterns is under way.
