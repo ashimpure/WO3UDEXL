@@ -328,8 +328,8 @@ FxMgr_InitPools allocates 0x2769CC0 bytes (about 41.3 MB) for the effect heap: 2
 | attached-effect live list | 900 x 0x10 | world object +0x90 | not attached |
 | weapon-piece effect records | 360 x 0x20 | PieceFx_FindFreeSlot 0x64DC0 | not spawned |
 | event effects | 40 x 0x14 | CEventEffectManager | - |
-| 128-object pool | 128 x 0x90 | FxPool128_Ctor 0x2A6F60 | owner not proven |
-| tracked bullet effects | 100 x 0x18 | BulletFx_SpawnTracked 0x293820 | if effect 0x540 fails to spawn while none is live, the index reaches 100 and an 8-byte write lands past the object |
+| overflow instance pool | 128 x 0x90 at FxMgr +0x85920 | FxPool128_Ctor 0x2A6F60 (from FxMgr_Construct), alloc 0x29C100, release 0x29E150 | |
+| tracked bullet effects | 100 x 0x18 at FxMgr +0x7DB0 | BulletFx_SpawnTracked 0x293820 (from 0x293EA0, called by Bullet_Spawn 0xA99B0 / 0xA2850 / 0xA2140) | if effect 0x540 fails to spawn while none is live, the index reaches 100 and an 8-byte write lands past the object |
 | effect sets per camera slot | 0x80 default | effect ring | extra sets silently dropped |
 | attach slots | 256 | FxAttach_FindSlot 0x611E30 | returns -1, stored unchecked at emitter +0x158; lands in the particle's attach byte as 255 |
 | particle blocks | effect heap | FxEm_AllocParticleBlock 0x5FF260 | particle dropped, no crash |
@@ -402,7 +402,7 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 - **Partly settled:** force fields act on velocity, then position (semi-implicit Euler, 0x6306C0), through layout entries +0x44 / +0x48 / +0x90 with no -1 check. The list A update is still open.
 - **Partly settled:** kinds 12 to 14 are unused in stock. Kind 14 is a mesh particle with an animator list at +0xA4 / +0xA8; kind 13 has a stock bug that writes all four colour products into +0x34. The "about 92" draw cases are 91 cases on draw record +0x3E in method slots 30 / 31 (0x5F7B70 / 0x5F8BF0, GPU compute) that only pick light-constant groups; they need emitter flag +8 bit 9 and a GPU shader at +0x1B8, and no stock G1FX (2,259 files, 14,506 emitters) sets bit 9. Most other method slots are still open.
 - **Settled:** curve kind 12 is invalid. The kind table has 12 rows (0 to 11) and nothing writes 12.
-- **Unproven:** the owner of the 128 x 0x90 pool and of the 100-record block (one reading ties the 100 records to tracked bullet effects).
+- **Settled:** the 128 x 0x90 pool is the effect manager's overflow instance pool at +0x85920 (keys at +0x8A120, a free hint at +0x8A320), and the 100-record block at +0x7DB0 is the tracked bullet-effect table, filled from the bullet spawners. Child effects (list A) run per frame through 0x614A70, then 0x63B8A0 (transform follow) and FxChild_RunOps 0x63B790, whose fractional spawn accumulator (0x63A180, +0x74) starts linked emitters through 0x615110 / 0x615090.
 - **Unproven:** which characters use body sections 0x41 to 0x68, and the meaning of motion-cue bytes +5 and +6.
 - **Settled:** the attach table 0xBBFB78 has no writer and read 0 in every Free Mode battle checked, so it is unused in stock and FxAttach_FindSlot never sees it full.
 - **Settled:** stock never fills the attach table (see above). It only matters if a mod starts writing it.
