@@ -73,6 +73,27 @@ Further flag bits named from the masks passed to the flag testers: attack bit 21
 
 The motion cartridge entries are u16 with 0x1FF as the empty marker, so a pack with more than 511 entries breaks.
 
+### Porting attack records from Samurai Warriors 4
+
+The SW4 side of this table was read from the SW4 PC exe and its data files, not from WO3U. SW4 attack definitions keep their f32 fields in file units after loading, so they copy across without rescaling (a scale of 1 is assumed, not proven).
+
+| WO3U attack field | SW4 source | Rule |
+|---|---|---|
+| +0x18 / +0x28 guard index | none (SW4 code always uses guard action 15, or 65 on a guard crush) | write 0, as stock |
+| +0x19 / +0x29 guard push | definition f32 +0x1C | copy, clamped to 0-254 |
+| +0x1E / +0x2E airborne reaction | s16 +0x38 (landed +0x36, direction mode +0x34; -1 means the code tables in files 1040 / 1042) | the id has to be translated; the SW4-to-WO3U reaction id table is not done yet |
+| +0x20 / +0x34, +0x22 / +0x36 knockback | f32 +0x28 / +0x2C (landed +0x20 / +0x24) | copy |
+| +0x42 / +0x43 shot angle and interval | files 1618 (+0x7C / +0x80 / +0x84) and 1619 | only for shots the WO3U record drives itself |
+| +0x4A grab point | none (an SW4 throw moves the victim onto the attacker's action table) | write 0xFF |
+| flag 21 unblockable | flags0 bit 23 | copy |
+| flag 36 no reaction motion | flags1 bit 19 | copy |
+| flag 39 knock follows attacker facing | close to flags0 bit 19 | copy |
+| flag 48 grab | flags1 bit 31 | copy |
+| flag 53 | transition +0x1C bit 1 (inferred) | copy |
+| flags 25 / 40 | no matching SW4 bit | clear, as stock |
+
+Flag 44 has no SW4 match found yet. The reaction motion comes from +0x36 / +0x38 (and the WO3U pair above); 93 plus the reaction value indexes the hit effect list at +0xD80, not a motion.
+
 ### G1A
 
 WO3U reads G1A version 0042. Times are in seconds, rotations are quaternions. Musou camera clips use the same container: version 0042, type 0x0101, one track with opcode 0x66 (9 cubic-spline components: camera position, look-at target, roll, field of view and a weight).
