@@ -235,7 +235,7 @@ Panel contents, from live dumps read with the CPrimSprt layout (1280 x 720 units
 | Panel | Contents |
 |---|---|
 | 0xBC2BF0 (story / free, one per player) | main officer card (layout 0x178E70) at (118, 497), 136 x 156; two sub cards at (79, 497) and (195, 497), 90 x 110; a four-slot icon row at x = 221 + 20i, y 599, 24 x 24 |
-| 0xBC2C00 (all modes) | a separate 0x1120-byte object (constructor 0x17FA60, update 0x17FC30) whose prims were empty in every capture; its role is open. The earlier reading that put the K.O. counter here came from a dump that ran past it into the K.O. object |
+| 0xBC2C00 (all modes, one per player) | the attack target's name plate and health gauge, top left: a 0x1120-byte object (constructor 0x17FA60, update 0x17FC30, helpers 0x1807B0 / 0x180320 / 0x181320). Name frame at (75, 50), height 40, glyphs 24 x 24 from (99, 58); gauge at (90, 77), length min(max life, 500) x 28, drawn in 4 bar layers. It shows the player's current target (player +0x5C0, set by 0x243020 from the hit paths), so it is empty until the player hits something, and Gauntlet skips its update |
 | 0xBC2C48 (Gauntlet) | three party cards (layout 0x1834F0) at x 392 / 320 / 248, y 532-697. Each has a name plate 88 x 36 at y 626, gauges 68 x 20 at y 609 and 68 x 12 at y 618, digits at y 628 and a portrait frame of 135 x 165 pixels. Card x is anchor + gauge length x 0.722, so it moves with data |
 
 ### Duel HUD
@@ -259,7 +259,7 @@ Holder flags: +0x7524 = shown, +0x7525 = updated this frame (set by the update, 
 
 The 22 Duel sprites with vertex z 0.1 (flags 0x400C0300) are each paired with a CPrimQuad over the gauges. They are the gauge mask pass, which is what the 0.1 depth is for.
 
-Not yet read: the role of 0xBC2C00, and the 0xBC2BF0 block at +0x3180.
+Not yet read: the 0xBC2BF0 block at +0x3180, the writer of player +0x5C8 (the target when it is an object rather than a unit), and whether 0xB64620 scales the target plate twice.
 
 Pause info windows (CInfoMap set): history list at (96, 111) or (56, 111) by language, army list at (117, 111), win / lose panels at (852, 111 + 222i), 350 x 202.
 
@@ -375,7 +375,7 @@ These sites scale a vertical quantity (a y position, a height or a dim rect) by 
 | 0x1CD940 | HUD helper, from the per-panel HUD update 0x1E1A70 | pixel branch: centre y 330 x W/1280, half-size (128, 192) x W/1280 / 2, gauge y 40 x W/1280 (the other branch, 310n + 256, is unscaled) | x H/720 |
 | 0x1CE300 | HUD helper, from 0x1E2D40 / 0x1E3D60 | y 330 x W/1280; height 32 x W/1280 (and 32 x 0.75 x W/1280) | x H/720 |
 | 0x1CCA80 | HUD helper, called 4 times from `HelpPrompt_Draw` 0x1CC2A0 | y = input y x W/1280, plus 56 x W/1280 | x H/720 |
-| 0x1807B0 | HUD helper, from 0x1E1A70 | vertical offsets 50 x W/1280 and 310n x W/1280 | x H/720 |
+| 0x1807B0 | target name plate (0xBC2C00), from 0x1E1A70 | name y, height and split offset 50 x W/1280 and 310n x W/1280 | x H/720 |
 | 0x1693D0 | battle HUD element, from 0x1678F0 | vertical offset 48 x W/1280 | x H/720 |
 | CInfoMapArmyListWin vf10 0x15EE40, prim +0x1AA0 | pause map army-list popup | size (321, rows x 42 + 183) x W/1280; position is the selected army's map point times W/1280 on both axes | height x H/720 |
 | Duel card setup (block init 0x156CE0) | Duel HUD player cards | card y 44 x W/1280 | x H/720 |
