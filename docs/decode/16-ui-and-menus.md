@@ -451,7 +451,7 @@ Key prompts: Messages 0x9C-0xA5 carry button prompts. With a keyboard, `HelpProm
 ## Unknown / unproven
 
 - **Settled:** the Duel HUD layout (live capture, 5 Dec; see Duel HUD above). The card anchor y uses the width scale, confirmed by a live capture at 2560 x 1080 (PlayMode read as 3): all six card anchors sit at y 88 px while the gauge row stays at 66, so on ultrawide the officer cards sit 22 px below their gauges.
-- The battle message window's text placement (frame band 0x2EA5D0 is read; its text branches are not).
+- **Settled:** the battle message window's text is centred near the frame band at x 231; for non-CJK text the band grows with the text height, and the second style is outlined.
 - Placement gaps: the CWeaponFusionStepWin origin (vf8 writes 0, 0 and no other writer was found), and about 18 further window rows still being read. Settled since: the Gauntlet result bond grid sits at (165, 143), 950 x 452, and the material grid at (202, 136), 898 x 430; the CCheckBondListWin list and the CBriWeaponSelWin / CBriItemSelWin pads are read; the CSlotList2 footer sits 10 below the slot panel; the result-flow notices (PreNotice, Notice, Lot, Bond) have no prims of their own and print through the frame's system message window (0x2E3B90); CCustomizeWinCost draws nothing (its vf11 hides all three prims every frame). Some sizes depend on data and have no fixed value: the CSlotList2 slot panel height (slot count), the CTacticsInfoWindow rows (tactic id) and the Select Stage nodes (map data).
 - **Partly settled:** a cold boot at 1280x720 scales the pre-battle text correctly. The battle message window was not captured.
 - **Settled:** HUD bit 8 is the button-mash meter, and message 0xA4 draws the beam prompt.
