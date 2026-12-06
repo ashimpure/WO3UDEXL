@@ -94,7 +94,7 @@ Emitter fields used by the generic update:
 | +0x210 | flags: bit 0 kill when age >= life, bit 1 kill when alpha < 2, bit 3 kill when off screen, bit 16 hide (not kill) when alpha < 2 |
 | +0x214 / +0x218 | operator list 2: count / table |
 | +0x21C | per-emitter block; in particle emitters it holds the inline emission shape at +0x180 |
-| +0x220 | force field (list D item) |
+| +0x220 | particle kinds: self-relative u32 offset to an attach-source record (kind 0..4 at +0x14), bound by slot 2 0x5ED880 at 0x5ED90C through 0x6306A0 -> 0x643770; 0 in all 5,885 stock particle emitters. Groups (3 / 8): child count, children at +0x230 |
 | +0x228 | depth bias added to the sort depth |
 | +0x230 onward | kind-specific fields |
 
@@ -396,6 +396,9 @@ These rules apply to anyone writing G1FX files, for example when converting effe
 11. Keep every loader record and effect-set child record tag at 1, and the fade period non-zero.
 
 ## Unknown / unproven
+
+- **Settled:** emitter method slots 2, 13, 14, 24 and 25. Slot 2 (0x5ED880) binds UV +0x200, motion +0x204 (0x633B80 / 0x633BC0), emission +0x21C (0x62E490), the attach source +0x220 and the operator lists; slot 13 (0x5EE2B0) returns the attach record or 0; slot 14 (0x5EE2D0) its +4 or -1; slot 24 (0x5F7930) stores the refcounted +0x1A0 and, when both are set, +0x158 = 0x611E30([0xBBFB78], emitter), a 256-entry table (the group version 0x5F2C80 forwards it to each child); slot 25 (0x5F79C0) says whether the record is present. Particle create 0x5FEB60 builds a per-particle attach object through the record's vtable +0x20 and [0xBBFB68] vf +0x48 and stores the attach byte at particle +7 / +6. In stock the attach path does nothing: [0xBBFB78] has no writer, and [0xBBFB68] is written only by a teardown store (0x5E7E05). Force fields live in the motion object at +0x204 (entry list +0x10 / +0x14; 0x6306C0), and 0x6304F0 is called from 0x5F24AF, 0x5F29B4, 0x5F4041, 0x614B9B and 0x614F9B. The effect reset 0x5ECAB0 (FxSet_ResetAll) releases +0x28 / +0x78 / +0xA0 and the G1EM reference.
+- **Settled:** file 6734 part 0 byte 1. Bit 2 (value 4) is read only by 0x2A6CA0 (0x2A6CD2..0x2A6CE4), called from the placement functions 0x2A5630 and 0x2A57C0: when instance +0x14 bit 4, byte 1 bit 0 and +0x16 bit 0 are all clear, the placement transform (+0x50) goes straight to the attached object's bone and to the effect's sets (0x5EB940 with callback 0x2A4D70). Bit 1 (value 2) has no reader. Stock sets bit 1 on 541 ids and bit 2 on 314; two ids hold 5, where bit 0 blocks bit 2.
 
 - **Settled:** pack 11504 + p is the event-scene pack for scene p, and pack 11883 loads in every battle with no condition.
 - **Settled:** the stage mask table is file 6735, 100 rows of 0xB4 bytes (part 0 only). FxMgr_LoadDefs 0x296FA0 loads it to FxMgr +0x5130 / +0x5138 (0x2970C6, 0x2970F7); the constructor zeroes it (0x2DF055) and 0x2942C0 frees it. Its only reader is Fx_LoadStagePack at 0x299CC2 (row x 0xB4). Its only other writer is the DLC content step 0x271F00 (from 0x273CB0 <- 0x273B20, archive 0x39A2 + k): for DLC slots 0xA6..0xB9 it copies a 0xB4-byte row over rows 0x46..0x59 and 0x2B bytes to [0xBC8268] +0x20F4 + slot x 0x2B. Stock rows 0x46..0x59 are zero, and DLC entries 14920..14939 and stage packs 22009..22028 are in no LINKIDX, so those stages get no stage effects on PC.
