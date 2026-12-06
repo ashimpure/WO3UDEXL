@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-30",
+  "asOf": "2026-12-06",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -18,8 +18,8 @@
           "state": "in-progress",
           "progress": 75,
           "summary": "Playable in his own slot with his own Samurai Warriors 4 moveset, musou camera, effects, voice, art and weapons.",
-          "activity": "Testing his musou, cameras, shadow and switch-in moves against Samurai Warriors 4.",
-          "description": "Nobuyuki is ported from Samurai Warriors 4 and has his own character slot on the Samurai 4 tab, so Kojirō is back in his usual place. He has his Samurai Warriors 4 model, cloth physics, stats, battle voice and all six weapons, each with its own weapon card.\n\nHis moveset is his own, built from Samurai Warriors 4, with its musou camera, attack effects and musou kanji. His Triple Attack uses his three-tornado musou, and his musou cut-in has its own close-up. Attack ranges, projectiles, effect colours and horseback animations follow Samurai Warriors 4 and are being tested.\n\nHis model runs on his own Samurai Warriors 4 skeleton, with his original arm and sleeve twist joints, his own cloth physics and properly drawn hair. This is in testing. He has one outfit, his Samurai Warriors 4 one. The tornadoes in his musou now follow him and face the way they do in Samurai Warriors 4. A crash at the start of his musou is fixed, and his musou no longer restarts after a few frames. His musou and True Musou cameras play in Samurai Warriors 4's order and ease out at the end. His shadow now matches his model, and his switch-in moves use his own animations. These are in testing.",
+          "activity": "Testing his hit reactions, get-ups and move list against Samurai Warriors 4.",
+          "description": "Nobuyuki is ported from Samurai Warriors 4 and has his own character slot on the Samurai 4 tab, so Kojirō is back in his usual place. He has his Samurai Warriors 4 model, cloth physics, stats, battle voice and all six weapons, each with its own weapon card.\n\nHis moveset is his own, built from Samurai Warriors 4, with its musou camera, attack effects and musou kanji. His Triple Attack uses his three-tornado musou, and his musou cut-in has its own close-up. Attack ranges, projectiles, effect colours and horseback animations follow Samurai Warriors 4 and are being tested.\n\nHis model runs on his own Samurai Warriors 4 skeleton, with his original arm and sleeve twist joints, his own cloth physics and properly drawn hair. This is in testing. He has one outfit, his Samurai Warriors 4 one. The tornadoes in his musou now follow him and face the way they do in Samurai Warriors 4. A crash at the start of his musou is fixed, and his musou no longer restarts after a few frames. His musou and True Musou cameras play in Samurai Warriors 4's order and ease out at the end. His shadow now matches his model, and his switch-in moves use his own animations. These are in testing.\n\nHow hard his attacks knock, push and launch enemies now follows Samurai Warriors 4, and so does his damage. He gets up from the ground with his own Samurai Warriors 4 moves, his attack shouts play, and his move list shows his own moves. These are in testing.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -1141,7 +1141,7 @@
       "progress": 75,
       "summary": "Filmic colour, ambient occlusion, sharper textures, softer character shadows and skin, water reflections, and metal armour that reflects its surroundings.",
       "activity": "Trying the new HD stage textures, bounce lighting and better hair and eye shading.",
-      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: a rare hang while a battle loads, slowdown on the Gauntlet DLC stage, brief screen flashes during camera pans, a rare one-frame darkening of the screen, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next.",
+      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: a rare hang while a battle loads, a rare graphics crash, slowdown on the Gauntlet DLC stage, brief screen flashes during camera pans, a rare one-frame darkening of the screen, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next.",
       "substreams": [],
       "screenshots": [
         {
@@ -1282,8 +1282,8 @@
       "state": "ready-to-test",
       "progress": 90,
       "summary": "Battles can now hold up to 1,000 characters instead of 180. The busiest stage reached 999, all armed, with no slowdown.",
-      "activity": "Raising the number of characters drawn at once in the biggest battles.",
-      "description": "The game normally limits a battle to 180 characters, so soldiers disappear and reappear as others spawn. The limit is now 1,000, and the busiest stage reached 999 characters, all armed, with no slowdown. Characters are also drawn further away. Crashes found in the busiest battles have been fixed, and musou close-ups now show in big battles. Gameplay testing comes later. In very large battles, an officer you switch to no longer turns invisible. Short freezes in battle when the PC's drive is busy are fixed. Overhead health bars now show for up to 1,000 characters instead of 180, battles hold up to 122 items instead of 42, party weapons no longer flicker out, characters no longer vanish in long busy battles, and a crash at the Gauntlet camp is fixed.",
+      "activity": "Testing the biggest battles with up to 4,096 models loaded at once.",
+      "description": "The game normally limits a battle to 180 characters, so soldiers disappear and reappear as others spawn. The limit is now 1,000, and the busiest stage reached 999 characters, all armed, with no slowdown. Characters are also drawn further away. Crashes found in the busiest battles have been fixed, and musou close-ups now show in big battles. Gameplay testing comes later. In very large battles, an officer you switch to no longer turns invisible. Short freezes in battle when the PC's drive is busy are fixed. Overhead health bars now show for up to 1,000 characters instead of 180, battles hold up to 122 items instead of 42, party weapons no longer flicker out, characters no longer vanish in long busy battles, and a crash at the Gauntlet camp is fixed. The game can now keep up to 4,096 models loaded at once, twice as many as before, without slowdown.",
       "substreams": [],
       "screenshots": [
         {
@@ -1360,6 +1360,26 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-06",
+      "title": "Graphics crash fix",
+      "detail": "A rare crash in the graphics add-on is fixed."
+    },
+    {
+      "date": "2026-12-05",
+      "title": "Nobuyuki's hits and move list",
+      "detail": "How hard Nobuyuki's attacks knock, push and launch enemies now follows Samurai Warriors 4, and so does his damage. He gets up with his own moves, his attack shouts play, and his move list shows his own moves. In testing."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "More of the game mapped",
+      "detail": "More of how movesets, hit reactions and computer-controlled officers work has been mapped, which feeds into porting new characters."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Twice as many models",
+      "detail": "Battles can now keep up to 4,096 models loaded at once, twice as many as before, without slowdown."
+    },
     {
       "date": "2026-11-30",
       "title": "Characters stay in view",
