@@ -236,7 +236,7 @@ WO3U has no officer biography text. A search of all 2,022 English language entri
 | Move-list section | below 0x96 (150) | clamped to -1 at 0x311700; shows blank rows and one wrong row |
 ## Unknown / unproven
 
-- **Partly settled:** item 5 (94 x 7). The only constant-id load of file 0x20 is 0x247000 (0x2DDCD0), which skips item 5 and frees the buffer, and the wrappers 0x2DE4A0 / 0x2DE5A0 have no caller passing 0x20. 40 computed-id call sites of 0x2DDCD0 are not traced yet.
+- **Partly settled:** item 5 (94 x 7). The only constant-id load of file 0x20 is 0x247000 (0x2DDCD0), which skips item 5 and frees the buffer, and the wrappers 0x2DE4A0 / 0x2DE5A0 have no caller passing 0x20. 40 computed-id call sites of 0x2DDCD0 are not traced yet. Live, 0x2DDCD0 was never called with id 0x20 from the first frame through the title, Free Mode, battle load and 115 s of battle (351 other loads), so the 0x247000 load runs before the first frame; camp and Gauntlet were not visited.
 - **Settled:** item 1: only byte 0 is copied (to GD+0x42758 at 0x2471EF), and nothing reads it; bytes 1-90 are never copied.
 - **Settled:** actor +0x198 is life, +0x1A4 Musou, +0x1B0 attack and +0x1B4 defence.
 - **Partly settled:** see 12-units-and-ai.md (hub entry id, duration, gauge cost, target).
