@@ -57,11 +57,14 @@ MapHeader_Load 0x2269D0 reads file 0x1710 + m (m 50..55: 0x170E + m; 60..69: 0x1
 | Part | Reader | Contents |
 |---|---|---|
 | 0 | Region_LoadFromHeader 0x227AD0 | 128 regions x 5 bytes: kind, centre cell x, centre cell z, +0xA4C byte, "mounts allowed" byte |
-| 1 | MapGrid_LoadCells 0x2295C0 | 128 x 128 cells x 5 bytes, z outer / x inner |
-| 2 | BaseRecords_LoadFromHeader 0x229140 | 24 bases x 3 bytes (base +8 is the base's region) |
-| 3+ | 0x236930 | rest of the layout |
+| 1 | 0x226C90 | region link table (3072 bytes, into region +0x10..+0x27) |
+| 2 | MapGrid_LoadCells 0x2295C0 | 128 x 128 cells x 5 bytes, z outer / x inner (81920 bytes) |
+| 3 | BaseRecords_LoadFromHeader 0x229140 | 24 bases x 3 bytes (base +8 is the base's region; see the note on bases 20-23 below) |
+| 4 | 0x236930 | rest of the layout |
 
 Regions: 128 records of 0xA60 at battle data +0x9E020 (0x80 = none).
+
+Region kind (+0x48) has only three writers: the record init 0x227380 (0x227390), Region_LoadFromHeader (0x227B2D, byte 0 of each part-0 row) and 0x1C7B60 (0x1C7BE0, kind 4 for two area groups from table 0xAC0510). Kind 5 is a ship (ferry) lane and comes only from map-header data: map 15, Dongkou (scenarios 3, 52, 322; header 5919) has 12 lane regions (38, 40, ... 61, each linked to one land region) and maps 56 / 62 (shared header 5960; map 62 = scenarios 105, 106, 115, 345) have 3 (37, 96, 107). The lanes match the ship routes: map 15's 12 routes (12204 item 1) sit at the 12 lane x values (20500..71500), map 62's routes 3-5 (12251) at its 3 lanes, and every kind-5 cell has GTSO attribute bit 3 (162 / 162 on map 15, 182 / 182 on map 62). Region_BuildCellLists 0x2207F0 sets mode bit 15 (0x220AD4) when a map has any kind-5 region. The ship table [0xBC82A8] is read by 0x134550 (ship index at a point, needing mode bit 15 and attribute bit 3, else 999), 0x134620 (ship position and the region under it) and 0x1C7C70, which places an officer in a lane, storing the ship index at AI record +0x88 and the position relative to the ship at +0x50; placement 0x1C8200 accepts a lane cell only when a ship is on it, and 0x1C806F runs only while an AI officer is aboard. With mode bit 14 set (maps 13 / 15), AI officers in a lane are put back on the nearest dock cell (0x1262A0 -> 0x126433 -> 0x1C7EA0 -> 0x1C7C70, writing officer +0x20, unit record +0, AI slot +0 and AI record +0; gated on region +0xFC kind 5, not paused (mode & 0x5800000), CActData +0x1D & 0x3F == 0x3F, 0x1291C0 / 0x1276D0 / 0x111940, roster +0xC == 0 and 0x235AC0), and squads get a move goal to the nearest bank region with +0xA51 (0x12F040 -> 0x1C8490). Map 13 (Fan Castle) has no lanes, so bit 14 does nothing there. Not yet seen live: the move itself.
 
 | Offset | Meaning |
 |---|---|
