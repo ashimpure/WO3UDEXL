@@ -178,6 +178,8 @@ The musou gauge is actor +0x1A8 (max +0x1A4). Per-character cost getters are vf5
 | vf57 | one-off | class-3 action |
 | vf58 | - | partner / combined musou (Musou_StartDrain 0x36830) |
 
+Switch-in attacks are picked by Player_AttackSwitch (0x74B10). A quick switch needs the gauge at or above vf55 (vtable +0x1B8) and plays action 210. The heavy switch needs the outgoing character to be in an attack with the charge bit set (flag tester 0x1DE90 with bit 8) and the gauge at or above vf56 (vtable +0x1C0). Checked in game.
+
 Musou_Begin plays the musou motion and spends vf52 unless status 0x21 is on. For player sides it sets the true musou bit (+0x148 bit 20) when life is below 20 % of max or skill effect 0x35 is active. It releases the mount unless bit 54 is set.
 
 Held musou: Musou_BeginHeld 0x7DAC0 (on foot, motions 0x14A normal / 0x14B true, finisher 0x151) and Musou_BeginHeldMounted 0x7D480 (motions 0xB9 / 0xBA) run only when actor +0x148 bit 39 is set. 0x3D460 writes that bit from a per-character u16 at world +0x10 object +0x4EBF4 + char x 0xE. +0x148 bit 40 = held musou active, bit 41 = true held musou, bit 42 = finisher (motions 0x150..0x155, 0xBC..0xBD).
@@ -258,7 +260,7 @@ Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 cas
 
 ## Unknown / unproven
 
-- **Partly settled:** bit 43 (+0x64 bit 11, mask 0x80000000000) means never hit a target whose motion has flag bit 20. Bits 0x200 / 0x400 / 0x800 / 0x1000 in 0xD6000 / 0xD73E0 pick the launch direction. 0x8000 is still open.
+- **Settled:** bit 43 (+0x64 bit 11, mask 0x80000000000) means never hit a target whose motion has flag bit 20. Bits 0x200 / 0x400 / 0x800 / 0x1000 in 0xD6000 / 0xD73E0 pick the launch direction. 0x8000 is bullet record +0x60 bit 15, tested through BulletDef_HasFlag (0xD190). When set, the knock (0xD6000 / 0xD73E0) pushes with the target's stored speed (unit +0x2F4); when clear, with frame step x the constant at 0x7FF7695A06C0 x bullet byte +0x6D (shot speed). It applies only to bullets whose effect id (+0x8C, remapped by 0xD1B0) is 0xB0 and reaction kind 0x1A. The result is negated along the attack direction before the launch-direction bits apply.
 - **Settled:** camera mode 1 is unreachable. Live, the mode field +0x44 is written 3 then 0 every frame and never 1.
 - **Settled:** in Weapon_RollDrop, f is the online flag and mode +0x30 is the battle level (file 50 column 1).
 - **Settled:** attack kind 0x5F belongs to Katsuie Shibata (section 95): the grab in motion 0x109.

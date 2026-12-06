@@ -80,7 +80,7 @@ Texture_Alloc (RVA 0x540510) allocates a texture set and its record table. A set
 | Record field | Contents |
 |---|---|
 | +0x00 .. +0x20 | Five COM pointers: the resource and its views |
-| +0x30 / +0x32 | Width / height (the decoders write them in that order; which one the size helpers treat as width is unproven) |
+| +0x30 / +0x32 / +0x34 | Width / height / depth. The volume creator (0x53F53C) fills the D3D11 description with Width = +0x30, Height = +0x32 and Depth = +0x34, and the 2D upload loops (0x53E46A, 0x53F404) take the row length from +0x30 and the row count from +0x32, halving both per mip |
 | +0x34 | Array count, or depth for volume textures |
 | +0x36 | Packed: bits 0-6 format, bits 7-9 kind, bits 10-14 mip count, bit 15 sRGB |
 | +0x38 / +0x3A | Packed sampler bits |
@@ -163,7 +163,15 @@ UnitTexSet_Init (RVA 0xCF380) prepares the costume texture manager. The slot pai
 
 The Edit Color feature (EditColor_RecolorTexture, RVA 0x4DF170) recolours texture 0 of the officer costume G1T on the CPU, assuming the DXT5 block layout. It runs only when the costume's Edit Color triples hold an edit.
 
-The weapon texture manager's native-size branch (CWeaponTextureSetMgr vf1, RVA 0xD2710) has 64 slots. When all 64 are used, the stock code writes through a NULL slot.
+The weapon texture manager (CWeaponTextureSetMgr, object at hub +0x6E0) is reached from HubRes_AcquireWeapon (RVA 0x57540) for texture set slots below 0x797. Its vf1 (RVA 0xD2710) branches on the set id:
+
+| Branch | Set ids | Storage |
+|---|---|---|
+| 0, pooled | 0x1E4, 0x2E8, below 0x3D3, 0x40A..0x796 | size-class pools |
+| 1, fixed | 0x3F9..0x409 | one entry at this +0x50 |
+| 2, native | 0x3D3..0x3F8 and 0x797 up | the G1T at its own size |
+
+Branch 0 picks a size-class array from the first texture's size (128 x 128 at +0x40, height 256 at +0x28, height 128 at +0x30, anything else at +0x38) and takes the first entry whose byte +0 is 0. The entry count is at this +0x20: 64 per class, or 16 in mode 1 (set by 0xD0750). When no entry is free the pointer stays 0, and the code still writes byte 1 to address 0 and the header to +4 / +8, so the game crashes. The hub's reference pairs allow 128 sets, so more than 64 distinct pooled weapon texture sets of one size class (more than 16 in mode 1) loaded at once crash. The bound is stock; more officers and new weapon rows make it reachable. The current HD texture hook on this function guards only the native branch, so the pooled branch needs the same free-entry test or a fail-closed return.
 
 ## How textures are bound
 

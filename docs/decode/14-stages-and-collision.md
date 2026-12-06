@@ -99,6 +99,25 @@ Stage_Load 0x4C5D10 loads the COLK file itself: file id 0x3112 + m for m below 0
 
 Header 'COLK0000', u32 count, u32 header size (the first entry's offset: 0x10 + 4 x count, rounded up to 16), then count u32 offsets from +0x10, relative to the file start (an empty entry has offset = next). Each entry: u32 vertex count, index count, plane count, unknown count, then offsets to a bbox (two float4), vertices (float4, w = 1), u16 indices and planes (float4 nx, ny, nz, d). A box hull has 8 vertices, 14 indices and 10 planes.
 
+Entry fields, checked on all 9,161 stock entries:
+
+| Offset | Field | Reader |
+|---|---|---|
+| +0x00 | vertex count | none found (matches the data) |
+| +0x04 | index count | collision queries |
+| +0x08 | plane count | none found (matches the data) |
+| +0x0C | index count padded to 8 | none found |
+| +0x10 | offset to the box (two float4) | none found |
+| +0x14 | offset to the vertices (float4) | collision queries |
+| +0x18 | offset to the u16 triangle strip | collision queries |
+| +0x1C | offset to the planes, one (nx, ny, nz, d) per non-degenerate triangle | collision queries |
+
+The strip skips triangles with two equal indices and flips winding on odd positions; all 172,413 stock planes match their triangles. The queries are 0x4B61C0 (down-ray, floors), 0x4B67D0 (ceilings), 0x4B7020, 0x4B7430 (wall sweep, faces with |ny| <= 0.002 only), 0x4B79E0 and 0x4B7E80. Maps 48, 49 and 56..59 have 1-byte entries, and maps 70..89 have none.
+
+Objects link to it through the BO2O part record: +0x1D6 is both the COLK entry index and the index into the CO model list (archive 0x30C5 + m holds five model lists HI / MI / LO / CO / RI, loaded by 0x4D2C80 -> 0x4D2FC0 into stage models +0x78..+0x98). 0x4D31B0 sets object +0x170 = COLK entry and +0x168 = CO entry. Other part fields: +0x1D0 HI model, +0x1D8 object id, +0x1DC break flag, +0x1DE property row.
+
+In movement (0x1FA20 -> 0x1EC10 -> 0x4BF210 / 0x4BF420 -> 0x4AFEE0), property row byte 4 (object +0x208) picks the shape: 0 none, 1 box (0x4B1ED0), 2 COLK mesh (0x4B7430, or 0x4B82A0 when +0x205 is set), 3 a mesh variant. Row byte 10 (object +0x20E) filters which movers collide, by the mover class from unit vf 0x338 (1 player on foot, 2 / 5 mount without / with a player, 4 non-player human with +0x148 bit 25, 6 / 7 siege weapon without / with a player): 0 all, 1 classes 1 / 5 / 7, 2 classes 2 / 5, 4 class 4, 6 classes 6 / 7 (0x4B024F..0x4B0304).
+
 ### Physics shapes
 
 Shape type order: 0 box, 1 sphere, 2 cylinder, 3 capsule, 4 triangle, 5 convex hull, 6 BVH triangle mesh, 7 heightfield. Each shape method has an 8-entry table indexed by type (0xB8E2E0, 0xB8E360, 0xB8E3A0, 0xB8E3E0, 0xB8E420, 0xB8E460, 0xB8E4A0, 0xB8E4E0); the geometry sits at shape +0x70. Ray casts go through a 10-entry table at RVA 0xB8E510, one hit per cast. Pair queries go through 34-entry tables indexed by shape type: closest point 0xA3CBE0, contact 0xA3CDB0, penetration 0xA3CAD0, overlap 0xA3C9C0.
@@ -152,7 +171,7 @@ Stage lights: StageLight_Create 0x4CE2A0 allocates a 0x11D0-byte block with two 
 
 Cloth takes its wind from the gameplay wind object at world +0x60. The five StageLight wind objects drive only the grass and tree sway. Each frame 0x9BC60 (from the world update 0x997C0) copies that object's vector (+0x10) to world +0x18 object +0x141CE0 while it is active (0x8C7D0, byte +0x34, LCG gusts) and calls ClothSet_SetWind 0x57C520 for every unit's cloth set (unit +0x248); 0xC12B0 does the same at set-up. Only 0x8C740 sets the object, called only from 0x2D8940 (from 0x2D6C50 <- 0x2B7850, one request type of the 0x2B8CD0 queue): the direction comes from a unit's facing (+0x1084) and the strength from a per-character byte (unit data +0x4FE3D, values 0..2). Stage wind gimmicks do not call 0x8C740.
 
-Wind: wind gimmicks register in a 10-slot table at world +0x68 (all share id 0, so a second is skipped and stopping one frees all). Wind_Push 0x3DF00 pushes units, and the camera reads it too. Stage_IsWindStage 0xD0A0 is true for maps 0x32..0x37, where units drift with the wind.
+Wind: wind gimmicks register in a 10-slot table at world +0x68 (all share id 0, so a second is skipped and stopping one frees all). Wind_Push 0x3DF00 pushes units, and the camera reads it too. Each slot is 0x20 bytes and byte +0x16 is the in-use flag: Wind_Push skips free slots (cmp at 0x3DF70), CGimmickWind vf27 claims a slot by writing 0x101 to word +0x15 (0x4A9654) and 0x3DE70 clears all ten. Stage_IsWindStage 0xD0A0 is true for maps 0x32..0x37, where units drift with the wind.
 
 ## Area hazards and the danger level
 
@@ -191,6 +210,51 @@ Stage_PlaceObjects 0x4C7250 refuses object indices from 0x960 (2400) up. In norm
 Gimmick pools: 356 gimmicks, 256 placement keys, 80 gate slots, 64 ladders, 8 action sequences, 16 ships; at most 10 tower and 10 ladder gimmicks for the AI. A ship placement (type 0x22) needs at least 10 linked objects (stock uses 11), and a SenkaiBridge (type 0x2D) needs 5. Suspend saves keep a fixed number of slots per gimmick kind, so extra gimmicks of a kind are not saved. The break-debris system has 16 groups and 256 bodies of 0x2D0, with at most 32 fragments per broken object.
 
 Stage model groups (MDLK) are limited to 5: the model-group loader at 0x4D2FC0 writes 5-slot arrays at stage models +0xA0 and +0x78. It also caps the model entries of all 5 groups together at 1280 (0x500), in a pool of 0x10-byte slots at stage models +0x68 built by 0x4D2AE0. A group that would reach 1280 gets 0 entries and the loader returns 0.
+
+Movement walls: a 500-unit cell map in archive 11892 + m. The route network that troops follow is archive 5904 + m, queried by 0x117460.
+
+The part kind sits at map object +0x20C. The map-object builder 0x4D31B0 copies the object's 16-byte property row to +0x204..+0x213, and the kind is byte 8 of that row (first set in 0x4D3600). One property table is shared by all maps and is byte-identical in all 70 stock BO2O files; only rows 52, 53, 54, 83, 85 and 100 (kind 4) and row 84 (kind 5) have a non-zero byte 8. Kind 0 parts never reach the check (0x4B14C0 needs +0x20C != 0). The hit check 0x201D0 (rcx = attacking unit) has a rule per kind:
+
+| Kind | Who can break it | Code | Stock use |
+|---|---|---|---|
+| 1, 2 | any attacker | 0x201E0..0x201E6 | none |
+| 3 | army mask test | 0x201EC..0x2021B | none |
+| 4 | a player unit (attacker +0x148 & 3) | 0x2021C..0x2022E | every common breakable: 2,144 part instances (boxes and barricades of break types 5 and 7, keys 700-706 boxes that spawn an item, 195 drums, ladders, 126 treasures, map 46 poles and switches, map 40 keys 600-604) |
+| 5 | a siege weapon (attacker +0x1D8 = 11..18 or 28..30) whose operator at +0x3A0 is a player | 0x20238..0x2026C | map 23 key 600, map 46 key 500 |
+| 6 | never | | 14 instances on maps 3, 18, 38, 40 and 46 |
+| 7 | unit type 0xC (ram) | | SiegeGate, map 7 keys 300 / 301 |
+| 8 | unit type 0xB or 0x10 (catapults) | | SiegeGateL, map 14 key 400, map 35 key 400 |
+| other | never | | |
+
+Gates (998 placements) are kind 0 on every part, so attacks never reach them. The data holds no names; "box" and "barricade" are the visual reading. So in stock, anything breakable breaks to any player's hit, on foot or mounted, and never to an AI hit.
+
+Unit +0x1D8 is the unit type. The spawns 0x39D60 / 0x3AF60 / 0x3B820 set it through 0x3C3B0 from unit-data field 3 (+0xA): 0x96 gives 9, 0x97 gives 8, 0x98 gives 10, anything else 6.
+
+| Type | Unit |
+|---|---|
+| 1 | engineer / thrower |
+| 4 | cavalry / Orochi soldier |
+| 5 | phantom soldier |
+| 6 | officers and soldiers |
+| 8, 9, 10 | wolf, tiger, panda |
+| 0xB | catapult (CActCatapult) |
+| 0xC | ram (CActShousha) |
+| 0xD | arbalest (CActRendo) |
+| 0xE | ballista (CActDohou) |
+| 0xF | juggernaut / pyrocannon (CActTigerTank) |
+| 0x10 | catapult 2 (CActTousekisha) |
+| 0x11 | siege tower (CActSeiran) |
+| 0x12 | no writer found |
+| 0x13 | horse |
+| 0x14, 0x15 | elephant |
+| 0x16 | falcon |
+| 0x1C | cannon (CActOodutsu) |
+| 0x1D | Yashio'ori |
+| 0x1E | Killing Stone |
+
+0x85F10 links an operator and a siege weapon ([human +0x398] = weapon, [weapon +0x3A0] = human); 0x3AE90 links a mount and its rider ([mount +0x3A0] = rider, [rider +0x390] = mount). The attacker passed to 0x201D0 is the unit that owns the active attack node (0xD2AF0, then 0xD4FF0), with no rider / mount swap, so a player's own swing passes kind 4. Which node is active during a mounted attack is still open.
+
+The table naming each stage's breakable objects is indexed by map, not scenario.
 
 Map event points (file 0x38B6 + m, read for m below 0x30 or 0x3C..0x43): rows of 0x11 bytes, +0x02 / +0x04 x / z in units of 100, eight link bytes, +0x0F timer seconds, +0x10 point kind (0xFF skipped). The heap block holds at most 50 rows.
 

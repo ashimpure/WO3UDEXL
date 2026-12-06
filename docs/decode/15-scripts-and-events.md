@@ -350,6 +350,8 @@ The camp tables are XL tables loaded on first use:
 
 ## Unknown / unproven
 
+- **Settled:** trigger header field 9 (record +0x38 in the trigger list at [[0xBC2CB0] +0x13AB8]) has no reader. It is written only by its loader and copiers, and a 120-second battle read watch saw none.
+
 - **Partly settled:** 440 = spawn AI kind; 450 and 490 only matter before battle setup; 470 has no reader; 560 = starting morale; 590 = silence unit dialogue (the same bitset as 940); 950 = army name (text 0x1A60 + v, 0x50 or more = none); 980 and 1370 kind 0 = leave out of marker lists (likely the minimap); 1170 and 1370 kind 1 = hide from the info map and briefing. 830, 1060, 1160, 1220, 1250, 1260 and 1290 are unused in stock and still open.
 - **Settled:** `Officers_PickRandomKind12` writes 0x12 into officer drop slot +0xC8: pickup row 18, the 20-second power-up.
 - **Partly settled:** the event-scene motion banks are plain G1A packs. The motion-cart files 0x1E1C + k are still open.

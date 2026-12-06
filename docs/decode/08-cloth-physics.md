@@ -47,17 +47,51 @@ Header: 100 bytes up to version 0x30303234, 0x74 bytes after it (older versions 
 | [5] + [6] | 4 | heap | [0x26] |
 | [7] | 4 | heap | [0x28] |
 
+The sim keeps the record at sim +0x1A0, and its constructor (0x582350) converts the scalars:
+
+| Record | Meaning | Converted to |
+|---|---|---|
+| +0x24 | gravity scale | x -980 cm/s2 along world down, sim +0xF0 |
+| +0x28 | air drag across the sheet | (+0x28 - +0x2C) x 30, sim +0x184 |
+| +0x2C | drag along the sheet | x 30, sim +0x188 |
+| +0x30 / +0x34 / +0x38 | spring constant for link lists 1, 2 and 3 | x 4900 (70 squared) |
+| +0x3C | stretch limit | (1 + s) x rest length, sim +0x208 |
+| +0x40 | collision thickness | sim +0x18C |
+| +0x44, u16 +0x48 | substep rate (their product) | sim +0x180 |
+| +0x4B | flag for the extra link list | |
+| +0x4C / +0x50 | warm-up pair | no reader found |
+| +0x54 | wind strength | sim +0x214 |
+| +0x58 | wind turbulence | x 0.01 noise, sim +0x218 |
+| +0x5C | length projection | sim +0x20C |
+| +0x60 | inherited frame motion | |
+
+The force model (0x585490) adds gravity, the two drags, the frame's Euler, centrifugal and Coriolis terms, wind with noise and an optional callback force. When porting, source damping goes into +0x28 / +0x2C in 1/30 s units and a source spring constant (1/s2) into +0x30..+0x38 divided by 4900. NUNV's k1-k3 are 0..1 correction fractions per step, so they need a timestep conversion rather than a copy.
+
 ### NUNV (sheet cloth)
 
 Header: 100 bytes for version 0x30303130, 0x74 bytes after (older: [0x1B] = 0). Arrays: [3] x 0x10 from the tail at [0x20], [3] x 0x18 at [0x22], [4] x 0x30 from the tail at [0x24], [5] x 4 at [0x26]. A count of 0 clears model +0xA0 instead of +0xB0.
 
-The NUNV creator copies the record's bytes +0x14 to +0x73 into the sim's parameter block (sim +0x280 to +0x2DF). It takes the substep rate from record +0x4C, the warm-up duration from +0x50 and the warm-up step from +0x54.
+The NUNV creator copies the record's bytes +0x14 to +0x73 into the sim's parameter block (sim +0x280 to +0x2DF). It takes the substep rate from record +0x4C, the warm-up duration from +0x50 and the warm-up step from +0x54. Record offset = sim offset - 0x26C. Fields named from the solver reads:
+
+| Record | Meaning |
+|---|---|
+| +0x20 | damping, clamped 0..1, applied as (1 - d) (step 0x58F2C0) |
+| +0x24 / +0x28 / +0x2C | stiffness to the parent (k1) and to the neighbours (k2, k3), clamped 0..1 (constraint 0x58CAA0) |
+| +0x30 / +0x34 / +0x38 | angle limit 1: lower, upper, strength |
+| +0x3C / +0x40 / +0x44 | angle limit 2: lower, upper, strength |
+| +0x60 (byte) | constraint mode |
+| +0x62 (byte) | constraint iterations |
+| +0x64 | inherited frame motion: when 0 < f <= 1 the frame's velocity is scaled by (1 - f) |
+
+When either limit strength is above 0, ClothAngle_Limit (0x59CA10) projects each bone direction into the root frame (sim +0x240..+0x268) and clamps two atan2 angles, as NUNS does, so Samurai Warriors 4 angle limits carry over directly. The rest of the block (sim +0x280..+0x288, +0x2B4, +0x2C4..+0x2C8, +0x2D4..+0x2DC) has no NUNV reader; whether it is unused is not proven.
 
 ### NUNS (sheet cloth with angle limits)
 
 Groups are zero-filled, then get a 0xC0-byte header. Arrays: [3] x 0x10 from the tail at [0x32], [3] x 0x20 at [0x34], [3] x 4 at [0x36], an optional [5] x 4 at [0x38], [6] x 0x30 at [0x3A], [7] x 0x10, and more (not fully read). A count of 0 clears model +0xA0 instead of +0xD0. The creator copies record +0x30 to +0x8F onward into the sim's parameters.
 
 In memory (reader 0x4FA970, every read length-checked) a group is 0x100 bytes with the 0xC0-byte header at +8. Its counts are N (+0xC), R (+0x10), A (+0x14), B (+0x18), C (+0x1C), D in bytes (+0x20) and E (+0x24). The arrays are N x 0x10 from the tail (+0xC8), N x 0x20 (+0xD0), N x 4 (+0xD8), A x 4 (+0xE0), B x 0x30 (+0xE8), C x 0x10 (+0xF0), D raw bytes from the tail (+0xF8) and E x 8 ranges (+0x100). When E is 0 the reader stores one default range {0, R - 1} (0x4FAC67).
+
+Parameters (creator 0x598270; the sim sits at the header record + 0x230): +0x30 gravity scale (x -980), +0x34 / +0x38 drag across and along the sheet (x 30, sim +0x184 / +0x188), +0x40 / +0x44 / +0x48 stiffness k1 / k2 / k3, +0x4C..+0x54 angle limit 1 and +0x58..+0x60 angle limit 2 (lower, upper, strength; 0x596CD0, then ClothAngle_Limit 0x59CA10), +0x64 collision thickness, +0x68 substeps, +0x6C / +0x70 warm-up, +0x74 wind strength (clamped 0..1), +0x78 turbulence (x 0.01), +0x7C constraint mode, +0x7E iterations and +0x80 inherited frame motion. The solver is the NUNV scheme with the block at a different offset.
 
 ### NUNO2 (bone chain)
 
@@ -70,15 +104,20 @@ Fields the NUNO2 sim reads from the block:
 | +0 | joint (bone id) the chain hangs from |
 | +4 | end-anchor bone id, -1 = free end |
 | +8 | node count |
-| +0x14 | scaled into sim +0x190 |
-| +0x18 | float; when above 0, collider types from +0x37 are enabled |
-| +0x28, +0x2C, +0x40, +0x44 | copied into the sim |
+| +0x0C | collider count (list at +0x68) |
+| +0x10 | gravity scale (x -980) |
+| +0x14 | air drag, x 30 into sim +0x190 |
+| +0x18 | collider contact stiffness, x 4900 / (node mass x rest length); a damping term sqrt(k / 4m) is derived from it. When above 0, the collider types in +0x37 are enabled |
+| +0x1C..+0x24 | version-dependent, no reader found |
+| +0x28 | stretch limit (sim +0x1DC) |
+| +0x2C | collision thickness (sim +0x194) |
+| +0x40 / +0x44 | wind strength / turbulence (sim +0x224 / +0x228, as NUNO1) |
 | +0x30 | float, substep rate factor |
 | +0x34 | byte, substep count; rate = byte +0x34 x float +0x30 |
 | +0x35 | byte, extra link array when set and nodes > 1 |
 | +0x37 | byte, enabled collider types |
-| +0x38 | warm-up duration (seconds) |
-| +0x3C | warm-up step |
+| +0x38 | warm-up duration in seconds (sim +0x188; pre-roll loop in 0x58AD60) |
+| +0x3C | warm-up step (sim +0x18C) |
 | +0x60 | 0x20-byte bone records (values at +0x18 / +0x1C averaged at creation) |
 
 The sim's size is nodes x 0xE0 + 0x230 bytes, plus 0x40 per extra node when +0x35 is set, 0x40 when +4 is not -1, and 0x20 per enabled collider type.
@@ -99,6 +138,30 @@ Records are 0xA0 bytes in memory (reader 0x4F9C50). Counts: N (+0xC), M (+0x10),
 
 At creation (Nuno4Sim_Build, 0x5C50B0) the record gives: [0] the root bone, [1] the node count (below 2 refuses the record), +0x30 to +0x67 the parameter block (or a longer block from +0x68, capped at 0x94 bytes), +0x70 the chain start table, +0x80 per-node chain links, +0x88 the COLL group list, +0x90 the pin bone indices. The sim keeps nodes at +0x2F8 (0xE0 bytes each, the same node size as NUNO2), chain starts at +0x300, links at +0x380, pins at +0x368, 0x58-byte constraint records at +0x370 and 0x38-byte records at +0x378.
 
+
+Sim bytes +0x58, +0x59, +0x5A, +0x5B, +0x64 and +0x98 are turned into sim flag bits 13, 15, 16, 17 and 24 by Nuno4Sim_Build, and +0x99 is read every frame as flag bit 18 by the chain bend pass (0x5BED23). Sim +0x54 and +0x94 still have no reader found.
+
+The converter 0x5CA2E0 maps the record into the sim's parameters at +0x20 (with some fields reordered and turned into flags; gravity is p[0] x -480). No stock model or Samurai Warriors 4 costume uses NUNO4. Fields named from the solvers (0x5CA450 soft integration, 0x5CB880 joint chain, capsule collision 0x5BE8C0), as sim offsets:
+
+| Sim | Meaning |
+|---|---|
+| +0x20..+0x2C | gravity vector |
+| +0x34 | velocity kept per step |
+| +0x38 | joint stiffness |
+| +0x4C | collision grid cells (built by 0x5C8AB0) |
+| +0x50 | follow / inertia |
+| +0x5C / +0x60 | shape return |
+| +0x68 / +0x6C / +0x70 | pin at the root / tip / along the curve |
+| +0x74 | off-axis spring |
+| +0x78 / +0x7C / +0x80 / +0x84 | turbulence drag, wind flutter, phase and speed (driver 0x5D07A0) |
+| +0x88 | angle limit |
+| +0x8C | twist |
+| +0x90 | spring and torque cap |
+| +0x9A | turbulence without wind |
+| +0xA0 | substep cap |
+| +0xA4 | force-field gain |
+
+No reader was found for +0x30..+0x33, +0x3C..+0x48, +0x54, +0x58..+0x5B, +0x64, +0x94, +0x98 / +0x99, +0x9C or +0xA8..+0xB0.
 ### NUNO5
 
 Each group reads a 0x24-byte header into record +8, with the entry count at record +0x10 and the entries (0xB0 bytes in memory) at +0x30. Per entry:
@@ -165,7 +228,7 @@ After the step the driver writes every node into the pose. The node's joint id i
 
 ### NUNO3 and NUNO5
 
-One 0x560-byte object handles both. Update (0x5BA680) skips when dt <= 0 or the sim is disabled. It can double-buffer the pose (bit 10 of +0xC0). Mode +0xC8 picks the step: 0 a simple path, 1 a single step with pre-step, post-step, link solve and collision passes, anything else the substep path (0x5B4EA0). The substep path splits dt into floor(dt / max) + 1 equal steps (or fixed-size steps), capped by +0x2C4 when positive, and slerps the root pose across the substeps when the root moved. NUNO5 can copy node ranges from a sibling sim. The group builder (0x5A3FB0) writes +0x3EC (group count), +0x3F0 (group head index) and +0x3F4 (group +0x10) and fills +0x508[i] for every i except the head. The sibling index +0x3F8 is written only by the base constructor (0x59ADA8, zero), so the sibling read at 0x5B3CF0 always takes +0x508[0]. The solver has links, bend triangles, tethers, edge loops, spline groups, volume groups and its own collider passes.
+One 0x560-byte object handles both. Update (0x5BA680) skips when dt <= 0 or the sim is disabled. It can double-buffer the pose (bit 10 of +0xC0). Mode +0xC8 picks the step: 0 a simple path, 1 a single step with pre-step, post-step, link solve and collision passes, anything else the substep path (0x5B4EA0). The substep path splits dt into floor(dt / max) + 1 equal steps (or fixed-size steps), capped by +0x2C4 when positive, and slerps the root pose across the substeps when the root moved. NUNO5 can copy node ranges from a sibling sim. The group builder (0x5A3FB0) writes +0x3EC (group count), +0x3F0 (group head index) and +0x3F4 (group +0x10) and fills +0x508[i] for every i except the head. The sibling index +0x3F8 is written only by the base constructor (0x59ADA8, zero), so the sibling reads (0x5B3CF0, 0x5B7B53, 0x5BA947) always take +0x508[0]. A scan of the whole cloth module (0x570000-0x5E0000) finds no other store to it of any width. The solver has links, bend triangles, tethers, edge loops, spline groups, volume groups and its own collider passes.
 
 ### NUNO4
 
@@ -229,5 +292,5 @@ When the cloth set is built with its GPU flag, Nuno35Gpu_BuildBuffers (0x5D2450)
 - **Partly settled:** all 25 stock models with a HAIR section are sky and backdrop packs (12862 + m, 6693); no character uses it. What reads the field at run time is still open.
 - **Partly settled:** most NUNS, NUNO3 and NUNO4 fields are now named from their readers. The NUNO3 creator is 0x5AA240 (0x5A99B0 creates NUNO5), and the NUNO4 parameters start at +0x28.
 - **Settled:** cloth ops go in a record of their own (at most 6 ops), so cloth cannot overflow a pose record. The real overflow risk is in body records from motion blends alone; see 09-animation.md.
-- **Unproven:** that nothing else writes the NUNO5 sibling index (+0x3F8). Only the base constructor writes it (0). No stock or ported costume checked so far carries NUNO5 (SW4 costumes use NUNV), so a live check waits for one that does. The cloth set is reached as model = [unit +0x10], set = [model +0x248] (built by 0x57AF40); count / array pairs: NUNO1 +0x1C / +0x40, NUNO2 +0x20 / +0x48, NUNV +0x24 / +0x50, NUNS +0x2C / +0x60, NUNO3 and NUNO5 +0x30 / +0x70 (one vtable, exe+0x78DD80), NUNO4 +0x34 / +0x78.
+- **Unproven:** that nothing outside the cloth module writes the NUNO5 sibling index (+0x3F8) through a pointer. Inside the module only the base constructor writes it (0). No stock or ported costume checked so far carries NUNO5 (SW4 costumes use NUNV), so a live check waits for one that does. The cloth set is reached as model = [unit +0x10], set = [model +0x248] (built by 0x57AF40); count / array pairs: NUNO1 +0x1C / +0x40, NUNO2 +0x20 / +0x48, NUNV +0x24 / +0x50, NUNS +0x2C / +0x60, NUNO3 and NUNO5 +0x30 / +0x70 (one vtable, exe+0x78DD80), NUNO4 +0x34 / +0x78.
 - **Unproven:** cloth from games other than Samurai Warriors 4 has not been checked.

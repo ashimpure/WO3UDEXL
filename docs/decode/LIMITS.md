@@ -48,7 +48,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | shaders | compute shader through decorators | unsupported | 0x50F620 (ShaderSet_SetCSObject) | compare against absolute address 0 |
 | textures | G1T extended header size | 0xC to 0x14 | 0x53FE80 | stack overwrite |
 | textures | officer texture slot | 1024 x 1024 or 512 x 1024, DXT1 + DXT5 | 0xCF380 (UnitTexSet_Init) | pre-allocated slot sizes |
-| textures | weapon native-size slots | 64 | 0xD2710 (CWeaponTextureSetMgr vf1) | writes through a NULL slot |
+| textures | pooled weapon texture sets per size class | 64 (16 in mode 1) | 0xD2710 (CWeaponTextureSetMgr vf1, branch 0) | writes through a NULL entry (crash); the HD hook guards only the native branch |
 | textures | texture slots per shader decorator | 16 | shader decorator +0x88..+0x100 | slot 0x10 writes the field after the table |
 | G1T | extended header size | 0xC..0x14 | 0x53FFF9 (read in G1T_DecodeAndCreateTextures) | no bound, no stack cookie: loop index, record pointer, output pointer, return address |
 | G1T | offset-table offset | at least the header size | 0x543380 (G1T_ReadHeader) | wraps to a huge unsigned skip |
@@ -207,6 +207,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | units | unit types | 2206 (0x89E) x 0x30 | game data +0x19DC0; UnitData_Serialize 0x26A900 | reads a null-page dummy; table cannot grow in place |
 | units | sections (character ids) | 0..0x95 (150) | Unit_CharacterId 0x19AC0 | returns -1; unit treated as a soldier |
 | units | per-character sub-tables | 145 (0x91) | switch pairs, costume table, AI data pointers, lists | rows past 145 missing |
+| units | bond switch-in attacks (file 10105) | 145 rows x 0x14, up to 3 partner pairs each | 0x35620, indexed by officer id (team +0x1960) | officers past row 144 get no bond switch-in attack |
+| bonus | costume banks paid by bonus campaigns | costume below 25 (0x19) | 0x26F3C0, clamp on character block +0xBC | costumes 25 and up count as none; campaign kind 0 pays only costumes 10-24 |
 | units | officer test by unit type | type < 0x60E | Hit_BaseDamage 0x21E70 and about 40 sites | soldier treatment for damage, EXP, drops, reactions |
 | units | per-unit-type battle list | 0x89E | battle data +0x16BF50; 0x224070 | capacity fixed |
 | units | squad kind | < 37 | table 0x243660 | unbounded read |
@@ -382,3 +384,6 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | triggers | map event id | below 80 | BattleStart_FireLayoutEvents 0x2D4110 | event left inactive |
 | triggers | battle message ring | 64 | BattleMsg_Push 0x2365D0 | ring wraps over unread messages |
 | triggers | suspend "other" queue area | 0x2800 bytes | Suspend_CaptureTrigQueue 0x198B50 | more than about 75 pending messages overflow into the region records (save corruption) |
+| text | generic text getter row check | none | 0x270650 (222 callers) | an uncapped caller reads past the table |
+| text | table 2 / 3 / 4 rows | below 100 / 200 / 1000 | 0x26FAB0 / 0x1EED00 / 0x26FAF0 | caller refuses the id |
+| text | names table row via id + 0x2148 | at most 0x437C | 0x270010 / 0x2700D0 | caller refuses the id |

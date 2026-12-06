@@ -109,13 +109,18 @@ Model +0x40 holds the LOD container, read by G1M_ComputeMeshPaletteOffsets and D
 | Container | +8 | Linked (shadow) set count |
 | Container | +0x10 / +0x18 | LOD set array / linked set array |
 | LOD set | +0 | Skeleton header pointer (its u16 at +4 is jc) |
-| LOD set | +0x10 | Low nibble: skinning mode |
-| LOD set | +0x14 / +0x18 | Group counts |
+| LOD set | +0x10 | Low nibble: skinning mode; bit 31 from file +4 |
+| LOD set | +0x14 / +0x18 | Group counts for the two render buckets (lists A and B) |
 | LOD set | +0x1C | Palette total (see Per-frame matrix space) |
 | LOD set | +0x20 / +0x24 | Lowest palette joint / span |
 | LOD set | +0x28 / +0x2C | Lowest high-bit (0x80000000) entry / span. +0x20 to +0x2C are filled only for versions 0x30303431 and below |
 | LOD set | +0x30 | Group array |
+| Group | +0 | Shader name hash |
+| Group | +4 | Shader index (resolved by 0x501110) |
 | Group | +6 | Type (type 3 is skipped) |
+| Group | +9 | Link |
+| Group | +0xA | Part id, tested by the part hide mask (0x57BA40) |
+| Group | +0xC | Palette offset |
 | Group | +0xC | Matrix offset |
 | Group | +0x10 / +0x14 | Submesh count / submesh index list |
 
@@ -257,7 +262,11 @@ The NUNS cloth solver reads a per-LOD skip mask (+0x14) so it only writes the bo
 
 ## Unknown / unproven
 
-- **Partly settled:** G1MG type 5 holds the input-layout lists. Types 1, 2 and 7 are still open; reading the consumers of model +0x70, +0x80 and +0x48 would settle them.
+- **Settled:** G1MG type 5 holds the input-layout lists. From the parser (0x4F8EC0) and the mesh draw (0x4FF900):
+  - Type 7 (model +0x48) is the index buffers: a count, then per buffer an 8-byte header (12 bytes when the G1M version is above "0040") with count and format, created through factory vf+0x10, data padded to 4, kept as 16-byte records.
+  - Type 2 (model +0x80) is the materials: 0xC8-byte records with a u16 texture count, two more u16 fields and up to 16 texture entries of 12 bytes. The draw picks one by mesh +0x18; the bind (0xE5FC0) resets the 16 texture slots and skips the work when the material matches the cached one.
+  - Type 1 (model +0x70) is per-mesh render-state records of 0x40 bytes, picked by mesh +0xC. Dword +0x1C is the state mask, compared in 4-bit groups by 0x50B7A0 and applied by 0x50B8A0. The other fields are partly read.
 - **Partly settled:** CPU heap use per stock costume. Measured live in the Gallery, the model-slot manager ([world +0x10] +0xD0, 16 slots, heap at +0x30, cap 0x18FF0) shows 0x5460 to 0xA2C0 bytes in use per stock officer (+0x58). Field +0x50 read 0xA360 and is probably the high-water mark; that is unproven.
-- **Partly settled:** the model +0x40 layout is read from its builder 0x4FB6D0. Fields no reader touches are still open.
+- **Settled:** the model +0x40 layout. Container +0 is the LOD set count, used as the loop bound by the cloth bone binding (0x57DD1A / 0x57DD5F, 0x57DE23 / 0x57DE5A). LOD set +8 points to the 0x30-byte per-bone records read by the pose code (Skeleton_ApplyChainRotation 0x4F52E0, about 20 functions in 0x4ED9C0-0x502790) and the cloth (0x588BB0, 0x58A4D0, 0x5DA8A0). LOD set +0x20..+0x2C (written by 0x4FC690) and group +8 (written by 0x4FB6D0) have no reader in a pointer-chain scan that finds every known reader of the neighbouring group fields, so ports can carry the stock values.
 - **Settled:** the 8-slot model manager mode is used by the camp frames (0x416A9C, 0x42DC45, 0x456877).
+- **Settled:** model +0x57C bit 28 flips an attached model. FUN 0xB19F0 reads it at 0xB1A35; when set, it queues a kind-9 override on bone 0, a rotation of Euler (pi, 0, 0) built at 0xAE1780 through 0xE86D0, which turns the attachment's root bone 180 degrees about X. Model_AttachToParent sets the bit only for parent model ids 0x41..0x7A, 0x81 and 0x83, so a port that uses its own model id loses the flip.
