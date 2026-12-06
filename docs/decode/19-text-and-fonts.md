@@ -86,4 +86,4 @@ In battle, Battle_SetupScenarioMap (0x223CCF..0x223F7A) binds items 0-3 to the s
 
 ## Unproven
 
-- **Story pack item 3.** No reader of the 300 u32 values, statically or in a live read watch on the battle copy. Its use in Musou Battlefields editing has not been watched.
+- **Settled:** story pack item 3 has no reader. The battle copy ([0xBC80B0] +0xF8) is written only at 0x223F7A, and live read watches saw no access. The editor cache copy ([0xBC80D8] + s x 0x68 + 0x40) has only the writer 0x2E8340 and the clear 0x2E7E80. Speaker and line come from the voice id (item 4) instead, with line id = 100000 + s x 410 + k.

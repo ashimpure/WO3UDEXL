@@ -309,7 +309,9 @@ Other pools shared by all units:
 - **Partly settled:** 14120 / 14122 are 12-byte input steps, 14121 / 14123 sequence indexes, 14124 condition rows with weights, and 14294 the Gauntlet lottery weights. Each moveset has its own AI file at 0x373A + moveset (loaded by 0x54DC0). File 14127 is read by AiData_UnitParam (0x14F8F0) through a scaled operand that plain scans miss. File 14126 has no reader found yet.
 - **Partly settled:** tactic part 1 u16 is a bullet-hub entry id, +4 is the duration, +0x1E the gauge cost and +0x20 the target. The meaning of each effect kind is still open.
 - **Settled:** mount kind 7 is Red Hare, 8 is Matsukaze, 9 is the elephant and 13 is the bear; the rest are generic horses by stat tier.
-- **Unproven:** the meaning of the slot value (0..5) in formation records. No reader of record +0x50..+0x77 has been found, but see the scan note below.
+- **Settled:** formation record slot values +0x50..+0x9F (table at static 0xC76E30, 12 x 0xA0) have no reader. Every runtime reader (0x1BA2A0, 0x1BA6B0, 0x1D9600, 0x112950) reads only [rec + i x 4] and [rec + 0x28 + i x 4] with i <= 9.
+- **Settled:** AI file 14128 bytes +0x662..+0x677 have no reader: only the loader's moves at 0x14E8DE / 0x14E8EA touch them, and a 120-second battle read watch on +0x662 / +0x664 / +0x668 / +0x670 saw none. Unit table +0x1C / +0x24 are written only by their loaders and copiers; a 60-second read watch on rows 48 and 101 saw none.
+- **Open:** AI file 14126. No code uses the constant 0x372E; one computed id path (0x45FB60) remains to be traced.
 - **Settled:** army +0x54 is a 0-999 gauge that behaves like morale.
 
 Scan note: some readers address data relative to the image base (`lea r9, [rip - X]`, then `[r9 + 0xBCAE70]`) or through scaled index operands. A plain `[reg + disp]` scan does not see them, so a "no reader found" on any page may be wrong. A re-scan of every such item with those patterns is under way.

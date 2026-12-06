@@ -169,7 +169,7 @@ For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO o
 
 `AlchemyRecipes_Load` (0x2573E0) loads archive file 14119, two XL sheets, into the recipe table (pointer at RVA 0xBC4D40):
 - sheet 0: reads exactly 145 (0x91) rows of 0x12 bytes, whatever the sheet holds (the stock sheet has 150; rows 145-149 are -1);
-- sheet 1: reads 26 (0x1A) rows into table +0xA32 (= 145 x 0x12) with the same row reader (0x257080) and the same 12 field types as sheet 0. It is item (accessory) alchemy for item ids 32-57: `CItemAlchemyWin` vf5 0x43AEE0 and 0x43B410 use row = item id - 0x20 (below 0x1A), +2..+8 material ids, +0x0E gold (from GD+0x34EDC) and +0x10 second currency (GD+0x4113C). All 32 stock rows are placeholders (ids 32-63, no materials).
+- sheet 1: reads 26 (0x1A) rows into table +0xA32 (= 145 x 0x12) with the same row reader (0x257080) and the same 12 field types as sheet 0. It is item (accessory) alchemy for item ids 32-57: `CItemAlchemyWin` vf5 0x43AEE0 and 0x43B410 use row = item id - 0x20 (below 0x1A), +2..+8 material ids, +0x0E gold (from GD+0x34EDC) and +0x10 second currency (GD+0x4113C). All 32 stock rows are placeholders (ids 32-63, no materials). The window itself is never opened: CItemAlchemyWin (vtable 0xAD77E8, 0x2FF0 bytes) is built only in the CMaterialAlchemyMenuWin constructor 0x43B720 (at menu +0xBFA0), and the attach helper 0x2E6310 leaves it hidden (state +0x20 = 0). Nothing sets it visible, the alchemy menu's decide callback 0x43C130 handles only row 0 (weapon alchemy, 0x438070) and row 1 (orb alchemy, 0x439720), and its recipe fill 0x43B160 runs only from its own after-craft callback 0x43B410. It is unfinished stock UI with no opener.
 
 | Sheet 0 offset | Meaning |
 |---|---|

@@ -99,6 +99,25 @@ Stage_Load 0x4C5D10 loads the COLK file itself: file id 0x3112 + m for m below 0
 
 Header 'COLK0000', u32 count, u32 header size (the first entry's offset: 0x10 + 4 x count, rounded up to 16), then count u32 offsets from +0x10, relative to the file start (an empty entry has offset = next). Each entry: u32 vertex count, index count, plane count, unknown count, then offsets to a bbox (two float4), vertices (float4, w = 1), u16 indices and planes (float4 nx, ny, nz, d). A box hull has 8 vertices, 14 indices and 10 planes.
 
+Entry fields, checked on all 9,161 stock entries:
+
+| Offset | Field | Reader |
+|---|---|---|
+| +0x00 | vertex count | none found (matches the data) |
+| +0x04 | index count | collision queries |
+| +0x08 | plane count | none found (matches the data) |
+| +0x0C | index count padded to 8 | none found |
+| +0x10 | offset to the box (two float4) | none found |
+| +0x14 | offset to the vertices (float4) | collision queries |
+| +0x18 | offset to the u16 triangle strip | collision queries |
+| +0x1C | offset to the planes, one (nx, ny, nz, d) per non-degenerate triangle | collision queries |
+
+The strip skips triangles with two equal indices and flips winding on odd positions; all 172,413 stock planes match their triangles. The queries are 0x4B61C0 (down-ray, floors), 0x4B67D0 (ceilings), 0x4B7020, 0x4B7430 (wall sweep, faces with |ny| <= 0.002 only), 0x4B79E0 and 0x4B7E80. Maps 48, 49 and 56..59 have 1-byte entries, and maps 70..89 have none.
+
+Objects link to it through the BO2O part record: +0x1D6 is both the COLK entry index and the index into the CO model list (archive 0x30C5 + m holds five model lists HI / MI / LO / CO / RI, loaded by 0x4D2C80 -> 0x4D2FC0 into stage models +0x78..+0x98). 0x4D31B0 sets object +0x170 = COLK entry and +0x168 = CO entry. Other part fields: +0x1D0 HI model, +0x1D8 object id, +0x1DC break flag, +0x1DE property row.
+
+In movement (0x1FA20 -> 0x1EC10 -> 0x4BF210 / 0x4BF420 -> 0x4AFEE0), property row byte 4 (object +0x208) picks the shape: 0 none, 1 box (0x4B1ED0), 2 COLK mesh (0x4B7430, or 0x4B82A0 when +0x205 is set), 3 a mesh variant. Row byte 10 (object +0x20E) filters which movers collide, by the mover class from unit vf 0x338 (1 player on foot, 2 / 5 mount without / with a player, 4 non-player human with +0x148 bit 25, 6 / 7 siege weapon without / with a player): 0 all, 1 classes 1 / 5 / 7, 2 classes 2 / 5, 4 class 4, 6 classes 6 / 7 (0x4B024F..0x4B0304).
+
 ### Physics shapes
 
 Shape type order: 0 box, 1 sphere, 2 cylinder, 3 capsule, 4 triangle, 5 convex hull, 6 BVH triangle mesh, 7 heightfield. Each shape method has an 8-entry table indexed by type (0xB8E2E0, 0xB8E360, 0xB8E3A0, 0xB8E3E0, 0xB8E420, 0xB8E460, 0xB8E4A0, 0xB8E4E0); the geometry sits at shape +0x70. Ray casts go through a 10-entry table at RVA 0xB8E510, one hit per cast. Pair queries go through 34-entry tables indexed by shape type: closest point 0xA3CBE0, contact 0xA3CDB0, penetration 0xA3CAD0, overlap 0xA3C9C0.
@@ -194,16 +213,46 @@ Stage model groups (MDLK) are limited to 5: the model-group loader at 0x4D2FC0 w
 
 Movement walls: a 500-unit cell map in archive 11892 + m. The route network that troops follow is archive 5904 + m, queried by 0x117460.
 
-The hit check 0x201D0 has a rule per breakable part type:
+The part kind sits at map object +0x20C. The map-object builder 0x4D31B0 copies the object's 16-byte property row to +0x204..+0x213, and the kind is byte 8 of that row (first set in 0x4D3600). One property table is shared by all maps and is byte-identical in all 70 stock BO2O files; only rows 52, 53, 54, 83, 85 and 100 (kind 4) and row 84 (kind 5) have a non-zero byte 8. Kind 0 parts never reach the check (0x4B14C0 needs +0x20C != 0). The hit check 0x201D0 (rcx = attacking unit) has a rule per kind:
 
-| Part type | Who can break it |
+| Kind | Who can break it | Code | Stock use |
+|---|---|---|---|
+| 1, 2 | any attacker | 0x201E0..0x201E6 | none |
+| 3 | army mask test | 0x201EC..0x2021B | none |
+| 4 | a player unit (attacker +0x148 & 3) | 0x2021C..0x2022E | every common breakable: 2,144 part instances (boxes and barricades of break types 5 and 7, keys 700-706 boxes that spawn an item, 195 drums, ladders, 126 treasures, map 46 poles and switches, map 40 keys 600-604) |
+| 5 | a siege weapon (attacker +0x1D8 = 11..18 or 28..30) whose operator at +0x3A0 is a player | 0x20238..0x2026C | map 23 key 600, map 46 key 500 |
+| 6 | never | | 14 instances on maps 3, 18, 38, 40 and 46 |
+| 7 | unit type 0xC (ram) | | SiegeGate, map 7 keys 300 / 301 |
+| 8 | unit type 0xB or 0x10 (catapults) | | SiegeGateL, map 14 key 400, map 35 key 400 |
+| other | never | | |
+
+Gates (998 placements) are kind 0 on every part, so attacks never reach them. The data holds no names; "box" and "barricade" are the visual reading. So in stock, anything breakable breaks to any player's hit, on foot or mounted, and never to an AI hit.
+
+Unit +0x1D8 is the unit type. The spawns 0x39D60 / 0x3AF60 / 0x3B820 set it through 0x3C3B0 from unit-data field 3 (+0xA): 0x96 gives 9, 0x97 gives 8, 0x98 gives 10, anything else 6.
+
+| Type | Unit |
 |---|---|
-| 1, 2 | any attacker, on foot or mounted (boxes, barricades, towers) |
-| 3 | any unit of the opposing side |
-| 4 | any player character |
-| 5 | only attackers of unit type +0x1D8 = 11-18 or 28-30 with a player character linked at +0x3A0 (meaning of those types not decoded) |
-| 6 | never breaks |
-| 7, 8 | specific unit types only |
+| 1 | engineer / thrower |
+| 4 | cavalry / Orochi soldier |
+| 5 | phantom soldier |
+| 6 | officers and soldiers |
+| 8, 9, 10 | wolf, tiger, panda |
+| 0xB | catapult (CActCatapult) |
+| 0xC | ram (CActShousha) |
+| 0xD | arbalest (CActRendo) |
+| 0xE | ballista (CActDohou) |
+| 0xF | juggernaut / pyrocannon (CActTigerTank) |
+| 0x10 | catapult 2 (CActTousekisha) |
+| 0x11 | siege tower (CActSeiran) |
+| 0x12 | no writer found |
+| 0x13 | horse |
+| 0x14, 0x15 | elephant |
+| 0x16 | falcon |
+| 0x1C | cannon (CActOodutsu) |
+| 0x1D | Yashio'ori |
+| 0x1E | Killing Stone |
+
+0x85F10 links an operator and a siege weapon ([human +0x398] = weapon, [weapon +0x3A0] = human); 0x3AE90 links a mount and its rider ([mount +0x3A0] = rider, [rider +0x390] = mount). The attacker passed to 0x201D0 is the unit that owns the active attack node (0xD2AF0, then 0xD4FF0), with no rider / mount swap, so a player's own swing passes kind 4. Which node is active during a mounted attack is still open.
 
 The table naming each stage's breakable objects is indexed by map, not scenario.
 
