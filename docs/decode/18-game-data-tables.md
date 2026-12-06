@@ -155,7 +155,7 @@ An enlarged file 14283 overflows part 0 into part 1 and then the memory after GD
 | 14291 | 200 x 0x0E | +0x367A80 | pool records; the first 100 fill 96 cell lists |
 | 14285 | 100 x 0x22 | +0x368570 | Gauntlet quests (side objectives, not the missions): +0 index, +2 type (1 KO N of a unit type, 2, 3 capture points), +4 target, +6 target count; all 100 rows in use in stock. Active quests sit in a 5-slot table from GD+0x3705AE (4 bytes each: s16 quest id, u16 progress), with a 100-byte per-quest state array at GD+0x3705C2 (0xFF locked, 0 available; 0x266500); progress also counts in team block +0x1950. Readers: Mission_CheckKillTarget 0x23FF26 (+2 == 1, +4 target), Mission_CheckType2 0x2400A6, ScnPoint_Capture 0x1AC1B1, 0x256728 (item-unlock requirement words), QuestEntry_Build 0x432D48, QuestInfoWin_Layout 0x3552E3 and CUnlimitedQuestInfoWindow vf11 0x43064E |
 
-For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO of the unit type at +4 when the row type is 1, `ScnPoint_Capture` 0x1AC140 raises it on a point capture for type 3, and 0x250080 handles type 2.
+For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO of the unit type at +4 when the row type is 1, `ScnPoint_Capture` 0x1AC140 raises it on a point capture for type 3, and the battle-end check 0x42FB90 handles type 2 by sub-kind (row +4): 0 team counter +0x1950 (raised by 0x240080 from 0x1DDA30), 1 playable officers defeated (0x23EE20), 2 generic officers defeated (0x23EE80), 3 troop KOs, 4 troop KOs / 100; progress at or above row +6 sets state 2. For sub-kind 0, a KO whose killer record (world +0x97160 + slot x 0x1C) has byte +0x19 bit 6 set is credited through 0x2433D0 to member slot (active +0x5A0 + 1 + k) mod 3 or 5 (0x23F400), so value 2 credits member slot 2 while another member is controlled. What sets +0x19 bit 6 is still open.
 
 ## Growth and EXP
 
@@ -236,9 +236,9 @@ WO3U has no officer biography text. A search of all 2,022 English language entri
 | Move-list section | below 0x96 (150) | clamped to -1 at 0x311700; shows blank rows and one wrong row |
 ## Unknown / unproven
 
-- Item 5 (94 x 7) is not unpacked by the loader, and the only load of file 32 frees the buffer afterwards; no other reader was found, but one is not ruled out.
-- Item 1 beyond byte 0.
+- **Partly settled:** item 5 (94 x 7). The only constant-id load of file 0x20 is 0x247000 (0x2DDCD0), which skips item 5 and frees the buffer, and the wrappers 0x2DE4A0 / 0x2DE5A0 have no caller passing 0x20. 40 computed-id call sites of 0x2DDCD0 are not traced yet.
+- **Settled:** item 1: only byte 0 is copied (to GD+0x42758 at 0x2471EF), and nothing reads it; bytes 1-90 are never copied.
 - **Settled:** actor +0x198 is life, +0x1A4 Musou, +0x1B0 attack and +0x1B4 defence.
 - **Partly settled:** see 12-units-and-ai.md (hub entry id, duration, gauge cost, target).
-- **Partly settled:** item 10 starts at GD+0x15A4C0 and file 14285 uses all 100 quest rows. The flag bytes in 14102 and quest type 2 are still open.
-- **Partly settled:** the 11 extra weapon-store slots are unsaved shop stock. The f13-f15 readers and f17 are still open.
+- **Partly settled:** item 10 starts at GD+0x15A4C0 and file 14285 uses all 100 quest rows. File 14102 bytes +2 / +3 are never read: the unpacker 0x45D7F0, called 145 times from 0x45FB60, writes and clamps +0..+3, and the only other uses are the destructor set-up 0x456A7A and the u16 read at 0x46263D. Quest type 2 is settled (see Gauntlet tactics, file 14285).
+- **Partly settled:** the 11 extra weapon-store slots are unsaved shop stock. Unit f13 (actor +0x1C0) is read only by the getter 0x2C0F0 (CActHuman vf75, shared by at least 12 actor vtables, no direct caller); f14 (+0x1B8) at 0x43EAA in vf23 0x43E50 as frame factor x +0xF4 x +0x1B8, adjusted by kind-0x1F statuses; f15 (+0x1BC) by vf24 0x44220 (with kind-0x1F status factors, capped) and vf29 0x442D0 (+6.0 when +0x138 > 0), both as frame factor x +0xF4 x +0x1BC. f17 has only the known reader 0x1D9600 (writers 0x38C50, 0x38620, 0x38A90, 0x383D0, 0x388A0). Still open: the virtual callers, and so what f13-f15 mean in play.
