@@ -407,7 +407,11 @@ Most size readers use the slot table, not the device render size:
 
 ### Display change crash
 
-A stock crash: when Windows sends WM_DISPLAYCHANGE (WndProc 0x2778E4, then Display_Reset 0x278F70) at a moment the monitor cannot be enumerated, for example after the PC has idled long enough to sleep the display, the swap-chain re-create (0x543470) fails and frees the device's query ring (+0x3200). The per-frame renderer 0x5429A0 keeps reading it and faults at 0x5429F4. It happens in windowed mode with or without the mod; preventing it needs an engine patch that skips the frame while the re-create has failed.
+A stock crash: when Windows sends WM_DISPLAYCHANGE (WndProc 0x2778E4, then Display_Reset 0x278F70) at a moment the monitor cannot be enumerated, for example after the PC has idled long enough to sleep the display, the swap-chain re-create (0x543470) fails and frees the device's query ring (+0x3200). The per-frame renderer 0x5429A0 keeps reading it and faults at 0x5429F4. It happens in windowed mode with or without the mod.
+
+The path in full: WndProc 0x2778DF, Display_Reset 0x278F70, the slot pick 0x279EB0, 0x279BF0, then 0x543470. 0x543470 does not create a new device. It runs 0x544400, which frees the query ring (+0x3200), the render targets (+0x30E8..+0x3108) and the internal shaders, and then calls ResizeTarget, ResizeBuffers and SetFullscreenState on the existing swap chain before rebuilding them. Every failure exit leaves those fields null, and the error code is dropped (device +0x2F40 stays 0). A recorded crash failed inside ResizeBuffers (call at 0x5439FC) with the swap chain and device still alive. On failure, 0x279BF0 also releases one reference each on the device and on the global at 0xBBF7E0.
+
+The game has no retry and no device-lost handling: it ignores Present's result (0x5432DE), and WM_SIZE, WM_ACTIVATE and WM_ACTIVATEAPP re-create nothing. Only a later WM_DISPLAYCHANGE, or the main loop's pending-apply check (0x2E1766 / 0x2E1784, app +0x35C != 9), runs the path again. Guarding the query-ring readers 0x539C40 and 0x5429A0 alone moves the fault one frame on, to BeginFrame 0x546ECA (a write through the null +0x30E8). A fix also has to make BeginFrame 0x546E50 return 0 while +0x30E8 is null (the main loop already skips the frame then) and has to re-run the path to bring the picture back.
 
 ## Hard limits
 
@@ -445,6 +449,8 @@ A stock crash: when Windows sends WM_DISPLAYCHANGE (WndProc 0x2778E4, then Displ
 | Effect-layer view aspect | 16:9, baked at battle start | Effects drawn through the four fixed views keep a 16:9 projection; on 21:9 and other non-16:9 screens they stretch |
 
 ## Unknown / unproven
+
+- **Open:** display change crash: the ResizeBuffers error code (so whether the device was removed), the reference count of the 0xBBF7E0 global, five other BeginFrame callers not fully read, and whether Windows sends a second WM_DISPLAYCHANGE when the monitor returns.
 
 - **Settled:** 0x568E60 is the 3 MB job arena of CStgShadowSceneCoordinator (0x4673E0), and its 4 views are the shadow cascades. The job layout is sized from the cap (stock 0x200, set at 0x467791 / 0x4677BF). The workers 0x56C1A0 / 0x56C6A0 never check the cap; the guards sit at registration (0xBE30E, 0x4C6630). Player weapon parts from 0xBE000 skip the guard. Nothing checks the cascade count of 4.
 - **Settled:** stock skinned shaders declare at most 32 bones (mL2W float4[96]), and the palette is uploaded again only when it changes (0x500410).
