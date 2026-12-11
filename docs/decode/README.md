@@ -6,7 +6,7 @@ Everything here was checked in WO3U PC (the Steam release, current build). Where
 
 ## How to read the addresses
 
-Addresses are RVAs: offsets from the start of the loaded exe. Add the module base the game was loaded at to get a live address. Look up RVAs in a memory dump of the running game, or an unpacked image. The `.text` section on disk is encrypted by the SteamStub copy protection and only decrypted at start-up (see [03-copy-protection.md](03-copy-protection.md)).
+Addresses are RVAs: offsets from the start of the loaded exe. Add the module base the game was loaded at to get a live address. Look up RVAs in a memory dump of the running game, or an unpacked image. The `.text` section on disk is encrypted by the SteamStub copy protection and only decrypted at start-up (see [03-copy-protection.md](03-copy-protection.md)). A memory image taken with no mods loaded (11 Dec 2026) matches the modded reference image used for these pages everywhere in `.text` except the two fix.dll divisor patches at 0x29B300 and 0x2D981A, so addresses read from either image agree.
 
 Function names are descriptive labels given during the read. The game ships without symbols, so the names are not Koei Tecmo's. Structure offsets are written as `+0x..` from the start of the object being described.
 

@@ -165,6 +165,19 @@ Bullet_PoolUpdate 0xA1220 ticks the live list and frees finished bullets unless 
 
 The shot-spread routine 0xD90F0 and its callers hold shots in 16-entry stack arrays, so a bullet record's shot count must be at most 16 (or 0xFF).
 
+## Bit 25: weapon element and drain
+
+Bit 25 of an attack row's flag word (row dword +0, byte +3 mask 0x02) has two readers, and no others: a sweep of every bit-25 test, the row's data flow and every caller of the flag testers 0xDE90, 0xC3710 and 0x109420 found none. Virtual calls and whole-row copies are the only blind spots.
+
+- **Weapon element:** Attr_ElementActive 0x1A9F0 tests it at 0x1AB53. For a player-side attacker (+0x148 & 3), the weapon's element skill (item12[e] byte +1, ids 0x1A-0x1E, level from 0xC51230, capped at 10) counts only when the row has bit 25, or skill 0x3B with a full musou gauge, 0x5E with full life, 0x5F with low life, or the streak mode. Otherwise only the row's own element (+0x45) or a status buff applies. Callers: 0xCDDC0, 0xCDE80, 0xCE030, 0xC8320, 0xCD1D0, 0x1AE50, 0x23690.
+- **Drain:** the hit handler 0xC8640 tests it at 0xC8F4F-0xC8F5B for a player-side attacker hitting a live victim. Life gain = skill 0x26 level / table value x damage (0x2BB90); musou gain = skill 0x27 level / table value x damage (0x2BE30). The base term is 0 (xmm10, cleared at 0xC8BAB), so an officer without the skill gains nothing. Online mode zeroes both.
+
+**Bullet hits read the bullet's own record.** For most bullet hits, the hit record's row pointer (+0x28) is the bullet's data record (LINKFILE 6729-6731), not the action that fired it. The firing row is used only when that row has bit 22 set (0xA4E40, 0xA56C2-0xA56E0, constructor call 0xA60BD into 0xC68B0). The live bullet is hit +0x38, and it keeps its firing row at +0x158 (written at 0xA9B90).
+
+**Stock pattern.** Across the 145 playable officers, the normal-string finisher carries bit 25 for 136 of 144, and the C3-C6 finishers for 120/144, 120/143, 111/135 and 89/100. C1, C2, specials and the second move page rarely do. Counting bullet hits, 6 officers fall short of it: Magoichi, Motochika, Motonari, Musashi (no normal attack drains), Sun Wukong (his normal-string finisher is a bullet without the bit) and Himiko (her charge bullets drain, her normal-attack bullets do not).
+
+**Finding the action for a hit (for a fix):** attacker = hit +0x18, moveset = 0x2C1B0(attacker) (it follows the partner link). The row is hit +0x28 when hit +0x38 is 0; otherwise it is the bullet's +0x158. Invert 0xD960 over the two tables [moveset+8] (actions from 0x80) and [moveset+0x10] (from 0x140): index = (row - [T+0x20]) / 0x60, then find slot s with u16 [[T+0x38]+2s] == index; action = base + s. The loader 0xC3D10 makes the match unique. Attacker +0x88 is wrong for bullet hits.
+
 ## Musou
 
 The musou gauge is actor +0x1A8 (max +0x1A4). Per-character cost getters are vf52..vf58 of the actor class (0x49460..0x499A0), scaled by skill effect 0x19:
@@ -179,6 +192,8 @@ The musou gauge is actor +0x1A8 (max +0x1A4). Per-character cost getters are vf5
 | vf58 | - | partner / combined musou (Musou_StartDrain 0x36830) |
 
 Switch-in attacks are picked by Player_AttackSwitch (0x74B10). A quick switch needs the gauge at or above vf55 (vtable +0x1B8) and plays action 210. The heavy switch needs the outgoing character to be in an attack with the charge bit set (flag tester 0x1DE90 with bit 8) and the gauge at or above vf56 (vtable +0x1C0). Checked in game.
+
+The bond switch-in (0x35430, the 10105 case) has no gauge check, and it uses the bond row of the officer switching out (team +0x5A0 slot), not the incoming officer's. Checked in game.
 
 Musou_Begin plays the musou motion and spends vf52 unless status 0x21 is on. For player sides it sets the true musou bit (+0x148 bit 20) when life is below 20 % of max or skill effect 0x35 is active. It releases the mount unless bit 54 is set.
 
@@ -259,6 +274,8 @@ Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 cas
 | HUD width table | 9 entries | RVA 0xAC9D38 | falls back to 1280 |
 
 ## Unknown / unproven
+
+- **Open:** bit 25 bullet rule not yet checked live (one charge and one normal bullet hit from Himiko); the linger re-spawn 0xAB3120 not read.
 
 - **Settled:** bit 43 (+0x64 bit 11, mask 0x80000000000) means never hit a target whose motion has flag bit 20. Bits 0x200 / 0x400 / 0x800 / 0x1000 in 0xD6000 / 0xD73E0 pick the launch direction. 0x8000 is bullet record +0x60 bit 15, tested through BulletDef_HasFlag (0xD190). When set, the knock (0xD6000 / 0xD73E0) pushes with the target's stored speed (unit +0x2F4); when clear, with frame step x the constant at 0x7FF7695A06C0 x bullet byte +0x6D (shot speed). It applies only to bullets whose effect id (+0x8C, remapped by 0xD1B0) is 0xB0 and reaction kind 0x1A. The result is negated along the attack direction before the launch-direction bits apply.
 - **Settled:** camera mode 1 is unreachable. Live, the mode field +0x44 is written 3 then 0 every frame and never 1.
