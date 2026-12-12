@@ -172,11 +172,37 @@ Bit 25 of an attack row's flag word (row dword +0, byte +3 mask 0x02) has two re
 - **Weapon element:** Attr_ElementActive 0x1A9F0 tests it at 0x1AB53. For a player-side attacker (+0x148 & 3), the weapon's element skill (item12[e] byte +1, ids 0x1A-0x1E, level from 0xC51230, capped at 10) counts only when the row has bit 25, or skill 0x3B with a full musou gauge, 0x5E with full life, 0x5F with low life, or the streak mode. Otherwise only the row's own element (+0x45) or a status buff applies. Callers: 0xCDDC0, 0xCDE80, 0xCE030, 0xC8320, 0xCD1D0, 0x1AE50, 0x23690.
 - **Drain:** the hit handler 0xC8640 tests it at 0xC8F4F-0xC8F5B for a player-side attacker hitting a live victim. Life gain = skill 0x26 level / table value x damage (0x2BB90); musou gain = skill 0x27 level / table value x damage (0x2BE30). The base term is 0 (xmm10, cleared at 0xC8BAB), so an officer without the skill gains nothing. Online mode zeroes both.
 
-**Bullet hits read the bullet's own record.** For most bullet hits, the hit record's row pointer (+0x28) is the bullet's data record (LINKFILE 6729-6731), not the action that fired it. The firing row is used only when that row has bit 22 set (0xA4E40, 0xA56C2-0xA56E0, constructor call 0xA60BD into 0xC68B0). The live bullet is hit +0x38, and it keeps its firing row at +0x158 (written at 0xA9B90).
+**Bullet hits read the bullet's own record.** For most bullet hits, the hit record's row pointer (+0x28) is the bullet's data record (LINKFILE 6729-6731), not the action that fired it. The firing row is used only when that row has bit 22 set (0xA4E40, 0xA56C2-0xA56E0, constructor call 0xA60BD into 0xC68B0). The live bullet is hit +0x38 (0 for melee), its id is hit +0x8C (5999 for melee), and it keeps its firing row at +0x158 (written at 0xA9B90).
 
-**Stock pattern.** Across the 145 playable officers, the normal-string finisher carries bit 25 for 136 of 144, and the C3-C6 finishers for 120/144, 120/143, 111/135 and 89/100. C1, C2, specials and the second move page rarely do. Counting bullet hits, 6 officers fall short of it: Magoichi, Motochika, Motonari, Musashi (no normal attack drains), Sun Wukong (his normal-string finisher is a bullet without the bit) and Himiko (her charge bullets drain, her normal-attack bullets do not).
+Not every bullet reaches the drain test:
 
-**Finding the action for a hit (for a fix):** attacker = hit +0x18, moveset = 0x2C1B0(attacker) (it follows the partner link). The row is hit +0x28 when hit +0x38 is 0; otherwise it is the bullet's +0x158. Invert 0xD960 over the two tables [moveset+8] (actions from 0x80) and [moveset+0x10] (from 0x140): index = (row - [T+0x20]) / 0x60, then find slot s with u16 [[T+0x38]+2s] == index; action = base + s. The loader 0xC3D10 makes the match unique. Attacker +0x88 is wrong for bullet hits.
+- Bullet_PoolUpdate 0xA1220 runs the unit hit test 0xA4E40 only when bullet record +0x60 bit 4 is clear. Bullets with that bit never hit units.
+- For a bullet id other than 5999 whose record has +0x60 bit 30 (damage as a share of max life), the CReceivedAttack constructor sets hit +0xA2 = 1 and 0xC8640 returns at once. Those bullets never drain.
+- Bullets made by the bit-27 detonate path get +0x158 = 0. A follow-on bullet spawned on a hit copies its parent's +0x158 only when the parent's bullet record has bit 22; otherwise it gets 0.
+
+**Stock pattern.** Counted by attack rows alone, the normal-string finisher carries bit 25 for 136 of 144 officers, and the C3-C6 finishers for 120/144, 120/143, 111/135 and 89/100. C1, C2, specials and the second move page rarely do. Counted by the record the drain test really reads (the bullet record for bullet hits unless the firing row has bit 22; a bullet counts only with +0x60 bits 4 and 30 clear and a damage byte above 0), the N block drains for 140 of the 145 officers:
+
+| Actions | With a drain-capable hit | With any hit |
+|---|---|---|
+| N (128-143) | 408 | 1,421 |
+| S (144-223) | 20 | 2,385 |
+| C (224-319) | 863 | 2,365 |
+| second page (320-383) | 53 | 1,746 |
+
+Six stock officers fall short of that pattern. The table gives each officer's set-1 moveset pack and the last hit of every block that never drains:
+
+| Section | Officer | Pack | Actions that never drain |
+|---|---|---|---|
+| 73 | Magoichi Saika | 6865 | N 132, 135, 137; C4 257, 258, 259; C5 264 |
+| 93 | Motochika Chosokabe | 6885 | N 133, 137, 139; C3 246 |
+| 102 | Motonari Mori | 6894 | C3 245, 246; C5 264, 265 |
+| 106 | Musashi Miyamoto | 6898 | N 132, 137, 138; C3 247 |
+| 112 | Sun Wukong | 6904 | N 131-134, 140-142 |
+| 117 | Himiko | 6909 | N 132, 136, 137, 138 |
+
+Motochika and Motonari have no attack row with bit 25 at all; they drain only through sub-attack bullets whose records carry it (for example Motochika's C4 / C5 bullets 2306 / 2297, Motonari's bullet 2465 on N 133 / 138 / 140). Sun Wukong's N finisher row 142 has bit 25, but its only hit is row bullet 2022, whose record lacks the bit, so it never drains. Himiko deals every normal and charge hit through sub-attack bullets (moveset pack item 2): her charge bullets carry bit 25, her normal-attack bullets do not, and the bit on her rows 226 / 236 / 257 is never read for those hits. Musashi has the bit only on C rows 227, 241, 259 and 260. Some actions mix both kinds of hit: Tadakatsu Honda's 254, 264 and 273 have a melee channel without bit 25 and a sub-attack bullet with it.
+
+**Finding the action for a hit (for a fix):** attacker = hit +0x18, moveset = 0x2C1B0(attacker) (it follows the partner link). The row is hit +0x28 when hit +0x38 is 0; otherwise it is the bullet's +0x158. Invert 0xD960 over the two tables [moveset+8] (actions from 0x80) and [moveset+0x10] (from 0x140): index = (row - [T+0x20]) / 0x60, then find slot s with u16 [[T+0x38]+2s] == index; action = base + s. The loader 0xC3D10 makes the match unique. Attacker +0x88 is wrong for bullet hits, because the bullet can land after the attacker has moved on. A row that matches neither table belongs to another unit's moveset (a linked actor firing for its owner); the static zero row 0xBC9D20 has bit 25 clear. Live, bullet hits from Magoichi's actions 137 and 257 reached the test at 0xC8F4F and resolved to those actions through the bullet's +0x158 row. A check keyed by action alone also covers every bullet of that action; to tell the melee and bullet hits of a mixed action apart it has to look at hit +0x38 or +0x8C as well.
 
 ## Musou
 
@@ -216,7 +242,7 @@ It also updates the KO counters (team member +0x11C officers, capped at 100; +0x
 
 ## Drops
 
-Ko_RollDrop 0x1DC6A0 sets the KO drop on the roster row (+0x14 kind, +0x16 parameter, +0x19 flags). In normal play the killer team's skill effects roll first, then stock weights of 50 / 10 / 20 %. In Gauntlet the drop comes from the victim's type band (0..0x95 named officer, 0x96..0x60D soldier, 0x7D6..0x89D rows at game data +0x367A84), the area level and the Gauntlet floor. Unit_RollDropOnce 0x1DA310 rolls once per unit in Gauntlet.
+Ko_RollDrop 0x1DC6A0 sets the KO drop on the roster row (+0x14 kind, +0x16 parameter, +0x19 flags). In normal play the killer team's skill effects roll first, then stock weights of 50 / 10 / 20 %. In Gauntlet the drop comes from the victim's type band (0..0x95 named officer, 0x96..0x60D soldier, 0x7D6..0x89D rows at game data +0x367A84), the area level and the Gauntlet floor. Unit_RollDropOnce 0x1DA310 rolls once per unit in Gauntlet. A named Gauntlet victim can drop its sworn-ally token (kind 0x13, parameter = its section, counted at team +0x1848) or its officer material (kind 0x26, material id 0x100 + section, counted at team +0x1648); 12-units-and-ai.md has the tables and their bounds.
 
 Pickups: Item_ApplyPickup 0x45940 reads a 6-byte item table at game data +0x15A388 (type u16, value s16). Type 0xB is a weapon box, handled by Battle_WeaponBoxPickup 0x23D280:
 
@@ -275,7 +301,8 @@ Stage collision keeps the camera out of walls. Cam_CollideWithStage 0x47C8C0 cas
 
 ## Unknown / unproven
 
-- **Open:** bit 25 bullet rule not yet checked live (one charge and one normal bullet hit from Himiko); the linger re-spawn 0xAB3120 not read.
+- **Open:** bit 25 bullet rule not yet checked live as a life gain (one charge and one normal bullet hit from Himiko with a drain weapon); the linger re-spawn 0xAB3120 not read, so the +0x158 a re-spawned bullet gets is unknown.
+- **Unproven:** the drain census counts every row-bullet channel whether or not the motion ever enables it (motion events were not decoded per motion), and 23 row-bullet sources sit on rows without bit 19 (0xD6000 needs bit 19, 0xD8C20 does not). A per-motion read of the channel events would settle which row bullets fire.
 
 - **Settled:** bit 43 (+0x64 bit 11, mask 0x80000000000) means never hit a target whose motion has flag bit 20. Bits 0x200 / 0x400 / 0x800 / 0x1000 in 0xD6000 / 0xD73E0 pick the launch direction. 0x8000 is bullet record +0x60 bit 15, tested through BulletDef_HasFlag (0xD190). When set, the knock (0xD6000 / 0xD73E0) pushes with the target's stored speed (unit +0x2F4); when clear, with frame step x the constant at 0x7FF7695A06C0 x bullet byte +0x6D (shot speed). It applies only to bullets whose effect id (+0x8C, remapped by 0xD1B0) is 0xB0 and reaction kind 0x1A. The result is negated along the attack direction before the launch-direction bits apply.
 - **Settled:** camera mode 1 is unreachable. Live, the mode field +0x44 is written 3 then 0 every frame and never 1.

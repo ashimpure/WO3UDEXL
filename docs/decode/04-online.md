@@ -92,9 +92,19 @@ The ranking readers are four-state machines. TusMgr_EnumStep (0x27FCA0) fills up
 
 Case 7 of TusMgr_Update reads `UNLIMITED_INVASION` data into a 0x944-byte static buffer at 0xE27020, with the size taken from the queued request (+0x28); the download loop 0x6B84E0 writes up to that size. The buffer ends 0xBC bytes before the decompression context at 0xE27A20. The only kind-7 queuer is 0x42B0A0. It serializes the share record into a 0x1400-byte archive (0x42B430) and passes the returned size. GauntletShareRec_Serialize (0x2676D0) has only fixed-count loops and always writes exactly 0x944 bytes (a u32, 5 rival records of 80 bytes, the 1950-byte Gauntlet block, 2 bytes and 4 dwords), so every record the game builds fits. GauntletRival_LoadRecord (0x1AF400) also uses a 0x944-byte archive.
 
+## The upload gate
+
+Every send to Steam's online storage and boards (leaderboard score upload, leaderboard UGC attach, Remote Storage file share and the TUS slot uploads) runs through the ktol code at 0x6B6E20..0x6BA800, and only from the task step of TusMgr_Update (0x27DEB0). That step tests the byte at 0xBED96C (at 0x27DF3A), and only a successful KtolSteam_OpenRanking (0x6B88E0) sets it to 1. When Steam has no logged-on user, OpenRanking takes its own "not logged on" branch at the conditional jump at 0x6B8919, the byte stays 0 and no upload request runs. This is the stock Steam-offline path; a modded game that forces that branch stays offline while the rest of the Steam glue works.
+
+Achievements do not pass this gate. SetAchievement and StoreStats (calls at 0x28100E and 0x281029, inlined at 0x2E134C and 0x2E1362) go straight to the Steam client, which stores them while offline and syncs them later.
+
+**Unproven:** that no peer-to-peer send bypasses the gate. The trace of the upload path found no peer-to-peer transport in this build, while the net system below builds packet classes. Following Net_SendSync 0x2F7AF0 to the Steam networking call it ends in (if any) would settle it.
+
 ## Net system and packets
 
 The net system object (0xBED930) is shut down at exit by 0x2FC6B0, which does work only when the byte at 0xBC2D8D is set. The flag at 0xBED97C marks online play. Net_SendSync (0x2F7AF0) returns at once when it is clear, so offline its callers (life changes, battle set-up, the net code) pay nothing.
+
+Some Gauntlet code runs on both sides of this flag. GauntletShare_InitRolls 0x1ADFE0 has one caller, case 1 of the visitor state machine 0x1AD940, which calls it offline when 0xBED97C is 0 and online after 0x2FA4C0(1). Its party scan at 0x1AE240 makes it exit, with no visitor share roll, when a party member's section is above 0x95 (see the party shorts in [17-save-data.md](17-save-data.md)). A mod that changes this function changes the online path too, unless its change first tests 0xBED97C.
 
 Online, Net_SendSync builds a CPacketArchive and serialises one packet class by kind:
 

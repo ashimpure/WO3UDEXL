@@ -58,7 +58,9 @@ The sizes come from a 0x30-byte descriptor that the engine set-up (RVA 0x278100)
 
 RenderCmd_Submit (RVA 0x5487E0) is the only place that checks capacity. When end minus cursor is below the headroom, it writes a wrap token (op 0x54) and a fence word, waits until the render thread has passed the buffer start, and restarts at the base. It then links the block into the ring and spins while the ring is full. No individual writer checks room.
 
-The countdown dev+0x2B68 is decremented only by the four draw emitters (RVA 0x547B90, 0x547DF0, 0x547F10, 0x548130). State writes never decrement it. In practice the game submits about every 32 draws, so more draws only mean more submits.
+Only draw writers decrement the countdown dev+0x2B68, and 39 functions do so inline. They include the four draw emitters (RVA 0x547B90, 0x547DF0, 0x547F10, 0x548130), the mesh range draw 0x4FFE50 (ops 0x2E / 0x30, one decrement per range), 0x21CEF0 (op 0x4E), 0x4CF9F0, 0x537E00 and a group from 0x56FBA0 to 0x657D60. State writes never decrement it. When a writer brings it to 0 it calls RenderCmd_Submit. In practice the game submits about every 32 draws, so more draws only mean more submits.
+
+This device stream (cursor dev+0x2B58) is a different buffer from the render manager's draw-list command buffer at manager +0x50.
 
 The consumer, RenderThread_DispatcherMain (RVA 0x549B50), walks each block through a 106-entry handler table at RVA 0x78AAD0, indexed by the raw 16-bit opcode with no bound check, and trusts the block's start and end. It ends with FinishCommandList.
 
@@ -102,11 +104,31 @@ DrawCmd_EmitMeshPacket (RVA 0xB0330) writes a 0x30-byte mesh packet header plus 
 
 The engine culls in several places:
 - Shadow casters go through a cull worker built by ActorCullCoord_Init (RVA 0x4673E0). It runs on its own thread with a 3 MB heap and is fed per view. Each view has a model limit.
-- DrawList_Init (RVA 0x489550) sets the shadow-cascade draw window to 0x400. The cascade draw (RVA 0x489860) draws at most 1024 opaque and 1024 translucent casters per cascade and drops the rest without a message.
+- Shadow-cascade draw lists (DrawList_Init, RVA 0x489550) hold mesh entries in one 1024-entry array shared by two groups. Stock never drops an entry; more than 1024 meshes in total overrun the array (see "Cascade draw lists" below).
 - Grass cells are tested against the six view-frustum planes in GrassField_Update (see "Sky and grass").
 - Terrain uses a quadtree walk per camera.
 - Stage objects sit in a grid. ObjGrid_InsertObject (RVA 0x4C1830) puts large objects in higher grid levels; a radius above 128,000 units corrupts a cell list head.
 - Stage occluders come from a `_COK` file. The loader checks the quad count against capacity.
+
+### Cascade draw lists
+
+Each culler coordinator holds eight draw lists, two sets of four. DrawList_Init (RVA 0x489550) allocates 0xD008 bytes per list and sets:
+
+| Offset | Value | Meaning |
+|---|---|---|
+| +0x1020 / +0x1024 | 0 | mesh count of group 1 / group 2 |
+| +0x1028 | 0x400 | mesh capacity; written here and never read |
+| +0x1030 | block +8 | mesh array, 0x10 bytes per entry (0x400 entries = 0x4000 bytes) |
+| +0x1038 | | model records (0x200 x 0x48 bytes, after the mesh array) |
+| +0x1044 | 0x200 | model record capacity |
+| +0x1048 / +0x1050 | 0 | start entry of group 1 / group 2 |
+| +0x104C / +0x1054 | 0x400 | draw window of group 1 / group 2 (immediates at 0x489651 and 0x48965E) |
+
+Only the constructor writes +0x1048..+0x1054. The sibling constructor 0xDE5F0 sets both windows to its own capacity.
+
+Filling has no capacity test. 0x489680 adds a model record and tail-jumps to 0xE2790, which adds per-key counts and the group totals +0x1020 / +0x1024. 0xDE980 then places the entries by prefix sums: group 1 at [0, count1), group 2 at [count1, count1 + count2). The draw 0x489860 (reached only through the vtable) draws min(count1 - start1, window1) entries from the start of the array and min(count2 - start2, window2) entries from (start2 + count1), each through 0x489A50. The highest entry it reads is count1 + min(count2, window2) - 1, so the windows never read past what the fill wrote. In stock the 1024-entry array is the binding limit. More than 1024 meshes in both groups together are written past the mesh array into the model records that follow it, and then past the block, before a 1024-entry window can cut anything.
+
+0x489A50 walks material runs. Per run it calls the material's vf +0x70 / +0x60 (activate), +0x80 (pass count) and +0xA0 / +0xB0 / +0x90 (pass begin, end, done). Per mesh it calls 0xE2F80 for state (call sites 0x489C02, 0x489D82, 0x489E83), which writes only the cull-mode token when it changes, then draws by mesh type +6: types 0, 2 and 4 through 0x4FFC40, type 1 through 0xDE460 and 0x4FF900, type 3 not at all. 0x4FFC40 writes the state of each submesh (vertex and index binds in 0x4FFE50, textures in 0x500C70, constant uploads) and then 0x4FFE50 emits one draw per range and decrements the submit countdown each time. Drawn meshes are therefore counted toward submits. Writes that are not counted: type-3 meshes, meshes whose 0x4FFC40 returns early, submeshes with no ranges, and material runs whose meshes are all skipped. Their bytes add up with no submit, and the draw window (1024 per group) is what bounds such a run.
 
 ### 2D layer
 
@@ -283,7 +305,7 @@ Shadows use a cascaded shadow map (CSM: the view is cut into depth slices and ea
 | Directional cascades | Shadow_FitDirCascades (RVA 0x537A70) | Shadow camera kind +0x390: 1 directional, 2 point, 3 spot |
 | Cascade viewports | Shadow_LayoutCascadeViewports (RVA 0x52AEF0) | Places each cascade inside the 2048 x 4096 texture |
 | Shadow shaders | ShadowShaders_Load (RVA 0x467BC0) | 12 CShadowMapShader objects from archive 12911, registry keys 84..95 |
-| Caster draw window | DrawList_Init (RVA 0x489550) | 1024 opaque + 1024 translucent per cascade |
+| Caster draw lists | DrawList_Init (RVA 0x489550) | One 1024-entry mesh array shared by both groups, draw window 1024 per group; see "Cascade draw lists" |
 | Cascade view | RVA 0x56CD60 | No cascade-count bound; more than 4 overwrites fields after the array |
 
 The default shadow light comes from World_ResetLightSets: direction (-0.53, -0.147, -0.835), with values 0.03, 3e-5, 3e-5 and 2,250,000 and two angles of pi / 4 after it.
@@ -439,7 +461,7 @@ The game has no retry and no device-lost handling: it ignores Present's result (
 | Render targets per pass | 8 | Stack arrays overrun |
 | Post-effect MRT count | 4 | More overruns a 3-slot stack list; above 8 is refused |
 | Post-effect pass targets | 4 per pass | Stack list and slot fields overrun |
-| Shadow caster draw window | 1024 opaque + 1024 translucent per cascade | Extra casters dropped silently |
+| Cascade draw list meshes | 1024 in both groups together (mesh array, +0x1028 never read) | No bound at the fill (0xE2790, 0xDE980): entries are written past the array into the model records and past the 0xD008-byte block |
 | Shadow cascades in the cascade view | 4 | Fields after the array overwritten |
 | Point lights | 30 | Silent drop |
 | Presentation model lists | 3 x 56 | Silent drop |

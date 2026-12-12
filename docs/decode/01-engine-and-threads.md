@@ -187,6 +187,7 @@ ktgl's own heaps share one allocator interface: heap class vtable 0x78C938 (free
 
 - Stack guard: 1,782 functions call `__security_check_cookie` (0x741120). A stack buffer overrun that reaches the saved cookie ends in `__report_gsfailure` (0x7412EC), a fail-fast. The process dies on the spot; no exception handler or crash dialog of the game runs.
 - `*_s` functions (`strcpy_s`, `wcsncpy_s`, `vsnprintf_s` and the rest) given a destination that is too small write an empty string and call `_invalid_parameter_noinfo` (0x75A10C, 123 callers), which ends in an immediate fail-fast. Long text into a fixed `*_s` buffer ends the process at once, before any byte past the buffer is written.
+- RVA 0xB120 is a shared empty function, the 3 bytes `C2 00 00` (`ret 0`). The compiler points trivial destructors, the placement `operator delete(void*, void*)`, empty virtual functions and similar calls at it. Some disassemblers label it `_guard_check_icall`; that label is wrong, because the function returns at once and checks nothing.
 - `abort` is at 0x75B538. The game installs no SIGABRT handler.
 - `terminate` (0x75A214) calls the per-thread terminate handler when one is set, then `abort`. An uncaught C++ exception and a pure virtual call (`_purecall`, 0x7450B4) end here.
 - Thread-safe statics: function-local statics use the MSVC guard; their destructors are the exit-time stubs listed above.
