@@ -157,7 +157,7 @@ Actions run on a 60 Hz clock: the unit's current motion frame is unit +0x78 and 
 
 ## Building a pose: commands and ops
 
-Each frame, every model with a pose source adds one record to a pose command queue, and its model object writes the ops for that record. The ops are byte codes with 16-byte argument records:
+Each frame, every model with a pose source adds one record to a pose command queue, and its model object writes the ops for that record. The ops are byte codes; each takes a payload of 0 to 40 bytes (sizes in "Queue capacity" below):
 
 | Op | Meaning | Written by |
 |---|---|---|
@@ -166,7 +166,8 @@ Each frame, every model with a pose source adds one record to a pose command que
 | 3 | two-motion blend into pose buffer A (payload 0x20: two pointers, three floats), body 0x4EEFF0 | |
 | 0x16 | sample into pose buffer B (payload 0x18: two pointers, two floats), body 0x4EFA90 | |
 | 0x15 | sample into pose buffer B (payload 0x10: one pointer, two floats), body 0x4EFCA0 | |
-| 0x13, 0x1A | blend steps (0x1A takes a pointer to a saved pose) | animals and vehicles |
+| 0x13 | per-bone masked sample-and-blend of a motion into the output pose (mask bytes from payload +8; body 0x4EF4D0) | animals and vehicles |
+| 0x1A | applies a pointed array of 16-byte entries (payload: count, pointer), 9 entry kinds, each writing or adding into one bone (body 0x4ED7A0) | animals and vehicles |
 | 0x12, 0x1C | copy joint transforms between the scratch and a caller buffer | per-frame emitters (0x12); no writer of 0x1C found |
 | 0x19 | copy the skeleton's bind pose into the scratch | record runner |
 | 10 | skeleton step, no extra tracks | 0xE6870 |
@@ -188,7 +189,7 @@ Animals and vehicles (falcon, horse, elephant, vehicle classes) share one pose w
 
 ## The pose command queues
 
-The scene's worker set-up (0xBADF0) creates 4 pose command queues at scene +0x68 to +0x80. Each queue has its own thread (priority 4, stack 0x10000) and is double-buffered. The config it passes holds 0xC0 (192) at +0x18; the immediate sits at 0xBB174.
+The scene's worker set-up (0xBADF0) creates 4 pose command queues at scene +0x68 to +0x80, all from the same config (one loop at 0xBB1A0..0xBB1BF, the only caller of the constructor). Each queue has its own thread (priority 4, stack 0x10000) and is double-buffered. The config it passes holds 0xC0 (192) at +0x18; the immediate sits at 0xBB174.
 
 ### One heap block per queue
 
@@ -221,9 +222,38 @@ So a skeleton must have at most 192 joints in total. A skeleton with more main j
 
 ### Queue capacity
 
-Each queue's command buffers hold about 213 (0xD5) model records. ModelList_BuildFrame (0xBC210) queues every model with a pose source, without culling, round-robin over queues 0 to 2 only; queue 3 gets no model records. That gives about 639 model records per frame. Each model counts once: a body, each weapon model and a horse body are separate records.
+Each command buffer is 0x11790 (71,568) bytes, and each queue has two that the flush swaps (0x56A8BF..0x56A8E6). A buffer descriptor is {base +0, capacity +8, used +0xC, record count +0x10}; one sits at block +0x18 and one at +0x30, and queue +0x30 points at the active one. A queue whose heap block cannot be allocated is NULL (0x569BA4 -> 0x569D03 returns 0, stored at 0xBB1B4), and the opener 0xB16F0 dereferences it.
 
-The appender (0xB16F0) checks only the 0x30-byte record header against the capacity. When the buffer is full it still writes the op byte at an address near NULL and appends the payloads unchecked. More posed models than the queues hold crashes the game.
+The capacity is in bytes, so the number of records depends on their size. A record is a 0x30-byte header followed by its ops' payloads in the same buffer. Payload bytes per op, from the runner's jump table 0x56A360:
+
+| Payload | Ops |
+|---|---|
+| 40 | 1 |
+| 32 | 2, 3, 0xE, 0x13, 0x21 |
+| 24 | 8, 0x14, 0x16 |
+| 16 | 4, 5, 7, 9, 0xA, 0xD, 0x10, 0x12, 0x15, 0x17, 0x18, 0x1A-0x1E |
+| 8 | 0xF, 0x11, 0x20 |
+| 0 | 6, 0xB, 0xC, 0x19, 0x1F |
+
+Six opener sites start a record, and every writer's payload bumps match these sizes:
+
+| Opener | Record | Largest record |
+|---|---|---|
+| 0xB16F0 | model, pass 1 | 0x30 + 176 = 224 bytes |
+| 0xB2060 | model, pass 2 | 0x30 + 112 = 160 bytes |
+| 0xB26D0 (two exclusive branches, 0xB2797 for view 3 and 0xB28C0) | model, pass 3 | 0x30 + 88 = 136 bytes (view 3: 0x30 + 72) |
+| 0xB0240 | dynamic mesh, pass 1 | 0x30 |
+| 0xB0330 | dynamic mesh, pass 2 | 0x30 + 40 |
+
+Records are spread over all four queues in three passes per frame, and each pass ends with a flush of all four (0xBC3D6..0xBC3EB, 0xBC771..0xBC786, and after the pass-3 loop):
+
+1. ModelList_BuildFrame (0xBC210) clears the per-view, per-queue counters (manager +0x17A580, 0x50 bytes). It queues every model with a pose source, without culling, on the queue with the lowest counter among 0..2 for its view (+0x58A), stores the choice at +0x58C and opens the record with 0xB16F0. Dynamic meshes (list at scene +0x133D08) go round-robin over queues 0..3 to 0xB0240.
+2. 0xBC400 picks the least-loaded queue among 0..3, except that an attached model (+0x1F0 non-zero) takes the +0x58C of its root (found by walking +0x1B8). Records go through 0xB2060; dynamic meshes go round-robin over 0..3 to 0xB0330.
+3. The callers loop the models again (for example at 0x99FEA) into 0xB26D0, each on its stored queue +0x58C.
+
+Each model counts once per pass: a body, each weapon model and a horse body are separate records. Dynamic meshes come only from a 100-slot array at scene +0x115FC0, so there are at most 100. In pass 1 a queue gets at most about a third of each view's models plus 25 dynamic meshes. In passes 2 and 3 attached models follow their root, so a root with many attached models can put all of them on one queue.
+
+Every opener checks only `used + 0x30 <= capacity`, the header. When that fails it still jumps into its op-write path, which stores the op bytes through builder +0x38 = 0 (address 0x28 + n, near NULL) and appends the payloads past the buffer. Payloads after a header that passed are never checked either. A full queue therefore crashes the game; no record is dropped.
 
 ## Sampling
 
@@ -266,8 +296,8 @@ The solve path:
 | Limit | Value | Where (RVA) | Past it |
 |---|---|---|---|
 | Joints per animated skeleton | 192 | 0xBB174 (size), 0x569D20 (use) | scratch overrun on copy or sample |
-| Model records per pose queue | about 213 | 0xB16F0 | op byte written near NULL, crash |
-| Queues used for model records | 3 of 4 | 0xBC210 | about 639 records per frame in total |
+| Pose command buffer | 71,568 bytes per buffer, 2 per queue, 4 queues; records of up to 224 bytes | six openers (0xB16F0 and five more) | op byte written near NULL, payloads past the buffer, crash |
+| Pose queue heap block | one per queue, from the manager's heap | 0x569BA4, 0xBB1B4 | NULL queue dereferenced by 0xB16F0 |
 | Per-frame pose buffer | 4 MiB (main mode) | 0xBADF0, 0xE6F00, 0xB1620 | NULL, then crash in the copy |
 | Frame arena for Skel_BeginFromModelPose | bones x 0x34 per call | 0x6A90C0 | writes through NULL |
 | Motion pack entries | 511 | cartridge entries | 0x1FF read as empty |
@@ -284,7 +314,7 @@ The solve path:
 - **Settled:** the 3-joint IK solver belongs to the player actor: CActPlayer vf101 (0x49E80) calls 0x6AA1E0, which reaches 0x6AE440.
 - **Settled:** the 612-entry lists are per-cartridge loaded-motion tables (add 0xE03C0, find 0xE04D0). More than 612 fails the load; the stock maximum is 142.
 - **Settled:** the budget fields at 0xBB0CC only size the buffer (0x11790 bytes). No field maps to an op at run time.
-- **Settled (stock crash risk, reachable in code, not seen at run time):** a pose record header is 0x30 bytes with 8 op slots. Writers bump builder +0x48 with no check, and the runner 0x569D20 stops at 8. The body path 0xB16F0 -> 0x24430 (vtable +0x20, cross-fade branch) -> 0xB19F0 -> closer can emit 0x19, 0x17, 0x13, 0x1A, 0x13, 0x1A, 0x1A, 0x1A and then 0xB or 0x12 as a 9th op (unit type 0xEB adds a 10th). The 9th overwrites the low byte of the first motion pointer; a 0x12 closer or the 0xEB case misaligns every later record in the queue. More units on screen make it likelier. A fix widens the header to 0x38 (16 slots): the header size at six builder sites (0xB0258, 0xB0354, 0xB1825, 0xB2366, 0xB279F, 0xB28C8 and their pairs), the matching clears, the runner payload start 0x569D47 and the limit at 0x56A31F.
+- **Settled (stock crash risk, reachable in code, not seen at run time):** a pose record header is 0x30 bytes with 8 op slots. Writers bump builder +0x48 with no check, and the runner 0x569D20 stops at 8. The body path 0xB16F0 -> 0x24430 (vtable +0x20, cross-fade branch) -> 0xB19F0 -> closer can emit 0x19, 0x17, 0x13, 0x1A, 0x13, 0x1A, 0x1A, 0x1A and then 0xB or 0x12 as a 9th op (unit type 0xEB adds a 10th). The 9th overwrites the low byte of the first motion pointer; a 0x12 closer or the 0xEB case misaligns every later record in the queue. More units on screen make it likelier. The header size appears only at the six take sites (`lea eax,[rcx+0x30]` at 0xB026D, 0xB0367, 0xB183A, 0xB237B, 0xB27B4, 0xB28DD), the six matching header checks, the six slot clears and the runner (payload start 0x569D47, slot limit `cmp esi,8` at 0x56A31F). The runner reads header +0x00, +0x08, +0x10, +0x18, +0x20, +0x22 and +0x24, and the op bytes from +0x28. Ops 0xD and 0xE pass the header pointer to the cloth task ring (producer 0x56A590; entry +0x18 payload qword, +0x20 float time step, +0x28 job counter, +0x30 header, +0x38 extra). Its only consumer, the worker loop 0x569750, reads header +0x00..+0x23 only, steps the cloth (0x57CD90), runs the op 0xA handler 0x4F3480 when the extra is non-zero, and then decrements the job counter that the flush waits on (0x56A8A5..0x56A8BD). Ops 0x13, 0x17 (0x4F0720), 0x19 (0x4EE3C0) and 0x1A work in place on the one output pose at context +8 and keep no state per op, and the runner's frame has no array indexed by op number, so the slot count is the only thing sized for 8 ops. A fix widens the header to 0x38 (16 slots): the header size at six builder sites (0xB0258, 0xB0354, 0xB1825, 0xB2366, 0xB279F, 0xB28C8 and their pairs), the matching clears, the runner payload start 0x569D47 and the limit at 0x56A31F.
 
 ### Status 0x20: timed self-buff from the unit's own attack
 

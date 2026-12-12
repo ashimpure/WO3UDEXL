@@ -107,8 +107,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | Cloth | cloth job ring | 749 jobs | 0xBADF0 | sender waits |
 | cloth workers | job ring | 749 jobs, 4 threads | 0xBADF0 | sender waits (stall, no crash) |
 | Animation | joints per animated skeleton | 192 (stock maximum 174, entries 8104 and 24177) | 0xBB174, 0x569D20 | pose scratch (0x2400 bytes per queue) overrun |
-| Animation | model records per pose queue | about 213 | 0xB16F0 | op byte written near NULL, crash |
-| Animation | pose queues used for model records | 3 of 4 | 0xBC210 | about 639 records per frame total |
+| Animation | pose command buffer | 71,568 bytes per buffer, 2 per queue, 4 queues (all four take model records); records up to 224 bytes | six openers: 0xB16F0, 0xB2060, 0xB26D0 (two), 0xB0240, 0xB0330 | header-only check; op byte written near NULL and payloads past the buffer, crash |
+| Animation | pose queue heap block | one per queue | 0x569BA4, stored at 0xBB1B4 | NULL queue dereferenced by 0xB16F0 |
 | Animation | per-frame pose buffer | 0x400000 bytes (main mode) | 0xBADF0, 0xE6F00, 0xB1620 | NULL returned, copy crashes |
 | Animation | frame arena for Skel_BeginFromModelPose | bones x 0x34 bytes per call | 0x6A90C0 | bone records written through NULL |
 | Animation | op slots per pose record | 8 | builders 0xB0258 and five more, runner 0x569D20 | no check; a cross-fade body record can reach 9 or 10 ops, corrupting the motion pointer and misaligning the queue |
@@ -205,14 +205,18 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | units | unit records / move records | 604 (0x25C) | battle data +0x160; AI manager +0x6300 | stage data must stay within 604 unit ids |
 | units | officer slots | 144 (0x90) x 0x110 (120 placements + 24 bases) | 0xBCAE10; Battle_Setup 0x224800 | index 0x90+ faults near address 0 |
 | units | unit types | 2206 (0x89E) x 0x30 | game data +0x19DC0; UnitData_Serialize 0x26A900 | reads a null-page dummy; table cannot grow in place |
-| units | sections (character ids) | 0..0x95 (150) | Unit_CharacterId 0x19AC0 | returns -1; unit treated as a soldier |
+| units | sections (character ids) | 0..0x95 (150) | Unit_CharacterId 0x19AC0 (compare 0x19BB8) | returns -1 for non-player units; weapon class -1 |
 | units | per-character sub-tables | 145 (0x91) | switch pairs, costume table, AI data pointers, lists | rows past 145 missing |
 | units | bond switch-in attacks (file 10105) | 145 rows x 0x14, up to 3 partner pairs each | 0x35620, indexed by officer id (team +0x1960) | officers past row 144 get no bond switch-in attack |
 | bonus | costume banks paid by bonus campaigns | costume below 25 (0x19) | 0x26F3C0, clamp on character block +0xBC | costumes 25 and up count as none; campaign kind 0 pays only costumes 10-24 |
-| units | officer test by unit type | type < 0x60E | Hit_BaseDamage 0x21E70 and about 40 sites | soldier treatment for damage, EXP, drops, reactions |
+| units | officer test by unit type | type < 0x60E | Hit_BaseDamage 0x21E70 and about 47 sites that compare the type directly | non-officer treatment for damage, EXP, drops, reactions, speech, mounts |
+| units | speech flag bitset | ids 0..0x60F (0xC2 bytes) | game data +0x161266; 0x19B082, 0x19089E, 0x18C43E | read past the set |
+| units | defeated-officer count per side | 0x96 bytes | team +0x1848; 0x45FAE | write past the side block |
+| units | preload flag bytes | side x 0x89E + type | 0x1CA5AD | a type above 0x89D marks the next side's entry or past the end |
 | units | per-unit-type battle list | 0x89E | battle data +0x16BF50; 0x224070 | capacity fixed |
 | units | squad kind | < 37 | table 0x243660 | unbounded read |
 | units | animal (mount) pool | 100 x 0x500, unit numbers 180..279 | world +0x18 +0x619F0; Animal_Alloc 0x336F0 | allocation fails |
+| units | mount index ai +0x102 | 0..99, 100 = none | Mount_PlaceCalledAnimal 0x126E59; AI state 90 0x102654 | read past the animal pool, wild virtual call, stray write |
 | units | unit groups | 128 x 0x128, 5 members | world +0xA8; allocators 0x94070, 0x94290, 0x94560 | no group created; the unit has none (Group_IndexOfUnit returns -1) |
 | units | mount kinds | 0..9, 13, 14 | Animal_Alloc 0x336F0 | kinds 10..12 and 15 build no animal |
 | units | Gauntlet tactics | 256 x 0xA6 + 128 x 0x22 | file 14283; GauntletTactics_Load 0x2643A0 | enlarged file overwrites part 1 and the next block |
@@ -242,7 +246,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | stage | minimap tiles / markers | <= 20 / <= 16 | Minimap_LoadTable 0x155110 | stack and heap overflow |
 | stage | gimmicks | 356, 256 keys, 80 gates, 64 ladders, 8 sequences, 16 ships | gimmick manager 0xBC8280 | dropped |
 | stage | ship placement objects | >= 10 | ship gimmick init | pointers left unset then written |
-| stage | area hazard lists | 180 per side, 3 lists | AreaHazard_Tick 0x1C8AD0 | no life drain past 180 |
+| stage | area hazard lists | 180 per side, 3 lists of 0x168 bytes | AreaHazard_Tick 0x1C8AD0 (cap 0x1C8D22) | no life drain past 180 |
 | stage | wind gimmicks | 10 | world +0x68 | dropped |
 | stages | point file rows | 50 | ScnPoints_Load 0x1AA560 | heap write |
 | event scenes | scene count | 87 (check < 0x57) | item 21 block A, GD+0x35AB68 | a new scene needs a block A row |
@@ -278,7 +282,10 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | save | Duel preset section check | 0x95 | 0x2629C0 | save cut short |
 | save | rewrite shorter than file | no truncate | SaveFile_OpenWrite 0x274E50 | old tail stays in the file |
 | save | commit / rollback coverage | 0x96 chars, 0x578 weapon rows, 0x91 x 16 stores | Progress_Commit 0x248C60 / Progress_Rollback 0x248D70 | data elsewhere never committed or rolled back |
-| save | Gauntlet unlock bits | s < 0x96 (160 bits) | GauntletUnlock_TestBit 0x265390 | no bit; next bytes are the party shorts |
+| save | Gauntlet unlock bits | s < 0x96 (160 bits) | GauntletUnlock_TestBit 0x265390; setters 0x251EC6, 0x42CF2C (+4 more), 0x433D21 | no bit; next bytes are the party shorts; an unguarded store writes into the saved head |
+| save | level-99 mark list | sections 0..0x90 (0x91 stack bytes) | 0x42F30A, 0x3BA7E8, 0x4174F9, 0x36D6CA and siblings | a higher section writes one byte up the stack |
+| save | suspend unit records | units 0..179 | 0x64D20 | higher units are not saved |
+| save | weapon store commit copy | bytes +0x08..+0x1F of each 0x20-byte half | 0x26C830 | the first 8 bytes of each half are never copied |
 | save | suspend troop list | 30 words | Suspend_PackOfficerRec | overwrites the record's own fields, then the next record |
 | save | Customize slots | 20 + 30 | CustomData_CopySlot 0x2626E0 | index refused |
 | save | play time | 3,599,999 | commit-and-save routine 0x2E4550 | capped |
@@ -352,7 +359,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | movie | D3D9Ex device size | swap-chain size at init | 0x6A4B40 | not re-created on a resolution change |
 | movies | movie id | 0..41 | Movie_PlayBlocking 0x2EDB70 | higher ids play movie 0 |
 | movies | subtitle lines | 30 per movie | Movie_SetupSubtitles 0x2EE2F0 |  |
-| pose queues | model records per queue | 213 x 4 queues | appender 0xB16F0 | record dropped: the model gets no pose update that frame |
+| pose queues | command buffer | 71,568 bytes x 2 per queue, 4 queues | six openers (0xB16F0 and five more) | header-only check; op byte written near NULL, crash |
 | pose queues | bones per animated model | 192 | pose runner 0x569D20 | writes past the per-queue scratch (memory corruption) |
 | resolution | resolution slots | 9 | 0xAC9D38 (width table), 0x27AB00 (heights) | index 9+ reads 1280 x 720 at every site |
 | resolution | stored registry index | 0..8 | 0x27AB60 | value above 8 becomes 6 |

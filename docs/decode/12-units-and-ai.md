@@ -87,9 +87,63 @@ A section is a character number. Sections 0..0x95 (150) exist in the character m
 Two different tests decide "is this an officer":
 
 - Unit type below 0x60E. Hit_BaseDamage 0x21E70, the EXP classes, reaction picks and the AI level flags use it.
-- Character id at most 0x95. Unit_CharacterId 0x19AC0 returns the section for player units (from the team block). For any other unit it returns its type only when the type is below 0x96, else -1.
+- Character id at most 0x95, from Unit_CharacterId 0x19AC0 (below).
 
-About 40 sites use one of these two tests (damage dealt and taken, one-shots from element 4, reactions, clashes, AI targeting, musou steering, kill EXP, drops, speech lines, dialogue portrait, met and bond lists). A unit type that has no row in those stock ranges is treated as a soldier at every one of them.
+### Unit_CharacterId
+
+Unit_CharacterId (0x19AC0..0x19BC1) takes a unit pointer:
+
+| Case | Returns |
+|---|---|
+| In battle ([0xBC2BB0] non-zero) and player-controlled (+0x148 & 7), type 0x7C4..0x7C8 / 0x7C9..0x7CD | the section of team member type - 0x7C4 / type - 0x7C9 of side 0 / 1: team block 0xBC4D20 + side x 0x1968 + m x 0xF0 + 0xF8 |
+| Same, type 0x7C2 / 0x7C3 | the section of the side's active member (team +0x5A0) |
+| Same, but the online-play byte 0xBED97C is set and the section is a template 0x91..0x95 | the member's stand-in id at +0xFC |
+| Same, any other type | a read at side -1, before the team block. Stock player units are always 0x7C2..0x7CD, so stock never takes it |
+| Any other unit (AI, or no battle) | the type +0x54 when it is 0x95 or below (unsigned compare at 0x19BB8), else -1 |
+
+A player-controlled officer therefore gets whatever section its team member holds, also one above 0x95, while an AI-controlled unit whose type is above 0x95 gets -1.
+
+Only 11 call sites use it. Most turn the id into a weapon class through Unit_WeaponClass 0x19BD0, which returns the class short at character block +0x517A4 (0..3), else -1. The class feeds Hit_DamageScale 0x22560 (class 2 and 3 rules), Hit_NoStagger, the per-class floats of the CActHuman / CActPlayer vf54, and the class actions 0x76160, 0x76750, 0x864A0 and 0x866F0 (the last three for players, or for any unit when mode bit 32 is set). HitList_AddVictim 0x64E30 compares the id twice: named victims go to the front of the 60-entry list. No caller indexes a table with the id before a `<= 0x95` test.
+
+### Sites that compare the type directly
+
+About 47 officer tests in normal play read a type themselves: unit +0x54, the roster type (roster +0x10), an officer-slot or record +0x50, or a speaker or cast id. They come in three forms: `<= 0x95` (named), `<= 0x60D` (officer band) and `type - 0x96 <= 0x577` (generic band 0x96..0x60D, always checked after a named test). A type above the stock bands fails all three. At the `<= 0x60D` tests it counts as a non-officer, the same class as soldiers, animals and large units (3 EXP at a KO).
+
+| System | Compare sites | What a type outside the stock bands gets |
+|---|---|---|
+| Damage | 0x220F3, 0x2210E (Hit_BaseDamage); 0x22BC5, 0x23033, 0x230F9, 0x232BE (Hit_DamageScale: party skills 0x14 / 0x1F, effects 0x1A / 0x1B) | the soldier share in both directions; "vs officer" skills and effects skipped |
+| Element 4 one-shot | 0x237E0 (Hit_ElementBonus 0x23690) | open to the 25 % roll of 200,000 damage |
+| Victim list | 0x64ED6, 0x64F1F (after Unit_CharacterId), 0x64EFF | appended like a non-officer |
+| Reaction, clash | 0xCCB08 (reaction pick 0xCCAE0), 0xDA7F2 (clash test 0xDA4D0) | soldier-only launch and blow reactions; no clash, only repelled (motion 0x54) |
+| Drops | 0xCAA03, 0xCAB54 (Hit_ReceiveDropRoll 0xCA6C0), 0x1DD4F3 (Ko_RollDrop) | no team-skill drops (skills 0x22, 0x30, 0x31, 0x51) |
+| Target list | 0xDDA7E (Attack_BuildTargetList 0xDD640) | class 2 (large unit); drops off the 16-target list in a crowd |
+| Mirror copies | 0xDCBD8 (Unit_SpawnMirrorCopies 0xDCA70) | never copied |
+| Musou presentation | 0x2B7B3C (Mount_QueueEvent 0x2B7B00) | no cut-in or finisher event |
+| AI musou steering | 0xFE028, 0xFE357, 0xFE568, 0x101C78, 0x101F77 (AI states 59, 60, 61, 86, 87); 0xF269F | the states end at once |
+| Officer-like AI test | 0x127747 in 0x127710 (49 callers); 0x127802 in 0x1277C0 | officer-like only when its unit-type class is in the accepted set |
+| AI flags, voice cue | 0x12AD8B (0x12AC10), 0x12C3C0 (0x12C110) | NPC bonus flags instead of officer flags |
+| EXP, KO count | 0x1DDFA2, 0x1DE20C (Battle_OnKill_Rewards) | 3 EXP instead of 600; no officer KO counted |
+| Speech | 0x19B082 (1000-KO line), 0x19B83D / 0x19B869 / 0x19B8BA, 0x1B66BF / 0x1B66DA (low-health line), 0x19089E, 0x18C43E (automatic unit dialogue), 0x1C88E4 (line cooldown) | no lines |
+| Met list, bond | 0x1B6CD9 (met list in 0x1B6200), 0x194D06 / 0x194D14 (bond trigger 0x194C90) | not met, no bond |
+| Preload, cast | 0x1C9FB6, 0x1CA255, 0x1CA59A (0x1C9BC0); 0x2C9390 (event cast 0x2C9310); 0x238D96 (allied layout 0x238CB0) | not force-preloaded |
+| Body sound | 0x28A705, 0x28C529, 0x28C652 | no body-sound group |
+| Mounts | 0x126C25, 0x12B532, 0x33722, 0x3C2E8, 0x1D116C, 0x18F91C | no horse link (see Mounts and horses) |
+| Gauntlet | 0x1DE294, 0x1DE4CC, 0x1DE6D4, 0x1DEC41, 0x1DCDE4 / 0x1DCE20 / 0x1DCE35, 0x1A7B25, 0x1A9487, 0x1AFE04 | reward points, mission kill targets, drop presets and lists treat it as a non-officer |
+
+Some of these sites index per-section data right after the test, so widening the compare alone sends a larger id into a stock-sized table:
+
+| Site | Data read or written after the test | Size |
+|---|---|---|
+| 0x19B082, 0x19089E, 0x18C43E | bit test at game data +0x161266 + (id >> 3) | 0xC2 bytes (ids 0..0x60F; cleared with that size in 0x224560). Its setter 0x1903A0 refuses ids of 0x60E and up |
+| 0x45FAE (event 0x10, player path) | byte team + section + 0x1848, incremented up to 99 | 0x96 bytes per side; section 0x89F writes team +0x20E7, past the 0x1968-byte side block |
+| 0x28C529 | static table at 0xAE1290 through 0x28C2A0 | 0x96 ints, bounded `< 0x96`, else -1 |
+| 0x2C9690 (cast prop 0x2C93F0) | prop model id = section x 4 (+0x1C8 for 0x88..0x90) | |
+| 0x1DCDE4, 0x1DCE20, 0x1DCE35 (Gauntlet drops) | drop kind 0x26 with parameter section + 0x100, kind 0x13 with the section | |
+| 0x1C03B3 (0x1C0270) | the section stored in a 20-entry list at team +0x1518 | no reader of the list found |
+
+0x1CA59A in the preload routine 0x1C9BC0 is a stock aliasing case: for a type above 0x60D it sets a flag byte at side x 0x89E + type (0x1CA5AD), so a type above 0x89D marks an entry of the next side or a byte past the end.
+
+A mod that adds sections past 0x95 has to widen the named and officer-band compares together and leave the generic-band ones as they are, because a new officer must take the named branch.
 
 The roster is 180 rows of 0x1C at battle data +0x97160 (side at +0x97164), indexed by unit id (`id < 0xB4`), not by officer slot.
 
@@ -242,7 +296,11 @@ The nine horse kinds form three tiers in CAllAnimalData: kinds 0..4 share one st
 
 Riding links: rider +0x390 = mount, mount +0x3A0 = rider. Actor +0x2E8 is the paired-attack partner. Mount type byte +0x4EC: 7 and 8 use a 210-unit body ellipse, the rest 160; 9 can stand riderless. Mount movesets must keep motion ids 5, 0x14B and 0x1CE.
 
-The animal-link routine (site RVA 0x126C25) refuses a character id outside the stock bands. The AI record's mount index ai +0x102 then stays at its default of 100, and Mount_PlaceCalledAnimal 0x126DE0 and AI state 90 (0x102480) use it unchecked. They read past the 100 animal records and make a virtual call on memory past the animal pool.
+An AI record's mount index ai +0x102 is reset to 100 (none) at 0x125F48 and set by AI_LinkOwnAnimal 0x126BC0. That routine reads the roster type T of the AI's unit and accepts it only when T <= 0x95 (0x126C25), T - 0x96 <= 0x577 (0x126C35) or T is 0x7C2 / 0x7C3. It then scans the 100 animals for owner u16 +0x4EA == T and writes ai +0x102 only on a match. The owner is written only for rider types below 0x60E or 0x7C2 / 0x7C3 (Animal_Alloc at 0x33722 / 0x33730, Mount_Spawn at 0x3C2E8); 0x89E marks a free animal. Every reader of +0x4EA only compares it, none indexes a table with it. The AI claim of its own horse (0x12B3D0, test 0x12B532), the spawn mount 0x1D0FB0 (test 0x1D116C) and the horse visibility flags 0x18F6C0 (test 0x18F91C) use the same bands.
+
+Mount_PlaceCalledAnimal 0x126DE0 runs only for player units (from Mount_Call and the players' mounted start 0xAAC60), on the AI record of the player's slot, and only when ai +0xF8 bit 0 and +0xFB bit 0 are set. It calls the link routine, then uses i = ai +0x102 with no `< 100` check (0x126E59): it reads AI manager +0x384C0 + i x 0x80, makes the virtual call +0xF0 on animal i and ORs 0x100 into AI manager +0x38524 + i x 0x80. With i = 100 that is a read past the pool, a wild virtual call and a stray write. AI state 90 (0x102480) does the same through a +0xB8 virtual call (0x102654) when the officer-like test 0x127710 is true. Every other reader of ai +0x102 checks `< 100` or `> 0x7F`. The index stays 100 for any unit whose roster type fails the link bands, or whose animal never got its owner written.
+
+**Unproven:** whether a player unit whose team member holds a section above 0x95 has roster type 0x7C2 (it then links like a stock player). A live read of that player's roster +0x10 would settle it.
 
 The 16 slots of the object at RVA 0xBC8080 are filled with the units themselves by musou paths (Musou_Begin, Musou_BeginHeld and their mounted twin), so it is a musou / special-move presentation manager. The horse call is Mount_Call above.
 
@@ -286,10 +344,13 @@ Other pools shared by all units:
 | Unit records / move records | 604 (0x25C) | battle data +0x160; AI manager +0x6300 | stage data must stay within 604 unit ids |
 | Officer slots | 144 (0x90) | RVA 0xBCAE10 | index >= 0x90 faults near address 0 |
 | Unit types | 2,206 (0x89E) | game data +0x19DC0; 46 bound checks in 35 functions | reads a null-page dummy; the table cannot grow in place |
-| Sections | 0..0x95 (150) | master table | Unit_CharacterId returns -1; unit counts as a soldier |
+| Sections | 0..0x95 (150) | master table | Unit_CharacterId returns -1 for non-player units; the class is -1 |
 | Per-character sub-tables | 145 (0x91) | switch pairs, costumes, AI data pointers, lists | rows beyond 145 are missing |
-| Officer test by type | type < 0x60E | Hit_BaseDamage and about 40 sites | soldier treatment |
+| Officer test by type | type < 0x60E | Hit_BaseDamage and about 47 sites that compare the type directly | non-officer treatment |
+| Speech flag bitset | ids 0..0x60F (0xC2 bytes) | game data +0x161266; 0x19B082, 0x19089E, 0x18C43E | read past the set |
+| Defeated-officer count per side | 0x96 bytes | team +0x1848; 0x45FAE | write past the side block |
 | Animal pool | 100 x 0x500 | world +0x18 +0x619F0 | Animal_Alloc fails |
+| Mount index ai +0x102 | 0..99, 100 = none | 0x126E59, 0x102654 | read past the animal pool, wild virtual call |
 | Unit groups | 128 x 0x128, 5 members | world +0xA8 | no group is created; the unit has none (index -1) |
 | Mount kinds | 0..9, 13, 14 | Animal_Alloc 0x336F0 | kinds 10..12 and 15 build no animal |
 | Tactics | 256 x 0xA6 + 128 x 0x22 | file 14283, game data +0x35B700 | an enlarged file overwrites part 1 and then the next block |

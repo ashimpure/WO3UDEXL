@@ -178,7 +178,7 @@ Wind: wind gimmicks register in a 10-slot table at world +0x68 (all share id 0, 
 
 ## Area hazards and the danger level
 
-AreaHazard_Tick 0x1C8AD0 drains life from units inside hazard areas. It scans units and keeps three per-side lists of 180 entries (filled at 0x1C8CFB, 0x1C8D10, 0x1C8D22). Units past 180 per side in an area get no drain. A region whose +0xA50 state is 2 changes how it handles that region.
+AreaHazard_Tick 0x1C8AD0 drains life from units inside hazard areas. It builds three unit lists, one per side, each a {pointer, capacity, count, owned} record at rsp+0xA0 + side x 0x18. Each list's buffer is 0x168 bytes (180 two-byte entries): a slice of the frame scratch at battle data +0x161018 + side x 0x168 (0x1C8B25, 0x1C8D31), or a heap block of 0x168 bytes when there is no scratch (0x1C8CFB, 0x1C8D10). The capacity 0xB4 is set at 0x1C8D22. The fill loop walks unit ids below 0xB4 (bound at 0x1C8DC0) and pushes only while count differs from capacity (0x1C8D9A), so it never overflows; the consumer 0x1C8DF7..0x1C9035 walks each side's count. The scratch block is 0x1000 bytes and other code shares it. Units past the first 180 of a side get no hazard pass. A unit cap raised to N needs 2 x N bytes per side list, more than the shared scratch holds for N = 1000 (6,000 bytes). A region whose +0xA50 state is 2 changes how it handles that region.
 
 Damage from map hazards uses a stage hazard table of 32 entries at world +0x10 object +0x4FBF8 (type 0xC doubles the damage).
 
@@ -320,7 +320,7 @@ New map ids: about 20 loaders refuse 0x60 and up. The map header and background-
 | Object radius | <= 128,000 (objects), 256,000 (model objects) | 0x4C1830 / 0x4C0D70 | grid head corrupted |
 | Minimap tiles / markers | <= 20 / <= 16 | 0x155110 | stack and heap overflow |
 | Event points | <= 50 rows | 0x1AA560 | heap write |
-| Area hazard lists | 180 per side, 3 sides | 0x1C8AD0 | no life drain past 180 |
+| Area hazard lists | 180 per side, 3 sides, 0x168 bytes each | 0x1C8AD0 (cap 0x1C8D22) | no life drain past 180 |
 | Gimmicks | 356 / 256 keys / 80 gates / 64 ladders / 8 sequences / 16 ships | gimmick manager | dropped |
 | Shadow cascades | <= 4 | 0x56CD60 | object tail overwritten |
 | Wind gimmicks | 10 | world +0x68 | dropped |
