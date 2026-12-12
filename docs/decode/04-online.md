@@ -104,6 +104,8 @@ Achievements do not pass this gate. SetAchievement and StoreStats (calls at 0x28
 
 The net system object (0xBED930) is shut down at exit by 0x2FC6B0, which does work only when the byte at 0xBC2D8D is set. The flag at 0xBED97C marks online play. Net_SendSync (0x2F7AF0) returns at once when it is clear, so offline its callers (life changes, battle set-up, the net code) pay nothing.
 
+Some Gauntlet code runs on both sides of this flag. GauntletShare_InitRolls 0x1ADFE0 has one caller, case 1 of the visitor state machine 0x1AD940, which calls it offline when 0xBED97C is 0 and online after 0x2FA4C0(1). Its party scan at 0x1AE240 makes it exit, with no visitor share roll, when a party member's section is above 0x95 (see the party shorts in [17-save-data.md](17-save-data.md)). A mod that changes this function changes the online path too, unless its change first tests 0xBED97C.
+
 Online, Net_SendSync builds a CPacketArchive and serialises one packet class by kind:
 
 | Kind | Packet |

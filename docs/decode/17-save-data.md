@@ -116,6 +116,17 @@ Head fields:
 
 The party shorts at +0x14 follow the 160-bit unlock set directly, so the set cannot grow in place. Widening its compare alone would read the party shorts as unlock bits.
 
+Five places scan the five party shorts (0xFFFF = empty slot) and compare each with 0x95 held in a register (`cmp word [r], r2`). Each compare is the head of its loop:
+
+| RVA | Function | A member above 0x95 |
+|---|---|---|
+| 0x1AE240 | GauntletShare_InitRolls 0x1ADFE0 | the function exits and no visitor share roll is made (+0x1E3F stays 0) |
+| 0x421E10, 0x421EA3 | CPlayModeSelWin vf8 | mode button 0 is disabled (+0x100 bit 1 cleared at 0x421E22) |
+| 0x427D40 | CUnlimitedMenu constructor 0x427B50 | the saved party counts as empty and Continue is off (+0x67D = 1) |
+| 0x429121 | UnlimitedFrame_Ctor 0x428F70 | the team counts as incomplete and the intro popup is skipped (+0x356D0 = 1) |
+
+0x1ADFE0 has one caller, case 1 of the visitor state machine 0x1AD940. That case calls it offline, when the online flag byte 0xBED97C is 0, and online after 0x2FA4C0(1), so the same function serves both (see [04-online.md](04-online.md)).
+
 The two section-value fields have committed copies at GD+0x37063A (party shorts) and GD+0x370DC0 (last leader). The stock writers of the last leader never store a section above 0x90. The result step 0x42EF50 writes the active member's section at 0x42FA05 after `cmp edx,0x95; cmovbe`, so a section above 0x95 becomes -1, and it skips 0x91..0x95. The writer 0x1BC010 calls the setter 0x256E00 only when the player's section is below 0x96, and 0x256E00 refuses 0x91..0x95. Each battle end writes +0x79A; Progress_Commit then copies it to the committed copy, and the serializer writes that to file offset 0xD8712 (0xD7F78 + 0x79A). The Story / Free last leader at progress +0xD5DE takes the same route.
 
 ### Gauntlet unlock bitset
@@ -131,6 +142,12 @@ Seven sites set bits, each behind a stock `<= 0x95` compare:
 | 0x251EC6 | unlock routine 0x251E00 | 0x251E9B |
 | 0x42CF2C, 0x42CFA9, 0x42D029, 0x42D0A7, 0x42D122 | party setup 0x42CAC0 (one per member) | 0x42CEF8, 0x42CF75, 0x42CFF5, 0x42D073, 0x42D0EE |
 | 0x433D21 | Unlimited Summon 0x433C80 | 0x433CEC (`cmovbe` to -1) and 0x433CF9 (`cmp eax,0x96`) |
+
+Party setup 0x42CAC0 also sets bits with `bts` at 0x42CC15, in a loop whose counter runs 0..0x95 (compare 0x42CBE5), so it writes only stock bits.
+
+The bitset uses 0x96 bits (sections 0..0x95) of its 160, in the 10 words GD+0x3692B8..+0x3692CB. Of the guarded reads, 14 take their index from a value that is not a stock counter and could hold any section: three picks at object +0x68 (0x26370E in 0x263650, 0x2638E7 in 0x263890), a short at GD+0x34A908 (0x2FFDBB in 0x2FFB70), a 3-int party array (0x3010EB in 0x300F70), int lists (0x3026CC in 0x302570, 20 entries; 0x302AAE and 0x302FDC in 0x3029B0), a function argument (0x3AADE4 in 0x3AAD00), a local int[4] (0x3E425D and 0x3E45EA in 0x3E3DD0), the party at +0x42324 + i x 4 (0x3FACB3, CBFPlanningMemberWin vf11), +0x368 of a record the window holds (0x3FC098 in 0x3FBE80, 0x3FD388 in CBFLeaderSelectWindow vf11) and a list getter 0x4009F0 (0x3FE946 in 0x3FE8D0). The rest take a stock loop counter, a fixed id or +0x368 of a block picked by a stock counter: for example 0x1AE820 (counter below 0x91 at 0x1AE869), 0x3F2565 and 0x3F2A05 / 0x3F2A50 (counters below 0x91), 0x2637BB (a roll modulo 0x91), 0x3D9D22 (the 12 ids at 0xAAE9B0) and 0x433B28 (0x4339D0, already capped at 0x90 by 0x433B1C; it guards both a byte read of the bond-item table GD+0x369308 at 0x433B34 and the bitset read at 0x433B54).
+
+Two other per-section bit and byte arrays sit next to these readers. 0x3F2450 loops over 0..0x95 (`cmp r8d,0x96` at 0x3F24E8, guard 0x3F2495), reads a 150-bit byte bitset at [0xBC8120] +0x36FA (19 bytes) and copies each bit to the byte table GD+0x41140 + s; 0x3F2930 reads that table (guard 0x3F29CD, counter below 0x91). 0x42B430 copies the 0x79E-byte Gauntlet head with memcpy at 0x42B636 and tests its own copy of the bitset at +0x15898 (guard 0x42B643, loop end 0x42B671).
 
 Without its guard, a store for section s sets bit s & 15 of the word at head + (s >> 4) x 2. For s = 0x89F that is head +0x112, inside the saved Gauntlet block (computed from the index form; the field at +0x112 is not identified). A mod with sections past 0x95 has to keep their unlock bits in its own storage and leave all seven guards as they are. A reader whose guard is widened reads a word of the saved head for such a section and gets an unrelated bit.
 

@@ -211,6 +211,10 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | bonus | costume banks paid by bonus campaigns | costume below 25 (0x19) | 0x26F3C0, clamp on character block +0xBC | costumes 25 and up count as none; campaign kind 0 pays only costumes 10-24 |
 | units | officer test by unit type | type < 0x60E | Hit_BaseDamage 0x21E70 and about 47 sites that compare the type directly | non-officer treatment for damage, EXP, drops, reactions, speech, mounts |
 | units | speech-muted bitset | ids 0..0x60F (0xC2 bytes); writers refuse 0x60E and up | battle data +0x161266; readers 0x19B082, 0x19089E, 0x18C43E; writers 0x1903A0, 0x245CB0 | read past the set; no room for more bits in the suspend blob |
+| units | battle speech queue | 2 entries of 0x23C (text 0x220 bytes) | [0xBC2CB0] +0x121C8; producer 0x1863F0; consumer 0x19DF60 | a new line is refused while the current entry is busy |
+| units | speech voice set | unit row +8 in 0..0x91, 0xA7..0xB3 or 0xB4..0xC4 | line lookup 0x2E74B0 (0x2E7533..0x2E754E) | line -1: speech box with face and name, no text, no voice |
+| units | speech line id | 0x84C9 or below | voice 0x19DFE9; text 0x26BDB0 | no voice; text is the empty string at 0xAC03B8 |
+| units | speaker type in action 50007 | 0x89D or below | TrigA50007_UnitDialogue 0x18C3F0 (0x18C49A) | reads address 4 |
 | units | sworn-ally token count per side | 0x96 bytes | team +0x1848; 0x45FAE | refused in stock; write past the side block without the test |
 | units | Gauntlet material count per side | 0x200 bytes | team +0x1648; Item_ApplyPickup 0x45940 | no bound at the write |
 | units | post-battle ally list | 20 entries | team +0x1518 / +0x1568; 0x3036B0 (0x303781) | the loop stops at the first entry above 0x90 |
@@ -285,6 +289,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | save | rewrite shorter than file | no truncate | SaveFile_OpenWrite 0x274E50 | old tail stays in the file |
 | save | commit / rollback coverage | 0x96 chars, 0x578 weapon rows, 0x91 x 16 stores | Progress_Commit 0x248C60 / Progress_Rollback 0x248D70 | data elsewhere never committed or rolled back |
 | save | Gauntlet unlock bits | s < 0x96 (160 bits) | GauntletUnlock_TestBit 0x265390; setters 0x251EC6, 0x42CF2C (+4 more), 0x433D21 | no bit; next bytes are the party shorts; an unguarded store writes into the saved head |
+| save | Gauntlet party member checks | section 0x95 or below | 0x1AE240, 0x421E10, 0x421EA3, 0x427D40, 0x429121 | no share roll; mode button 0 off; party counts as empty or incomplete |
+| save | suspended speech queue | 0x524 bytes | GD+0xE55A4; capture 0x1C60AF, restore 0x19CD92 | entries not in state 1 or 2 are reset |
 | save | level-99 mark list | sections 0..0x90 (0x91 stack bytes) | 0x42F30A, 0x3BA7E8, 0x4174F9, 0x36D6CA and siblings | a higher section writes one byte up the stack |
 | save | suspend unit records | units 0..179 | capture 0x64D20; resume respawn loop 0x1BEE26; restore 0xAAC60 | higher units are not saved and not respawned |
 | save | suspend blob | 0xA0000 bytes, fixed in the file; used up to blob +0x820FA | GD+0xA50C0; file offset 0x28008 | 0x1DF06 free bytes at the tail, zeroed at every capture |
@@ -298,6 +304,9 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | data | weapon rows | 0x578 (last 0x577) | GameData_LoadEntry32 0x247000; 0x257C50 | extra rows unread; higher rows fail the 0x577 tests |
 | data | recipe rows read (file 14119) | 145 + 26 | AlchemyRecipes_Load 0x2573E0 | extra rows ignored |
 | data | alchemy weapon id | 1250..1394 | Alchemy_MakeWeapon 0x439360 | null recipe read |
+| data | alchemy list recipe lookup | X rows 0x4E2..0x572 | 0x437BAC, 0x43884A | null recipe pointer, read near address 0 |
+| data | DLC weapon name rows | 0x2EE..0x383 (750..899), 150 x 0x18 | name table 0xBC4D60; 0x1F4C7A, 0x3C800D | other rows outside the text-path bands get the default name |
+| data | preload weapon term | rows 0x578 or below | 0x50A40 (0x50F88) | term dropped; preload key differs from the spawn key, no flag 0x400 |
 | data | weapon alchemy list lines | 0x91 inline lines of 0x40, stack array of 148 | CWeaponAlchemyWin +0x3108; builder 0x438A10 | rows past 0x91 are not listed; raising the list capacity alone changes nothing |
 | data | tactic records (file 14283) | 256 x 0xA6 | GauntletTactics_Load 0x2643A0 | larger file overflows into part 1 and past |
 | data | Gauntlet tables 14284 / 14291 / 14285 | 160 / 200 / 100 rows | Gauntlet_LoadTables 0x266540 | short files over-read |

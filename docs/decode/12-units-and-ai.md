@@ -149,6 +149,8 @@ Some of these sites index per-section data right after the test, so widening the
 
 The body-sound table at 0xAE1290 holds one of four body-sound groups (0xA4..0xA7) per named section and is static exe data, not game data and not saved. Its only reader is 0x28C2A0 and that function's only caller is 0x28C581. A unit type above 0x95 gets no table entry; 0x28C4D0 then gives it group 0xA4 when bits 5..7 of its unit table row +0x2E equal 1, and no body sound otherwise. The sound player 0x48DF00 maps ids below 0x365 through the table at 0xAB5F50.
 
+Which id reaches that table depends on who controls the unit. For a player unit the roster type is a player type (0x7C2 / 0x7C3), so 0x28C4D0 takes the branch at 0x28C560 and uses the section at unit +0x48. An AI unit takes the roster type through the test at 0x28C529. Sample values from the table: sections 20, 55 and 56 hold 0xA4, section 107 holds 0xA5. A live trace in a Free Mode battle matched them: the play call received 0xA4 for officers of sections 20, 55 and 56 and 0xA5 for a player on section 107.
+
 ### The speech-muted bitset
 
 Battle data +0x161266 holds one bit per unit type, 0xC2 bytes for ids 0..0x60F. A set bit mutes that type's voiced lines. It is +0x51E of an object at battle data +0x160D48 and lives only as long as the battle data.
@@ -163,6 +165,39 @@ Battle data +0x161266 holds one bit per unit type, 0xC2 bytes for ids 0..0x60F. 
 | reader | TrigA50007_UnitDialogue 0x18C3F0 (tests 0x18C43E, 0x18C562) | scripted unit dialogue: the player leaders (team +0x5BC / +0x1F24) and types 0x7C4..0x7CD always pass, any other speaker must be 0..0x60D and unmuted; in Gauntlet a named speaker with parameter +8 = 0 is skipped |
 
 Suspend_CaptureBattle 0x1C5D00 copies battle data +0x1611F4..+0x161328, bitset included, into the suspend blob, so the bitset lands at GD+0xEB9D5..+0xEBA96. On a resumed battle, battle set-up 0x224800 calls 0x244780 (at 0x225888), which restores it from GD+0xEB6A0. The 0xC2 bytes are followed at once by the next field, so the blob has no room for more bits. The bitset is in no other save block.
+
+### The battle speech queue
+
+Spoken lines in battle (the speech box with a face, a name and a subtitle) go through a two-entry queue in the battle message manager, the object whose pointer is at 0xBC2CB0. The queue starts at manager +0x121C8 and is built by 0x19E220: +0 is the current index (0 or 1), followed by 2 entries of 0x23C bytes. After them, +0x47C..+0x4A4 is a separate slot-voice block (built by 0x19E350, keyed by roster index below 0xB4) that holds no unit type.
+
+The producer 0x1863F0 takes the queue, the speaker type, the side, the name text id, the line id and the text. It uses the entry named by queue +0 and refuses when that entry is not free, when bit 1 of voice manager ([0xBC8258]) +0x140 is set, or when 0x49E0C0 reports a voice still playing. Otherwise it fills the entry and sets the state to 1. Offsets below are from queue + index x 0x23C, as the producer writes them:
+
+| Offset | Field | Notes |
+|---|---|---|
+| +0x04 | state | 0 free, 1 queued, 2 shown, 3 closing |
+| +0x08 | timer | |
+| +0x0C | speaker unit type | read only at 0x19DF92 and 0x19E12E |
+| +0x10 | side (colour) | 0..3 in stock calls |
+| +0x14 | speaker name text id | |
+| +0x18 | line id | 0x84CA means none |
+| +0x1C | byte, timed close | |
+| +0x1D | text, 0x220 bytes | copied with strcpy_s |
+
+The consumer is 0x19DF60, called every frame from 0x19D7E0 and 0x19E660. In state 1 it calls 0x2E9200(window, line, type), sets state 2 and, when the line id is 0x84C9 or below (test at 0x19DFE9), plays the voice through 0x26BAD0 (the line's speaker) and 0x49E460. The voice is keyed by the line id alone. In state 2 it waits until no voice window is up, sets state 3 and calls 0x2E9340(window, side, name id, text, ...). State 3 returns to 0 when the voice ends or after 0xB4 ticks.
+
+0x2E9200 is the only use of the speaker type: it picks the speech-box face. It takes the line's own speaker from 0x26BAD0, replaces it with the queued type when that type is 0x89D or below (0x2E9229), reads the emotion from 0x26BC90 (above 5 becomes 0), returns with no face when the speaker is above 0x89D (0x2E9239), gets the face from 0x210100(type, emotion), shows none above 0x3B4 (0x2E9264), and binds texture slot 0x7F3 + face. 0x2E9340 never sees the type. The side indexes a 4-entry local array, and the name id indexes the name-glyph table at [0xBC4D10] + 0x1E + id x 0x2A (21 u16 glyphs per row).
+
+Suspend_CaptureBattle 0x1C5D00 copies 0x524 bytes from queue +0 into the suspend data at GD+0xE55A4 (copy at 0x1C60AF), so the speaker type is saved mid-battle as a plain int. The battle-message restore at 0x19CD77..0x19CD92 copies it back and keeps an entry only in state 1 or 2. Any other entry is reset to type -1, side 3, name -1 and line 0x84CA.
+
+Three paths fill the queue from a unit type:
+
+- Action 50007 (0xC357), TrigA50007_UnitDialogue 0x18C3F0. The action record holds +4 category (0..0xC), +8 a flag, +0xC the speaker type and +0x10 the listener. Past the muted-bit test at 0x18C43E it reads the speaker's unit row; the branch at 0x18C49A for a type above 0x89D reads address 4, so such a type faults there. It takes the name text id from row +4 when that is 0x76B or below (else -1, at 0x18C4C3), gets the line id from 0x2E74B0(category, type, listener) at 0x18C4E2, reads the text through 0x26BDB0 and formats it with 0x2E71A0. In Gauntlet, types 0x7C4..0x7C8 must be the leader, and a named speaker (below 0x96) with record +8 = 0 is skipped. The voice lookup 0x49DD60 at 0x18C589 is not tested, and the push at 0x18C5AD queues the type, side = record +8, the name id, the line and the text.
+- The 1000-KO comment, 0x19AE00. Its loop at 0x19B020 scans officer slots 0..99 for living officers of the player's ally group and keeps the nearest one in range that passes the muted-bit tests at 0x19B082 / 0x19B0E1. At 0x19B2CE..0x19B379 it builds a 0xC357 record (category 4, flag 0, the picked slot's type, listener = the player leader; a player's officer becomes 0x7C4 + team index) and posts it through 0x188EC0 (at 0x19B47D), so the comment runs as action 50007 above. Other code that builds 0xC357 records: 0x1998E6, 0x199F24, 0x199F77, 0x19A8B9, 0x19AB1D, 0x19B6EB and 0x19BB3B.
+- Action 50005 (0xC355), 0x1907D0, a line for the officer in a given slot. The line id is action record +4. When 0x49DD60 finds no voice for it, the action returns. Otherwise it queues the slot's type, the side from the group table at 0xBCAA64 + group x 0x138, the name id at slot +0x4C (written by 0x21E9B0 from unit row +4) and the line. The immediate 0xC355 appears only in the factory 0x1907C0 and the dispatcher at 0x1931B4, so no code builds 50005 records: they come from trigger data only.
+
+The line lookup 0x2E74B0 refuses a category of 0xD or more (0x2E74D6) and caps the type and listener at 0x89D (0x2E74DF, 0x2E7500). 0x2432B0 maps the player leaders 0x7C2..0x7CD to their sections. The voice set is unit row +8, read through 0xB240 (values below 0xC5, else -1) at 0x2E7528. Only voice sets 0..0x91, 0xA7..0xB3 and 0xB4..0xC4 pass 0x2E7533..0x2E754E; a voice set of 0x92..0xA6 returns line -1 (0x2E79D9) for every category before any table is read. The tables behind the lookup (0x2E7AC0 and 0x2E7BE0, the kind tables at 0xACAE30..0xACAEB8, and the bond and partner data in the character blocks at GD+0x51770 + s x 0x628 for s below 0x96) are keyed by a voice set or a section.
+
+Line -1 gives a speech box with a face, a name and no text: 0x26BDB0 refuses ids above 0x84C9 and returns the static empty string at 0xAC03B8, and the consumer plays no voice for a line above 0x84C9. A mod that lets a new unit type past the muted-bit tests has to give it a voice set inside the accepted bands and its own lines, or every 50007 line for it shows an empty box. A mod that widens only the 1000-KO pick tests (0x19B082 / 0x19B0E1) lets a new type be picked and then dropped by the unchanged test at 0x18C43E, so no comment shows, where stock would have picked the nearest stock officer.
 
 ### The post-battle ally list (team +0x1518)
 
@@ -181,7 +216,7 @@ In the Gauntlet branch of Ko_RollDrop 0x1DC6A0 (mode bit 32), a named victim can
 
 Material ids 0x100..0x190 are the per-officer materials of sections 0..0x90 (game-data item 18 rows 256..400, class 4); rows 0xFF and 0x191..0x1FF are empty. The Gauntlet result step 0x42EF50 adds the 0x200-byte material array to the material inventory (bound < 0x200).
 
-The token counters (team +0x1848, 0x96 bytes per side) are read by 0x23D87C (any of 0..0x90 non-zero), 0x42E92F (section 0x8D only), 0x42F98B (the Gauntlet result, which adds each count of 0..0x90 into the 150-byte bond-item table at GD+0x369308) and CUnlimitedBattleResultRelationWin vf6 0x451262 (loop below 0x96). They are reset at 0x239FC0 and 0x23FAC0. CUnlimitedGetItemWindow vf11 0x428880 shows a type-1 notice as "Sworn Ally with %s" (text 0x2B2) for arguments up to 0x90 and skips larger ones.
+The token counters (team +0x1848, 0x96 bytes per side) are read by 0x23D87C (any of 0..0x90 non-zero), 0x42E92F (section 0x8D only), 0x42F98B (the Gauntlet result, which adds each count of 0..0x90 into the 150-byte bond-item table at GD+0x369308; on a typical save read in battle, all 150 bytes were 0) and CUnlimitedBattleResultRelationWin vf6 0x451262 (loop below 0x96). They are reset at 0x239FC0 and 0x23FAC0. CUnlimitedGetItemWindow vf11 0x428880 shows a type-1 notice as "Sworn Ally with %s" (text 0x2B2) for arguments up to 0x90 and skips larger ones.
 
 For a victim above 0x95 the stock code gives kind 0x26 parameter 0xFF (one empty material row) and kind 0x13 parameter -1, which 0x45FAE refuses. Ko_RollDrop returns at once for a victim of the player's own force, and stock Gauntlet enemies are all sections 0..0x90, so stock never reaches either case.
 
@@ -394,6 +429,9 @@ Other pools shared by all units:
 | Per-character sub-tables | 145 (0x91) | switch pairs, costumes, AI data pointers, lists | rows beyond 145 are missing |
 | Officer test by type | type < 0x60E | Hit_BaseDamage and about 47 sites that compare the type directly | non-officer treatment |
 | Speech-muted bitset | ids 0..0x60F (0xC2 bytes) | battle data +0x161266; 0x19B082, 0x19089E, 0x18C43E | read past the set |
+| Battle speech queue | 2 entries of 0x23C, text 0x220 bytes | message manager [0xBC2CB0] +0x121C8; producer 0x1863F0 | a line is refused while the current entry is busy |
+| Speech voice set | unit row +8 in 0..0x91, 0xA7..0xB3 or 0xB4..0xC4 | line lookup 0x2E74B0 (0x2E7533..0x2E754E) | line -1: speech box with no text and no voice |
+| Speaker type in action 50007 | 0x89D or below | 0x18C49A | reads address 4 |
 | Sworn-ally token count per side | 0x96 bytes | team +0x1848; 0x45FAE | refused in stock; write past the side block without the test |
 | Gauntlet material counts per side | 0x200 bytes | team +0x1648; Item_ApplyPickup 0x45940 | no bound at the write; a drop parameter of 0x200 or more writes past the array |
 | Post-battle ally list | 20 entries | team +0x1518 / +0x1568; 0x3036B0 | the loop stops at the first entry above 0x90 |
@@ -435,5 +473,6 @@ Other pools shared by all units:
 - **Settled:** AI file 14128 bytes +0x662..+0x677 have no reader: only the loader's moves at 0x14E8DE / 0x14E8EA touch them, and a 120-second battle read watch on +0x662 / +0x664 / +0x668 / +0x670 saw none. Unit table +0x1C / +0x24 are written only by their loaders and copiers; a 60-second read watch on rows 48 and 101 saw none.
 - **Settled:** stock never loads AI file 14126 (0x372E). The only computed path, 0x45FB60, picks 0x3723 + min(v, 3) in Gauntlet (Mode_Get 0x1BBC30 bit 32) or 0x371D + v otherwise (0x45FC42..0x45FC83), with v = the u16 at game data +0x40CC2. It parses the file as 60 records of 0x54 bytes at object +0x18 (0x45D970) and then file 0x3716 fills object +0x14E0; its callers are 0x45639A (scene init 0x4560A0, scene ids above 0x31) and 0x45CEFF (reload). The only writer of v is 0x41785D, for values up to 5 (0x417858); a new game zeroes it (0x247000) and a save load copies it (0x425712). So the highest id is 0x3722 or 0x3726, and 0x372E would need v = 17 from an edited save. AI_LoadData 0x14E760 skips 0x372E as well.
 - **Settled:** army +0x54 is a 0-999 gauge that behaves like morale.
+- **Unproven:** which unit types the other 0xC357 builders (0x1998E6, 0x199F24, 0x199F77, 0x19A8B9, 0x19AB1D, 0x19B6EB, 0x19BB3B) can put in the speaker field. Each writes some unit type into record +0xC (for example 0x19B71F from the unit, 0x19BB53 from a register); reading each builder's own gates would settle it.
 
 Scan note: some readers address data relative to the image base (`lea r9, [rip - X]`, then `[r9 + 0xBCAE70]`) or through scaled index operands. A plain `[reg + disp]` scan does not see them, so a "no reader found" on any page may be wrong. A re-scan of every such item with those patterns is under way.

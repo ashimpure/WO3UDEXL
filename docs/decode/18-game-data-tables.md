@@ -122,6 +122,29 @@ Master field 1 is gender and fields 20-44 are bond-related. A new character must
 
 Code tests the row against 0x577 in several places (for example the alchemy row filter at 0x257C50); a row at 0x578 or above takes the "not a weapon" path. Commit and rollback copy 0x578 row records.
 
+### Weapon row bands
+
+Code classifies a weapon row by fixed bands, with s the owner section:
+
+| Rows | Band | Notes |
+|---|---|---|
+| 0..0x21F (0..543) | tiers 0-3 of sections 0..135 | row 4s + tier |
+| 0x226..0x2E6 (550..742) | its own class | tested at 0x20807B (row - 0x226 against 0xC0); meaning not identified |
+| 0x2EE..0x383 (750..899) | per-section DLC weapon | row 750 + s; name from the table at 0xBC4D60 |
+| 0x3CA (970) | single-row class | `cmp 0x3CA` at 0x1F4C72, 0x1F4CDA, 0x3C8005, 0x3C807F, 0x34FFF6, 0x3500F4 and others |
+| 0x3E8..0x40B (1000..1035) | tiers 0-3 of sections 136..144 | row 1000 + (s - 136) x 4 + tier |
+| 0x41A..0x427 (1050..1063) | class with an extra info panel | tested at 0x208091 in 0x207BF0, panel 0x203870 |
+| 0x44C..0x4DC (1100..1244) | Mystic weapons | row 1100 + s |
+| 0x4E2..0x572 (1250..1394) | X weapons | row 1250 + s; the alchemy recipe rows |
+
+The weapon list line (CWeaponStructDataListLine vf3 0x1F4AC0) and the model change line (CModelChangeLine vf3 0x3C7EE0) both check the row (`cmp 0x577` at 0x1F4AE4 / 0x3C7F7B), take the name row from weapon row +0x38 (0x1F4C15 / 0x3C7FA8) and pick the name by its band. Rows up to 0x21F, the 0x3E8 / 0x44C / 0x4E2 / 0x226 bands and row 0x3CA take the text path (row byte +0x12, text string 0xF3C + row; 0x1F4CE2 / 0x3C8087). Any other row runs `add -0x2EE; cmp 0x95; ja default`: rows 750..899 read their name from the DLC name table at 0xBC4D60, 150 entries of 0x18 bytes (index row - 0x2EE), and everything else gets the default name. Rows 1036..1049 fall through to that subtraction and get the default. The same `add -0x2EE` form appears at 0x437D81, 0x402A57, 0x350100, 0x3285C3, 0x207E43 and 0x207F59.
+
+PlayableModelReq_Add 0x4F830, for a unit id rather than a party slot (branch 0x4FE0E), reads the equipped row from the unit's record (+0x40, at 0x4FE7F) and keeps it only when it is 0x21F or below (0x4FE83), in 0x3E8..0x40B, in 0x44C..0x4DC or in 0x4E2..0x572. Any other row is replaced by the section's default weapon (0x1A440).
+
+The weapon info code in 0x207740 computes row - 0x4E2 at 0x2078F9; when that is above 0x90 (not an X row) the rank is capped at 3 (`cmovg` at 0x20792B), and the same value feeds the X-row tests at 0x20797A, 0x2079B8 and 0x2079EC. 0x207BF0 sets an extended EXP-curve flag only for X rows (`setbe` at 0x207D7E, after the subtraction at 0x207D5D).
+
+The officer model-key preload 0x50A40 adds a weapon term to the key. It takes the row when it is 0x577 or below and 0x578 otherwise (0x50F34..0x50F43), then at 0x50F88 adds row x 0x3128 unless the value is above 0x578. The spawn path builds its key the same way (row x 0x3128 at 0x4FF59 and 0x53167). A mod that lets rows above 0x577 through the cap at 0x50F3E also has to handle the test at 0x50F88: otherwise those rows lose the weapon term, the preload key differs from the spawn key, and the load-list entry (world +0x54920, 0x1D0 bytes per entry) is not given flag 0x400.
+
 ### Weapon stores
 
 Not a pack item. Each of 145 officers has a 0x6C0-byte store at GD+0x1DAD90 + officer x 0x6C0: +8 is the officer id (4 x i, or 4 x i + 0x1C8 for i = 136-144), then 27 slots of 0x40 (16 owned, then 11 more at +0x400). About 40 sites read it (fusion, catalogue, lineup, purchase, sell, lot, title).
@@ -181,6 +204,8 @@ For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO o
 
 Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x90. A weapon row with no recipe row is never listed.
 
+Two alchemy screens look the recipe up from a listed weapon row with no null check after it. CAlchemyWeaponStructDataListLine vf3 0x437B40 checks the row against 0x577 (0x437B63), then at 0x437BAC takes row - 0x4E2: for 0..0x90 the recipe is [0xBC4D40] + index x 0x12, otherwise the pointer is 0, and 0x437BD8 reads recipe +0xE through it. CWeaponAlchemyWin vf5 does the same at 0x43884A (cap 0x438842) and reads recipe +2..+8. Stock never lists such rows, because AlchemyWin_Init builds the list from recipe rows 0..0x90, the X rows 0x4E2..0x572. A row outside the X band put in the alchemy list reads near address 0.
+
 ## Bonds
 
 - Partner lists: item 8, 145 rows x 9 u16 at GD+0x1450C8 (stride 0x134). The Bonds Info special relations list reads the first 9 of a row.
@@ -225,6 +250,9 @@ WO3U has no officer biography text. A search of all 2,022 English language entri
 | Faction tab | 0-8 | dropped from character select; -1 in the Musou Battlefields list writes outside it |
 | Weapon rows | 0x578 (1400), last 0x577 | loader count; higher rows fail the 0x577 tests |
 | Weapon stores | 145 officers x 27 slots | |
+| DLC weapon names | rows 0x2EE..0x383 (750..899), 150 x 0x18 | rows outside the band and the text-path classes get the default name |
+| Alchemy list recipe lookup | X rows 0x4E2..0x572 | 0x437BAC / 0x43884A give a null recipe pointer, read near address 0 |
+| Preload weapon term | rows up to 0x578 | 0x50F88 drops the term; the preload key no longer matches the spawn key |
 | Recipe rows read | 145 + 26 | extra rows ignored; ids outside 1250..1394 have no recipe |
 | Tactic records | 256 x 0xA6 | a larger file overflows into part 1 and past it |
 | Gauntlet stage / pool / third table | 160 / 200 / 100 rows | short files over-read |
