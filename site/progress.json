@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-06",
+  "asOf": "2026-12-12",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -19,7 +19,7 @@
           "progress": 75,
           "summary": "Playable in his own slot with his own Samurai Warriors 4 moveset, musou camera, effects, voice, art and weapons.",
           "activity": "Testing his hit reactions, get-ups and move list against Samurai Warriors 4.",
-          "description": "Nobuyuki is ported from Samurai Warriors 4 and has his own character slot on the Samurai 4 tab, so Kojirō is back in his usual place. He has his Samurai Warriors 4 model, cloth physics, stats, battle voice and all six weapons, each with its own weapon card.\n\nHis moveset is his own, built from Samurai Warriors 4, with its musou camera, attack effects and musou kanji. His Triple Attack uses his three-tornado musou, and his musou cut-in has its own close-up. Attack ranges, projectiles, effect colours and horseback animations follow Samurai Warriors 4 and are being tested.\n\nHis model runs on his own Samurai Warriors 4 skeleton, with his original arm and sleeve twist joints, his own cloth physics and properly drawn hair. This is in testing. He has one outfit, his Samurai Warriors 4 one. The tornadoes in his musou now follow him and face the way they do in Samurai Warriors 4. A crash at the start of his musou is fixed, and his musou no longer restarts after a few frames. His musou and True Musou cameras play in Samurai Warriors 4's order and ease out at the end. His shadow now matches his model, and his switch-in moves use his own animations. These are in testing.\n\nHow hard his attacks knock, push and launch enemies now follows Samurai Warriors 4, and so does his damage. He gets up from the ground with his own Samurai Warriors 4 moves, his attack shouts play, and his move list shows his own moves. These are in testing.",
+          "description": "Nobuyuki is ported from Samurai Warriors 4 and has his own character slot on the Samurai 4 tab, so Kojirō is back in his usual place. He has his Samurai Warriors 4 model, cloth physics, stats, battle voice and all six weapons, each with its own weapon card.\n\nHis moveset is his own, built from Samurai Warriors 4, with its musou camera, attack effects and musou kanji. His Triple Attack uses his three-tornado musou, and his musou cut-in has its own close-up. Attack ranges, projectiles, effect colours and horseback animations follow Samurai Warriors 4 and are being tested.\n\nHis model runs on his own Samurai Warriors 4 skeleton, with his original arm and sleeve twist joints, his own cloth physics and properly drawn hair. This is in testing. He has one outfit, his Samurai Warriors 4 one. The tornadoes in his musou now follow him and face the way they do in Samurai Warriors 4. A crash at the start of his musou is fixed, and his musou no longer restarts after a few frames. His musou and True Musou cameras play in Samurai Warriors 4's order and ease out at the end. His shadow now matches his model, and his switch-in moves use his own animations. These are in testing.\n\nHow hard his attacks knock, push and launch enemies now follows Samurai Warriors 4, and so does his damage. He gets up from the ground with his own Samurai Warriors 4 moves, his attack shouts play, and his move list shows his own moves. These are in testing. Switching between officers with Nobuyuki in the party is now safe, and the other officers' own switch-in attacks still play.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -1360,6 +1360,16 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-11",
+      "title": "Engine decode reference finished",
+      "detail": "The decode reference for modders, covering how the game's engine works, its file formats and its limits, is finished. It is linked from the project page on GitHub."
+    },
+    {
+      "date": "2026-12-11",
+      "title": "Switching with Nobuyuki",
+      "detail": "Switching between officers with Nobuyuki in the party is now safe, and the other officers' own switch-in attacks still play."
+    },
     {
       "date": "2026-12-06",
       "title": "Graphics crash fix",
