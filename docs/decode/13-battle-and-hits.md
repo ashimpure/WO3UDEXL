@@ -238,7 +238,7 @@ Battle_OnKill_Rewards 0x1DDA30 runs for every KO (12 callers). A killer of 0xB4 
 | 4 | other | 3 |
 | 5 | other with +0xC set | 2 |
 
-It also updates the KO counters (team member +0x11C officers, capped at 100; +0x120 soldiers), the defeated-officer list and, in Gauntlet, the area danger level. A type above the stock bands falls into class 4.
+It also updates the KO counters (team member +0x11C officers, capped at 100; +0x120 soldiers), the defeated-officer list and, in Gauntlet, the area danger level. Each character's total KO count is team member +0x118 (u32, capped at 999,999), raised by 0x23EEE0, which Battle_OnKill_Rewards calls at 0x1DE202. Each new hundred calls the 1000-KO comment 0x19AE00 (see "The KO count and the 1000-KO comment" in [12-units-and-ai.md](12-units-and-ai.md)). A type above the stock bands falls into class 4.
 
 ## Drops
 
