@@ -166,6 +166,53 @@ Battle data +0x161266 holds one bit per unit type, 0xC2 bytes for ids 0..0x60F. 
 
 Suspend_CaptureBattle 0x1C5D00 copies battle data +0x1611F4..+0x161328, bitset included, into the suspend blob, so the bitset lands at GD+0xEB9D5..+0xEBA96. On a resumed battle, battle set-up 0x224800 calls 0x244780 (at 0x225888), which restores it from GD+0xEB6A0. The 0xC2 bytes are followed at once by the next field, so the blob has no room for more bits. The bitset is in no other save block.
 
+### Per-type event bitsets
+
+The object at battle data +0x160D48 holds three more per-type bitsets next to the speech-muted one. Each is 0xC2 bytes, so each covers unit types 0..0x60F. Stage scripts set them through the trigger action handler, which passes the object to a small helper per set. The helpers 0x245BF0, 0x245C30 and 0x245C70 start with the same six bytes (`mov eax,edx / cdq / and edx,7`), have one caller each and do no range check.
+
+| Set | Writer (script action, helper) | Readers, indexed by the defeated unit's type | A set bit means |
+|---|---|---|---|
+| battle data +0x161020 | action 460 (0x191D23 -> 0x245BF0) | 0x199CEE, 0x199DF8, 0x199FB6 in 0x199990; 0x19A2C4 in 0x19A0B0; 0x19A4AC in 0x19A3C0 | no category-6 line (0x199CEE, 0x199DF8) and no defeat announcement |
+| battle data +0x1610E2 | action 1300 (0x19290D -> 0x245C30) | 0x199D20 in 0x199990 (killer is a player) | no category-0 line |
+| battle data +0x1611A4 | action 470 (0x191D55 -> 0x245C70) | none: only the helper's own read-modify-write, the stage-init memsets and the suspend copies touch it | nothing read |
+
+The battle set-up routines 0x224560, 0x224800 and 0x456530 clear the sets with memsets. 0x224800 and 0x456530 also set byte +0x161086 to 0xC, so types 0x332 and 0x333 never get an announcement. Suspend_CaptureBattle 0x1C5D00 and the restore 0x244780 copy all four sets whole. In the stock stage packs, action 460 has 888 uses naming types 0..1546, action 1300 has 146 uses naming types 3..1461 (always on), action 590 (the speech-muted writer) has 15 uses, and action 470 has none.
+
+A type of 0x610 or more reads and writes the next set: byte (type >> 3) runs past the 0xC2 bytes, so a read of +0x161020 for type 0x89F lands on the +0x1610E2 bit of type 0x28F, and a read of +0x1610E2 lands in the +0x1611A4 set. A mod that adds unit types above 0x60F needs its own bits for these readers and writers.
+
+### The named-officer tests
+
+Two small functions decide whether a unit counts as a named officer. 0x235A60 takes an officer slot record (battle data +0x160 + i x 0x400, type at +0x30); 0x2286E0 takes an army record (0xBCAE10 + a x 0x110, leader type at +0x50). Both read the unit row of the type, record +0x04 (file field f0, the name id), and pass only when the name id is 0x60D or below (test at 0x235A91 / 0x228711, the same 11 bytes `mov eax,0x60D / cmp word [r8],ax / ja`) and the voice set from 0xB240 is 0xC4 or below (0x235A9C / 0x22871C). Name ids 0..0x60D are the officer names; 0x60E..0x76B are the names of non-officer rows. Nothing in either function indexes a table by the name id, so the 0x60D cap is a class test.
+
+0x235A60 has three callers:
+
+| Call | Function | On pass | On fail |
+|---|---|---|---|
+| 0x1D9FEB | 0x1D9E30, unit defeated | 0x19A5F0(defeated, killer); then, when the killer is player 1 or 2, the officer notice chain 0x1DC3A0 -> 0x1D3FE0 | no defeat event, no announcement |
+| 0x19A63F | 0x19A5F0, for the killer | 0x199990: categories 0 and 6 and the killer-named announcement | 0x2286E0(killer's army) -> 0x19A0B0 (announcement for a kill by the AI), else 0x19A3C0 (no killer) |
+| 0x1CF3DD | 0x1CF2E0 | score -1000 | score -2000 when army flag bit 1 is set, else 0. The score and a distance order the 0xB4-entry list at battle data +0x97160 (lower is kept first). **Unproven:** the role of that list; reading its users 0x1CF430 / 0x1D2FA0 / 0x1CFE70 would settle it |
+
+0x2286E0 has 14 calls in 13 functions; on fail each does nothing unless noted:
+
+| Call | Function | On pass |
+|---|---|---|
+| 0x19A67A | 0x19A5F0 | announcement for a kill by the AI (0x19A0B0), else 0x19A3C0 |
+| 0x199758 | 0x199720 (events 9 / 0xA) | builds the event record |
+| 0x19A713 | 0x19A6B0 (category 2 / 0xD, officer in danger) | event with the army's name, line action 0xC357 |
+| 0x19A9F1 | 0x19A9B0 (officer notice, variant not 0) | officer notice event |
+| 0x19B071 | 0x19AE00 (1000-KO comment) | the slot stays a candidate |
+| 0x19B500 | 0x19B4B0 (category 8, thanks) | event |
+| 0x1B628D | 0x1B6200 (per-officer update) | the rest of the function runs (categories 11 / 12); on fail it returns at once |
+| 0x1B6A44 | 0x1B6200 (helped-officer loop) | +0x94 timer |
+| 0x1B895E | 0x1B8840 (army changes side) | base reset to the base it stands on |
+| 0x1B9810 | 0x1B97A0 | result unused |
+| 0x1BB048 | 0x1BAC60 (per-slot officer update) | +0xD8 meet timer near a player |
+| 0x1C74AA | 0x1C7490 (region check) | army +0x40 added to the region list |
+| 0x1D4311 | 0x1D3FE0 (pick an army for a notice) | cost without the 10,000,000 penalty |
+| 0x0ECB56 | 0xECAE0 (trigger object) | army-list and distance checks against the players |
+
+A third copy of the name test sits in 0xB290 (test 0xB2C0, four callers). On the defeat path it runs only in Gauntlet, where it picks the defeated type as the category-6 speaker. More inline copies of the tests exist in 0x1903A0, 0x194C90, 0x1B9E80, 0x1C8AD0, 0x1C9BC0, 0x1DC6A0, 0x1DDA30, 0x2C9310, 0x243020, 0x2616F0 and 0x26B2F0. **Unproven:** what each of those does with the result; they were not read.
+
 ### The battle speech queue
 
 Spoken lines in battle (the speech box with a face, a name and a subtitle) go through a two-entry queue in the battle message manager, the object whose pointer is at 0xBC2CB0. The queue starts at manager +0x121C8 and is built by 0x19E220: +0 is the current index (0 or 1), followed by 2 entries of 0x23C bytes. After them, +0x47C..+0x4A4 is a separate slot-voice block (built by 0x19E350, keyed by roster index below 0xB4) that holds no unit type.

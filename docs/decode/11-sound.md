@@ -93,6 +93,18 @@ Battle speech (a face, a name and a subtitle in the speech box) plays its voice 
 
 The SW3 officer-select voice is a BRSAR menu sound, `SEQ_SE_MEN_SV<voice set>` in Sengoku3_sound.brsar (38 Japanese sounds at index 106..143 and 38 `_us` sounds at 147..184, each an 8-byte RSEQ label in file 410). On confirming a character, FUN_80191ce8 and FUN_801954c4 play id = character + 0x6A, except character 0x27 (Takamaru), who plays 0x8F (143, `SEQ_SE_MEN_SV100`). FUN_8013fd40 uses the same language flag: when it is not 1, ids 0x69..0x90 get + 0x29 (the `_us` sound) and action voices 600..0x8AA get + 0x653. For Takamaru, SV100 is wave 39 of BANK_SE_MENU (2.688 s) and SV100_us wave 39 of BANK_SE_MENU_us (4.284 s). SV100_us is sample-identical to LINKDATA5 clip 15755 (voice id 7240 + 0x2143), and SV100 is clip 7240 with 0.20 s cut from the start and the end trimmed. The line is "If you have the warrior's spirit, prove it to me now!".
 
+**Officer Select voice in WO3U.** A byte scan of every direct call to the stream-voice functions finds no indirect caller, and only one character-select screen plays a voice: Officer Select (CCharaselWindow, vtable 0xACD218). Its DECIDE handler 0x344240 (only caller 0x343A84) writes the picked id to window +0x997C, stops both voice players (0x49DF80 for players 0 and 1), then builds the line id at 0x34443C as base + section, with base 0x64CC, or 0x8246 for sections 0x88..0x90. The call at 0x34444D goes to 0x49DDC0(manager, id, 0.0, 0.0), which takes the first free of the two players (the busy test at 0x49DDF8 compares the player's id with 0x84C9), calls Voice_Play 0x49E1D0 and on success starts the line through 0x49DEF0. The select line carries no subtitle. Officer Select is reached from Free Mode Battle Preparations item 1, the new-run Officer Select in Gauntlet and Story camp mode 7 (0x457E30), where item 1 is disabled in every Story briefing type. The Story camp's own officer selection (camp START menu item 3, CBriCharaSelWinSubMenu / CBriBushouSelWin) and the Gallery officer list call no voice function, so they are silent for every officer. The other direct callers of 0x49DDC0 are the Duel change (0x31B5C6) and the sound test / Gallery voice pages (0x3A759F); 0x49E460 serves stage clear, results and the battle speech box, and 0x49E630 the Battle Preparations greeting and four event-script commands.
+
+**Character-select voice in Samurai Warriors 4 DX** (SW4 DX PC exe and data). The character grid, CUICharaMatrixMenuCtrl, plays the select voice in its vtable slot 3 handler: for character c up to 0x36 the voice id is u16 [table + c x 0x18 + 0x1D08] + 0x2F59, sent to the VOICE.BIN request function; ids below 0x30BB are VOICE.BIN clip indices. The table is LINKDATA_1ST file 1603 (9,188 bytes). From +0x1D08 it holds 55 rows of 12 u16 values, one row per SW4 character id:
+
+| Row element | Use |
+|---|---|
+| [0] | the plain select voice |
+| [1]..[9] | a partner variant, used for the k-th relation that matches the partner when the screen has a partner context |
+| [10], [11] | two special modes |
+
+Row 46 (Nobuyuki Sanada) holds 0x112..0x117 and 0x118 / 0x119, which are clips 12395..12402; his plain select voice is clip 12395, a mono 48 kHz KOVS of 29,167 bytes. The text archive LANG_ENG entry 68 names clip 12397 as a story line ("Ina, let us go forth together."), which confirms the row. No text row names 12395, so the select voice has no subtitle.
+
 ## Streams
 
 ### Music: bgm\BGMLink.g1l
