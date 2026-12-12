@@ -31,6 +31,27 @@ The pack starts with u32 7, then 7 pairs of (u32 offset, u32 length). The text f
 
 All 188 stock story packs have the same sizes for sections 0-4.
 
+### Sections 0 and 1: sides and officer placements
+
+`Scn_LoadLayout` 0x237E40 copies section 0 (3 side entries of 0x20 bytes) to BD+0x98510 and the 120 placements of 0x84 bytes to BD+0x98570 + n x 0x8C (0x237EE0..0x23805B). `Battle_SetupScenarioMap` reads them back at 0x223B2E..0x223B69.
+
+| Battle offset | File offset | Field |
+|---|---|---|
+| +0x00 | +0x00 | name code, set at load |
+| +0x04 | +0x04 | army; -1 = empty placement |
+| +0x08 / +0x0C | same | soldier band / model variant (dwords 2 and 3 in [12-units-and-ai.md](12-units-and-ai.md)) |
+| +0x10 | same | spawn AI kind, clamped to 0..8 |
+| +0x14 | same | not on the field at start (slot +0x60 bit 0) |
+| +0x18 | same | respawn mode |
+| +0x1C | same | set drop item |
+| +0x20 / +0x24 | same | x, z divided by 100 |
+| +0x28 | same | facing in 45-degree steps |
+| +0x2C | same | alternate unit, used when the officer's character is in a player's team |
+| +0x30 | +0x80 | |
+| +0x34..+0x83 | +0x30..+0x7F | 10 {unit, class} pairs, -1 ends the list; pair 0 is the officer |
+
+A side entry holds +0 the army id, then +4 / +8 / +0xC = hostile to army 0 / 1 / 2. 0x221C10 turns those into the army record's hostility bits at +0xC (0x221D6A..0x221DCA). Army records start at 0xBCAA60, 0x138 bytes each: +4 is the colour index (0 for the player's army, written near 0x21DEB0 from team +0x5AC; 1 and 2 for the others) and +0xC the hostility bits.
+
 ### Section 4: victory and defeat conditions
 
 `Battle_SetupScenarioMap` reads section 4 with an inline pack getter (0x223FBB..0x223FC3) and passes it at 0x22400E to `CondInfo_Load` 0x244B40, together with section 0 of file 0x3270. `CondInfo_Load` fills the info-map condition block at BD+0x160D48. Section 4 is its own pack: u32 count 2, then sub-pack 0 (2 x u32: the string index of the victory line and of the defeat line) and sub-pack 1 (12 records of 4 x s32). Records 0-5 are victory targets and 6-11 defeat targets; the first s32 is the kind: below 0 empty, 0 officer slot, 1 side leader, 2 grid cell x, z. Every stock pack read (208) starts section 4 with 2, 20, 8, 28, 192.
@@ -197,6 +218,12 @@ Opcodes 1450 (12 bytes), 2060, 2140, 2160, 3002, 3008 and 3030 do nothing. For e
 
 Some "flag only" actions have known readers. Actions 1040 (TM+0x12773) and 1490 (TM+0x12776) set trigger-manager switches that hold back game-made triggers: `Trig_Run` reads 1040 for game-made triggers (bit 30), and 0x1BC100 reads 1490 and replaces game-made trigger 5999 with a call to 0x1BC010(mode, 4); 0x1BC100 and `Battle_OnKill_Rewards` clear 1040 when they queue game-made triggers 5999 / 7000. Action 460 (BD+0x161020 bits) feeds the automatic announcements (0x199990). Action 1180 (handler 0x190640) writes byte FX +0xDE80, which no other instruction addresses, and no stock trigger uses it.
 
+Action 220 runs in 0x189D20. Its record holds +4 slot, +8 order kind, +0xC parameter, +0x10 / +0x14 a target-slot flag and the slot (0x78 = the player, resolved to team +0x5B0), +0x18 / +0x1C region, and +0x20 / +0x24 / +0x28 grid x, z. Kinds 0..8 go to order bank n + 0x14, and 0xF0990 applies them as AI +0x78 = kind and +0x6C = target slot (the kinds are listed under Orders in [12-units-and-ai.md](12-units-and-ai.md)). Kind 9 goes to a second bank n + 0x78 as a tactic, with parameter 3, 5, 7, 13, 15, 18 or 19; its consumer is not traced. In scenario 338, trigger 2 gives slots 2, 3 and 4 `220 kind 9 param 7 target slot 0`, and in play those three officers stay next to the player, so parameter 7 probably means guard or follow.
+
+Action 250 is 12 bytes: 0x18A810 reads the slot at +4 and the new army at +8. Scenarios use it to bring officers into the player's army; scenario 151 moves five rescued officers into army 0 this way.
+
+Action 280 (0x188D00) writes only placement record n: +0 at 0x188D4F and +0x34 at 0x188D5A, with no bound on n. Its only caller is case 0x118 of `Trig_MakeAction` 0x1915F0. It does not touch the officer slot, unit records or roster, so a recast reaches the field only when the officer is deployed again through 0x1B8A20 -> 0x1D9600, which rewrites unit record +0x30 from placement +0x34.
+
 ### Game-made triggers
 
 The engine builds some triggers at run time from the same vocabulary. `ScnTrig_MakeOfficerNotice` (0x19A9B0) allocates a trigger with header word 0x400000A0 (bit 30 = game-made), an AND group holding condition 10000, and actions 30 (map ping) and 50000 (text message). This is how notices such as "officer X has appeared" are made.
@@ -327,7 +354,7 @@ The camp tables are XL tables loaded on first use:
 | Timer and scenario variable index | below 16 | actions 90-130, 510, 1360 write past their arrays |
 | Officer slot in actions | up to 0x8F | action 480 writes through a null record |
 | Army | below 3 | actions 250, 310, 390, 1380 write past the army records |
-| Scenario slot | below 120 | actions 430, 440, 560 overwrite the map-event links at BD+0x9C710 |
+| Scenario slot | below 120 | actions 280, 430, 440, 560 overwrite the map-event links at BD+0x9C710 |
 | Base | below 24 | action 50 reads past the base records |
 | Area group | below 5 | action 330 |
 | Dialogue line index | below 300 | no voice id |

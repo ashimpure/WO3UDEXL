@@ -187,6 +187,39 @@ Spawn_ResourcesReady (0x5BAC0) decides whether a unit can spawn this frame. It n
 
 Model_CacheBonePoints (0xB4460) reads a bone count byte per piece id from hub +0x49B54 and fills a 16-slot array on the model (+0x2D0 / +0x3D0). A piece or weapon row with a count above 16 writes past the model on the heap.
 
+### Officer resource sets
+
+Every officer on the field gets its model, costume, motion pack and weapon through an entry in the world's resource-set ring (see [02-archives-and-files.md](02-archives-and-files.md)): entry i at S + 0x5491C + i x 0x1D0, count S + 0x54904, where S = [world] + 0x10 and world = [0xBC2BA8], or [0xBC2BA0] when that is 0.
+
+0x9E950 picks the request builder by its 7th argument (0x9EA15): above 4 it calls PlayableModelReq_Add 0x4F830, 4 or below 0x50130. Both AI callers pass -1: the preload 0x1C9BC0 (officer-slot loop, call at 0x1CA050 with the type from unit record +0x30, r8 = record +0x18 and a costume of 0xB or below in r9) and unit-record creation 0x1D9600 (call at 0x1D98DA; -1 except Gauntlet slot 2). So every AI officer requests its set through 0x4F830.
+
+0x4F830 fills a 0x1D0-byte request, whose fields the entry keeps:
+
+| Offset | Field | Value for an AI officer |
+|---|---|---|
+| +0x1B0 | model | unit row +0xA (0x4F967) |
+| +0x1B4 | costume | row +0x2C through 0x1A5C0 (below 0x19), at 0x4FA27 |
+| +0x1B8 | weapon row the set loader preloads | row +0x2A, clamped (0x4FA5A..0x4FA8E), then replaced from a per-model table (+0x244 + model x 4) when the model is 0x95 or below (0x4FAEE..0x4FB33). Player slots take the slot's equipped weapon instead (0x4F9CA) |
+| +0x1BC | moveset | row +0xC (0x4F97D) |
+| +0x1C0 | weapon row | 0x1A440: row +0x2A, up to 0x578 (0x4FC09 / 0x4FDD4) |
+| +0x1C4 | voice set | row +8 |
+
+In Gauntlet (mode bit 32) only types 0x7C2..0x7CD are filtered (0x4F878). Flag bit 9 is cleared for NPC sets (0x4FB3E) and set for players (0x4FA00 / 0x4FD0F). The Duel test is at 0x4FDF0. The key (0x4FF0F..0x4FF87) is the bit-9 flag + model x 2 + costume x 0x1E4 + weapon x 0x3128 + moveset x 0x10D03E8. The insert (0x4FF8D..0x50108) looks for the key at S + 0x54920 + i x 0x1D0 and makes a new entry when none matches, then adds (type, word) to the entry's unit list (+0x10, count +0x1A0, at most 0x32). Officers with equal keys share one entry. In stock data every entry has +0x1B8 == +0x1C0.
+
+The per-set loader 0x51B00 works from the entry fields only: model and costume from +0x1B0 / +0x1B4 (0x55A60 / 0x55DC0), the motion pack from +0x1BC through 0x54DC0(set, m, 0), which fills motion slot m + 0xFF, and the weapon through 0x5B410(S, +0x1B8, -1). Player sets call 0x5B410(S, +0x1B8, +0x1B0). Entry +0 holds the flags: bit 0 ready, bits 3 / 4 / 5 model / motion / weapon loaded (0x39 when all are in).
+
+Entry +0xC is a streaming priority. 0x59D50 rewrites it for every entry on each pass: outside Duel it is the value 0x59610 computes from the units in the entry's list; 6 is set only on the Duel path. The scheduler 0x588B0 loads entries with (flags & 3) == 0 and a priority above 4 or a distance under its threshold, and its second loop evicts a loaded entry with a priority below 5 that is farther than a second threshold. A non-Duel AI entry at 3 is normal. In stock battles a distant AI officer swaps between its own model and the stand-in a few times per battle as its entry is evicted and reloaded, and its weapon models leave the loaded list while the stand-in is up.
+
+CreateUnitActor 0x39D60 builds a stand-in on every branch when the set is not loaded (0x39F47 false; actor +0x32C bit 8): players at 0x39F97, kinds below 5 at 0x3A00B, AI officers through 0x38C50 at 0x3A018 and 0x3CA50 at 0x3A020. With the set loaded, the AI officer branch (0x3A018..0x3A323) takes the model from row +0xA and the costume from 0x1A5C0 (0x39270 at 0x3A284), the moveset from row +0xC (0x39310 at 0x3A29F, which adds 0xFF at 0x3933C to reach the same motion slot; the player path passes 1 and skips the add), and the weapon from 0x1A350 (row +0x2A, clamped to 0x578) followed by 0x39460 at 0x3A30F. Stats come from 0x38C50 (row +0x1A / +0x1E / +0x20 / +0x22) and from the spawn's stat routine 0x1CEA00 (row +0x16 / +0xE / +0x12, called at 0x1D186E). An AI officer's weapon is its unit row's +0x2A, and the set loader preloads the row in +0x1B8: if the two differ, the weapon's models are never requested.
+
+### Weapon parts
+
+0x39460(weapon actor, row, type) builds one part per entry of the row's part list (S + 0x15DA4 + row x 0xE: 7 s16, -1 ends). A part holds +0x10 the model entry, +0x40 the resource, +0x48 the part id, +0x108 the owning unit, +0x114 the row, +0x120 the type and +0x124 the slot. +0x40 comes only from the set's loaded-model list [S + 0x678] (count S + 0x670, 0x396E4..0x39733), keyed by the model id 0x8C6B0(S + 0x4A524, part, type). 0x8C6B0 uses a per-type table only for a type below 0xFF that is below 0x88 or in 0xE6..0xEE; for anything else, -1 included, it is the direct index S + 0x4A524 + part x 4 (0x8C713..0x8C722). 0x8C350 (called at 0x39733) binds the part.
+
+The weapon preload 0x5B410(S, row, type) reads the same part list (0x5B43D), loads the pack that 0x5C110(row) names, and registers pack entry 2n as the model of part n and entry 2n + 1 as its textures (the pair loop that ends at 0x5B932, through 0x57540). Loaded weapon models are refcounted in S + 0x6BCD0 (model, ref) and their second ids in S + 0x6C0D0, so a model two officers share is loaded once. Stock examples: row 430 lists parts 0x220 and 0x221 (models 407 and 408), row 462 lists 0x247 (model 446), and row 0 lists part 0 (model 0).
+
+Weapon trails attach through 0x1B310, which hangs the effect node on model entry + 0x1D0 and sets entry +0x57C |= 0x10000. The trail path in 0x3EC70 (call at 0x3F312) checks only part +0x10 != 0, while the other effect-attach sites test the entry, +0x57C bit 0, +0x1E8 and +0x57C bit 1. A part whose model was never loaded keeps an unbound instance (+8, +0x10 and +0x18 all 0; entry +0x1E8 = 0), and the trail's first evaluation faults in the bone-matrix lookup 0xE8510 at 0xE8539 (`[rax+0x40]` with rax = 0). The bone number makes no difference, because the model data is read before the bone. Stock never builds a part without its model.
+
 ## Skinning
 
 ### Bone matrices
@@ -257,6 +290,7 @@ The NUNS cloth solver reads a per-LOD skip mask (+0x14) so it only writes the bo
 | Unit model manager slots | 16 / 20 / 8 by kind | 0xAEF6C | NULL write, crash |
 | Extra model list (ids 314-394, 2570 up) | 50 | 0xAEF25 | NULL write, crash |
 | Bone points per piece | 16 | 0xB4460 | heap overwrite |
+| Weapon part model | must be loaded before the part is built | 0x39460; trail attach 0x3F312 | trail faults at 0xE8539 |
 | Shader registry | 255 | | handle wraps |
 | Shader slot index + base | 0..511 | | heap write, wild call |
 

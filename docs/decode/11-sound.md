@@ -89,6 +89,10 @@ Voice_Play 0x49E1D0(manager, player 0 or 1, voice id) refuses a player above 1 a
 
 Battle speech (a face, a name and a subtitle in the speech box) plays its voice through a two-entry queue in the battle message manager; the voice is keyed by the line id alone and skipped for line ids above 0x84C9 (0x19DFE9). The line id for a unit comes from its voice set, unit table row +8, and only voice sets 0..0x91, 0xA7..0xB3 and 0xB4..0xC4 give a line. See "The battle speech queue" in [12-units-and-ai.md](12-units-and-ai.md).
 
+**Battle voices in Samurai Warriors 3** (SW3 Wii data and decompile). An SW3 battle line carries its voice id in its text: each string ends in SJIS 0x81 0x97 followed by a decimal id, and FUN_800edb70 cuts the string there and runs atoi on the rest. FUN_8013fd7c picks the clip: when the voice-language flag (r13-0x45D4, from options +0x1FF) is 1 the clip is the id itself, otherwise id + 0x2143; ids must be below 0x4287. The clip table at main.dol 0x805C1A00 has 0x4287 (17,031) entries of {u32 offset, u32 size, u32 padded size} into LINKDATA5, at file offset 0x800 + offset. Clips are DSP-ADPCM, 32,000 Hz, mono. The raw id is the Japanese clip and id + 0x2143 the English one, as the select voices below show.
+
+The SW3 officer-select voice is a BRSAR menu sound, `SEQ_SE_MEN_SV<voice set>` in Sengoku3_sound.brsar (38 Japanese sounds at index 106..143 and 38 `_us` sounds at 147..184, each an 8-byte RSEQ label in file 410). On confirming a character, FUN_80191ce8 and FUN_801954c4 play id = character + 0x6A, except character 0x27 (Takamaru), who plays 0x8F (143, `SEQ_SE_MEN_SV100`). FUN_8013fd40 uses the same language flag: when it is not 1, ids 0x69..0x90 get + 0x29 (the `_us` sound) and action voices 600..0x8AA get + 0x653. For Takamaru, SV100 is wave 39 of BANK_SE_MENU (2.688 s) and SV100_us wave 39 of BANK_SE_MENU_us (4.284 s). SV100_us is sample-identical to LINKDATA5 clip 15755 (voice id 7240 + 0x2143), and SV100 is clip 7240 with 0.20 s cut from the start and the end trimmed. The line is "If you have the warrior's spirit, prove it to me now!".
+
 ## Streams
 
 ### Music: bgm\BGMLink.g1l

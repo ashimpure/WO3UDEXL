@@ -199,6 +199,77 @@ The line lookup 0x2E74B0 refuses a category of 0xD or more (0x2E74D6) and caps t
 
 Line -1 gives a speech box with a face, a name and no text: 0x26BDB0 refuses ids above 0x84C9 and returns the static empty string at 0xAC03B8, and the consumer plays no voice for a line above 0x84C9. A mod that lets a new unit type past the muted-bit tests has to give it a voice set inside the accepted bands and its own lines, or every 50007 line for it shows an empty box. A mod that widens only the 1000-KO pick tests (0x19B082 / 0x19B0E1) lets a new type be picked and then dropped by the unchanged test at 0x18C43E, so no comment shows, where stock would have picked the nearest stock officer.
 
+### Battle line categories
+
+The line lookup 0x2E74B0 has exactly three callers (a scan of every `E8 rel32` in the image):
+
+| Call site | Function | Arguments | Purpose |
+|---|---|---|---|
+| 0x18C4E2 | TrigA50007_UnitDialogue 0x18C3F0 (its only caller is the action dispatcher 0x1931E0) | category = record +4, speaker = record +0xC, listener = record +0x10 | the line of every speech box, all categories |
+| 0x199D5C | 0x199990, the officer-defeated announcement (reached from 0x19A5F0) | category 0, the killer's type, listener -1 | repeat check only: the result goes to 0x1C89F0, which tells whether this player had the same line within a time window and so whether category 0 is posted |
+| 0x199E2D | 0x199990, Gauntlet branch (mode bit 32, killer not a player) | category 0, the killer's type, listener -1 | the same repeat check for a partner's kill |
+
+0x2E9200 (face) and 0x26BC90 (emotion) read the queued line on the consumer side and do not call the lookup. Every category reaches 0x2E74B0 through an action-50007 record (+4 category, +8 side flag, +0xC speaker, +0x10 listener) that a producer builds inside an event and posts. No producer calls 0x2E74B0 or 0x18C3F0 directly.
+
+TrigA50007 skips the muted test for a speaker equal to the team's leader field (team +0x5BC or +0x1F24, tests 0x18C419 / 0x18C422) and for 0x7C4..0x7CD (`lea eax,[r8-0x7C4] ; cmp eax,9` at 0x18C42B). Inside the lookup, 0x2E74F9 calls 0x2432B0(team, type). For 0x7C4 + i it returns the section in the player's character slot i, team + i x 0xF0 + 0xF8, or +0xFC when that value is 0x91..0x95 (0x2432EF..0x24333F). A team-member speaker therefore gets the lines of the character being played.
+
+| Category | Producer | Event | Speaker in the record |
+|---|---|---|---|
+| 0 | 0x199990 | a player defeats an officer. The killer's type must be team +0x5BC / +0x1F24 (0x199C7C..0x199C9C), the defeated type's bits at battle data +0x1610E2 (0x199D20, action 1300) and +0x161020 (action 460) must be clear, and the repeat check must pass (0x199D65) | the killer's type |
+| 1 | 0x19AE00 | the player's KO total crosses a multiple of 1000 and no named ally is in range (below); not Gauntlet | 0x7C4 + team +0x5A0, the active character (0x19B405..0x19B417: +4 = 1, +8 = 0, +0x10 = -1) |
+| 2 | 0x1B7030 -> 0x19A6B0(officer, 2) | an allied officer's health reaches danger | that officer |
+| 3 | 0x19B780 | an enemy officer meets a player who plays his own character | the enemy (the player is the listener) |
+| 4 | 0x19AE00 | the same 1000-KO step, with the nearest named ally in range commenting (0x19B2E9..0x19B379) | the ally's type, or 0x7C4 / 0x7C9 + index when that slot is a player's |
+| 5, 9, 10 | 0x19B780 | an enemy officer meets or challenges the player, and the reply | the enemy for 5 and 9; not traced for 10 |
+| 6 | 0x199990; Battle_OnKill_Rewards 0x1DDA30 -> 0x19BAA0 | the defeated officer's last line | the defeated officer |
+| 7 | 0x19AE00 (0x19B42A), Gauntlet | a 100-KO step: a random partner praises the player | the partner, 0x7C4 + i |
+| 8 | 0x1B6200 -> 0x19B4B0 | an officer the player helped thanks him | that officer |
+| 11, 12 | 0x1B6200 (0x1B66DA) | an enemy officer below 51 % health near the player | the enemy |
+
+The player speaks only in categories 0 and 1, and in Gauntlet's random pick (0x19B392..0x19B3EA posts category 1 when the pick is the active character, else 4). Category 7 also appears outside Gauntlet: a live trace at 0x18C4E7 in a Free Mode story battle (scenario 338, mode bit 32 clear) caught two category-7 lines from allied officers (types 122 and 127, "Good work!" and "Good work.") with listener 0x7C4. Their producer is not traced.
+
+### The KO count and the 1000-KO comment
+
+Player side p's record is team + p x 0x1968. Character slot i sits at + i x 0xF0, with the section at +0xF8 and the KO count, a u32, at +0x118. 0x23EEE0(side, index) runs once per KO credited to a player (called from Battle_OnKill_Rewards at 0x1DE202):
+
+1. total = the sum of +0x118 over slots 0..2 (0..4 in Gauntlet), 0x23EF06..0x23EF45;
+2. it raises one slot's count, capped at 999,999 (0x23EF6C..0x23EF91);
+3. when (total + 1) / 100 differs from total / 100, it calls 0x19AE00(side, the new multiple of 100) at 0x23F075. This is the only call of 0x19AE00.
+
+0x19AE00 runs the ally search only when its argument is a multiple of 1000 (0x19AF54) and then posts category 1 or 4. It assumes the game thread and a spawned player. It reads team +0x5B8 (the player's roster id), looks the actor up through 0x33650 and calls `[rdx+0xF8]` on the result with no null test (0x19AE80..0x19AED2), so it faults when called before the player's actor exists, for example at Battle_Setup. It allocates the event from [0xBC2CB0] +0x126F8 (vtable +0x28, 0x19B1FF) and links it into the list at [0xBC2CB0] +0x20 (0x188EC0, called at 0x19B47D), with no lock on either.
+
+Checked in game (Free Mode, scenario 129, which has no named officer in the player's army): with the active slot's +0x118 set so that the total was 999, the next KO posted category 1, speaker 0x7C4 (1988), listener -1. For a section-107 player the line was 0x1B2C (107 x 0x41 + 1, voice set 107), its voice played, and queue entry 0 went from state 2 to 3 to 0 in about 4.3 seconds.
+
+### Which allies count for the 1000-KO comment
+
+The loop at 0x19B020 in 0x19AE00 runs k = 0..99 over officer slots 0xBCAE10 + k x 0x110. Slots 100..143 are never looked at. A slot counts only when every test passes:
+
+| Test | Site | Condition |
+|---|---|---|
+| 1 | 0x19B035 | army +0x48 below 3 |
+| 2 | 0x19B042 | (+0x60 & 7) == 0. Bit 0 is "not on the field yet" (placement +0x14); bits 1 and 2 appear to mean gone |
+| 3 | 0x19B04D | +0x64 bit 4 clear, the player-slot bit (a player's slot reads 0x811, other slots 0x801) |
+| 4 | 0x19B05D | army record +4 ([0xBCAA64 + army x 0x138]) == 0: the player's own army only. Allied third armies never count |
+| 5 | 0x19B071 | 0x2286E0(slot) true: unit row u16 +0 at most 0x60D and 0xB240(type) at most 0xC4 |
+| 6 | 0x19B082 / 0x19B0E1 | type +0x50 at most 0x95 (0x96..0x60D skip later, higher types at once) |
+| 7 | 0x19B0A9 | the type's bit in the speech-muted bitset is clear |
+| 8 | 0x19B0E9 / 0x19B0EE | xz distance to the player's actor at most 2000.0 (float at 0xAE0774) and below the best so far (which starts at 3001.0, 0xAE078C). The nearest slot wins |
+
+A hit gives category 4 (speaker chosen at 0x19B2CE..0x19B379). No hit (the best slot stays 0x90) gives category 1 (0x19B3EF..0x19B41E). The Gauntlet branch is at 0x19B381.
+
+The player's own team never counts. 0x1B8A20 builds the player's placement (unit 0x7C2 / 0x7C3) into one officer slot and adds the team members to it as unit records of type 0x7C4 + i, so they are not officer slots, and the player's slot fails tests 3 and 6. The team matters in one way. In Story and Free (setup mode 1 or below; 0x238D59..0x238DFC in 0x238CB0), every army-0 placement with a unit of 0x95 or below whose character is in a player's team (0x242710 compares the three team sections at +0xF8) is recast to its alternate unit, placement +0x2C. In scenario 338 the alternates are 492, 972 and 1418, all above 0x95, so the recast officers then fail test 6.
+
+Story allies often walk to the player, so category 1 is rare in story battles. Of the 178 stock story and side scenarios, 85 give an army-0 named officer an action-220 order whose target is slot 0, slot 1 or 0x78 (the player), and 106 have a named ally within 2,000 units of the player's start. Scenario 129 "Speed is of the Essence" has only the two player placements in army 0 and no action 250 or 280. In scenario 338, slots 2, 3 and 4 (Zuo Ci, Benkei, Ryu Hayabusa) close in from about 2,000 to 340..450 units while the player stands still.
+
+### Slot flag 0x200: has met the player
+
+0x1B6200 is the per-slot officer and player proximity pass, and also the producer of categories 8, 11 and 12. It runs for a slot only when (+0x60 & 0xF) == 0, +0x64 bit 4 is clear and bit 0 is set, and 0x2286E0 passes. At 0x1B6308 it skips a slot whose +0x60 already has 0x200, so the block runs once per slot. Otherwise:
+
+- a hostile slot (the player's army bit in army record +0xC) tests each player with 0xEBE20(AI record, player slot), sets +0x60 |= 0x200 at 0x1B635F and runs the encounter speech 0x19B780 (categories 3, 5, 9);
+- an allied slot, only when +0xB8 is 0, tests each player with 0xEBFB0(AI record, player slot) and sets +0x60 |= 0x200 at 0x1B65AF. 0xEBFB0 needs both AI records active (+0x90 bit 0) and in the same or a connected region (region links at battle data +0x9E020), then 0xEBD50 and an xz distance test.
+
+These are the only two `or [..+0x60],0x200` sites in .text. Actions 550 and 1270 set 0x80200 separately. So 0x200 is set once an officer is already near the player. It records the meeting; what makes allies follow is their AI kind and action-220 orders (Orders, below).
+
 ### The post-battle ally list (team +0x1518)
 
 0x1C0270 (only caller 0x1C0920) runs once per battle under a mode test. For every slot of the side-0 ally group whose type is named (below 0x96, test 0x1C03B3) and whose flags & 7 is 0, it appends the type to the 20-entry list at team +0x1518 (store 0x1C03D8). A twin list at team +0x1568 is written by 0x21E9B0 (store 0x21EC6A). The resets are 0x239FC0 and 0x23A710; the copy 0x23BBE0 / 0x23AC30 covers +0x1568..+0x15B4 only.
@@ -231,6 +302,8 @@ The roster is 180 rows of 0x1C at battle data +0x97160 (side at +0x97164), index
 Officer slots: 144 (0x90) records of 0x110 at RVA 0xBCAE10, built by StaticInit_SpawnRecords 0x9BF0. Battle_Setup 0x224800 fills all 144 from the stage data (stage +0xED87C + i x 0x6C). Each slot's member list (+0xF8, count +0x104, capacity +0x100) holds at most 10 unit-record ids, terminated by 0x25C. Scenario section 1 has exactly 120 placements of 0x84 bytes (Scn_LoadLayout 0x237E40); slots 120..143 are the 24 bases (Scn_InitBases 0x21FDF0). Every read of a slot goes through an inlined check `slot < 0x90 ? &table[slot] : (T*)field_offset`, so an index of 0x90 or more faults near address 0 instead of running past the table. The value 0x90 means "no slot". Slot +0x74 is the officer's effective level: the base level +0x70 comes from scenario unit byte +0x65 (ScnUnit_LoadRecord 0x228451), and Base_TickLevel (0x1B7E5A) adds or removes timed modifiers. Officer flag bit 14 is set by the hit handler (0xC8640, at 0xC87DC) when the officer is hit by the other side.
 
 Unit records: 604 records of 0x400 at battle data +0x160. +0 position, +0x2C squad kind, +0x50 officer slot, +0x54 current region, +0x60 flags. The squad kind indexes a static 37 x 0x180 table (0x243660) without a bound, so stage data must keep kind below 37.
+
+Unit record +0x30 is the unit type. Its only store is 0x1D97A5 in 0x1D9600 (record j at battle data +0x160 + j x 0x400). 0x1B8A20 passes the placement's unit list (placement +0x34, see [15-scripts-and-events.md](15-scripts-and-events.md)) to 0x1D9600: pair 0, the officer, at 0x1B8E09, and the escorts at 0x1B8FF8 / 0x1B90D5. The type is clamped to 0x89D twice (0x1D970C, 0x1D9783) and comes from the placement, never from the slot; slot +0x50 is set from the first record's +0x30 (cap at 0x1B91C8). 0x1D1290 writes roster +0x10 at 0x1D14D9 and sets roster +0x18 to 0xFF for officers (0x1D13BC, stored at 0x1D14E8; only Gauntlet slot 2 takes placement +0x1C instead, 0x1D1471..0x1D1486), so CreateUnitActor 0x39D60 takes its officer branch (`cmp byte [rsp+0xa8],4 ; ja` at 0x39FEB).
 
 The real per-unit-type list for a battle is at battle data +0x16BF50 (capacity +0x16BF58 = 0x89E, count +0x16BF5C, inline storage +0x16BF68 of 0x89E x 4 bytes). 0x224070 sets it up and Battle_CollectModelKeys 0x21E100 fills it during Battle_Setup; 0x2263B0 and 0x226580 read it. The neighbouring array at battle data +0x16E1E8 (0x89E records of 0x10, CMission vtable) is only constructed and destroyed by iterators; no code indexes it by unit id.
 
@@ -332,6 +405,19 @@ BT_AssignUnitTrees 0x1080B0 reads the unit type's +0x27 byte and stores the four
 Orders sit in command records at AI manager +0x5B5D0 (order at +0x18). The accept routine at 0xF0990 allows values up to 0x19. AI_SetGroupState 0xEB490 maps state 0x14 to 0x1A, and the setter table entry for 0x1A is empty, so order 0x14 calls address 0 (0xECCD0 / 0xEE110). Stage and event scripts must never issue AI order 0x14.
 
 Order targets 0x78..0x8F name bases 0..23. Squad_MarchCheck 0x114130 re-plans a squad farther than 3,000 units from a base goal, and for other goals farther than 8,000 units.
+
+The spawn AI kind is placement +0x10, clamped to 0..8, stored at AI officer record [0xBC2BC0] + n x 0xB0 + 0x78 by 0x1B8A20. Kinds 3 and 4 also call 0xEB7C0, which sets the home point (+0x10..+0x1C, region +0x9C) to the spawn point. The per-frame dispatcher 0xEF4E0 calls the handler table at 0xA5C820 indexed by +0x78. Action 220 rewrites +0x78 and the target slot +0x6C later (see [15-scripts-and-events.md](15-scripts-and-events.md)).
+
+| Kind | Handler | Behaviour |
+|---|---|---|
+| 0 | 0xEAF20 | |
+| 1 | 0xEF9F0 | goes to its target officer's region (+0x6C), else its target region (+0x98), else the nearest key officer of a hostile army |
+| 2 | 0xF0080 | |
+| 3 | 0xF0210 | follows +0x6C while that officer is set and alive, else state 5 (to the target region or home) |
+| 4 | 0xF0370 | state 5 |
+| 5 | 0xF0440 | |
+| 6 | 0xF04A0 | |
+| 7, 8 | 0xED6C0 | |
 
 ## Spatial grids
 
@@ -473,6 +559,7 @@ Other pools shared by all units:
 - **Settled:** AI file 14128 bytes +0x662..+0x677 have no reader: only the loader's moves at 0x14E8DE / 0x14E8EA touch them, and a 120-second battle read watch on +0x662 / +0x664 / +0x668 / +0x670 saw none. Unit table +0x1C / +0x24 are written only by their loaders and copiers; a 60-second read watch on rows 48 and 101 saw none.
 - **Settled:** stock never loads AI file 14126 (0x372E). The only computed path, 0x45FB60, picks 0x3723 + min(v, 3) in Gauntlet (Mode_Get 0x1BBC30 bit 32) or 0x371D + v otherwise (0x45FC42..0x45FC83), with v = the u16 at game data +0x40CC2. It parses the file as 60 records of 0x54 bytes at object +0x18 (0x45D970) and then file 0x3716 fills object +0x14E0; its callers are 0x45639A (scene init 0x4560A0, scene ids above 0x31) and 0x45CEFF (reload). The only writer of v is 0x41785D, for values up to 5 (0x417858); a new game zeroes it (0x247000) and a save load copies it (0x425712). So the highest id is 0x3722 or 0x3726, and 0x372E would need v = 17 from an edited save. AI_LoadData 0x14E760 skips 0x372E as well.
 - **Settled:** army +0x54 is a 0-999 gauge that behaves like morale.
+- **Unproven:** the producer of the category-7 lines seen outside Gauntlet (types 122 and 127, listener 0x7C4, mode bit 32 clear). 0x19AE00 posts category 7 only on its Gauntlet branch. Watching the 0xC357 builders below at the moment such a line is queued would settle it.
 - **Unproven:** which unit types the other 0xC357 builders (0x1998E6, 0x199F24, 0x199F77, 0x19A8B9, 0x19AB1D, 0x19B6EB, 0x19BB3B) can put in the speaker field. Each writes some unit type into record +0xC (for example 0x19B71F from the unit, 0x19BB53 from a register); reading each builder's own gates would settle it.
 
 Scan note: some readers address data relative to the image base (`lea r9, [rip - X]`, then `[r9 + 0xBCAE70]`) or through scaled index operands. A plain `[reg + disp]` scan does not see them, so a "no reader found" on any page may be wrong. A re-scan of every such item with those patterns is under way.

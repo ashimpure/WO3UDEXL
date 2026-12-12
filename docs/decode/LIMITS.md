@@ -85,6 +85,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | G1M | model references | 192 | resource table | request dropped |
 | G1M | weapon models / weapon texture sets referenced per hub | 128 each | 0x57540 | load returns 0 |
 | G1M | spawn model and texture caches | 122 entries each | 0x5BAC0 | unit waits to spawn |
+| G1M | weapon part model | must be loaded before the part is built (set entry +0x1B8 must name the actor's weapon row) | 0x39460; trail attach 0x3F312 | trail faults at 0xE8539 in 0xE8510 |
 | G1M | shader registry | 255 entries | ShaderLib_FindByName | 1-byte handle wraps |
 | G1M | primitive shader-slot index + base | 0..511 | 0xE2790 | heap write, wild virtual call |
 | G1M | material parameter count | at most the shader's declared count | 0x5008C0 | next parameter and heap block overwritten |
@@ -215,6 +216,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | units | speech voice set | unit row +8 in 0..0x91, 0xA7..0xB3 or 0xB4..0xC4 | line lookup 0x2E74B0 (0x2E7533..0x2E754E) | line -1: speech box with face and name, no text, no voice |
 | units | speech line id | 0x84C9 or below | voice 0x19DFE9; text 0x26BDB0 | no voice; text is the empty string at 0xAC03B8 |
 | units | speaker type in action 50007 | 0x89D or below | TrigA50007_UnitDialogue 0x18C3F0 (0x18C49A) | reads address 4 |
+| units | 1000-KO comment ally search | officer slots 0..99, 2000.0 units | 0x19AE00 (loop 0x19B020, float 0xAE0774) | slots 100..143 are never considered |
+| units | KO count per character | 999,999 | team member +0x118; 0x23EEE0 (0x23EF6C..0x23EF91) | capped |
 | units | sworn-ally token count per side | 0x96 bytes | team +0x1848; 0x45FAE | refused in stock; write past the side block without the test |
 | units | Gauntlet material count per side | 0x200 bytes | team +0x1648; Item_ApplyPickup 0x45940 | no bound at the write |
 | units | post-battle ally list | 20 entries | team +0x1518 / +0x1568; 0x3036B0 (0x303781) | the loop stops at the first entry above 0x90 |
@@ -398,7 +401,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | triggers | timer and scenario variable index | below 16 | Trig_MakeAction 0x1915F0 | actions 90-130, 510, 1360 write past their arrays |
 | triggers | officer slot in actions | up to 0x8F | Trig_MakeAction 0x1915F0 (op 480) | null record write |
 | triggers | army index | below 3 | Trig_MakeAction 0x1915F0 (ops 250, 310, 390, 1380) | writes past the 3 army records |
-| triggers | scenario slot | below 120 | Trig_MakeAction 0x1915F0 (ops 430, 440, 560) | overwrites the scenario map-event links |
+| triggers | scenario slot | below 120 | Trig_MakeAction 0x1915F0 (ops 280, 430, 440, 560) | overwrites the scenario map-event links |
 | triggers | base index | below 24 | Trig_MakeAction 0x1915F0 (op 50) | reads past the base records |
 | triggers | dialogue line index | below 300 | section 3 voice table | no voice id |
 | triggers | map event id | below 80 | BattleStart_FireLayoutEvents 0x2D4110 | event left inactive |
