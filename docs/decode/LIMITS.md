@@ -212,6 +212,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | bonus | costume banks paid by bonus campaigns | costume below 25 (0x19) | 0x26F3C0, clamp on character block +0xBC | costumes 25 and up count as none; campaign kind 0 pays only costumes 10-24 |
 | units | officer test by unit type | type < 0x60E | Hit_BaseDamage 0x21E70 and about 47 sites that compare the type directly | non-officer treatment for damage, EXP, drops, reactions, speech, mounts |
 | units | speech-muted bitset | ids 0..0x60F (0xC2 bytes); writers refuse 0x60E and up | battle data +0x161266; readers 0x19B082, 0x19089E, 0x18C43E; writers 0x1903A0, 0x245CB0 | read past the set; no room for more bits in the suspend blob |
+| units | per-type event bitsets (script actions 460, 1300, 470) | types 0..0x60F (0xC2 bytes each); writers do no range check | battle data +0x161020 / +0x1610E2 / +0x1611A4; writers 0x245BF0 / 0x245C30 / 0x245C70; readers 0x199CEE, 0x199D20, 0x199DF8, 0x199FB6, 0x19A2C4, 0x19A4AC | a higher type reads and writes the next set |
 | units | battle speech queue | 2 entries of 0x23C (text 0x220 bytes) | [0xBC2CB0] +0x121C8; producer 0x1863F0; consumer 0x19DF60 | a new line is refused while the current entry is busy |
 | units | speech voice set | unit row +8 in 0..0x91, 0xA7..0xB3 or 0xB4..0xC4 | line lookup 0x2E74B0 (0x2E7533..0x2E754E) | line -1: speech box with face and name, no text, no voice |
 | units | speech line id | 0x84C9 or below | voice 0x19DFE9; text 0x26BDB0 | no voice; text is the empty string at 0xAC03B8 |
