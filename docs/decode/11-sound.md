@@ -87,6 +87,8 @@ The IMS player (voice lines and event-scene sound) uses 1 to 4 voices per player
 
 Voice_Play 0x49E1D0(manager, player 0 or 1, voice id) refuses a player above 1 and a voice id above 0x84C9. The 32 index tables form one voice id space. A missing clip falls back to archive id 14750. Each voice played sets a bit in the gallery's "heard" bitset. New voices need an index-table entry and data appended to the matching stream file; the table count of 32 and the 0x84CA cap are fixed in code.
 
+Battle speech (a face, a name and a subtitle in the speech box) plays its voice through a two-entry queue in the battle message manager; the voice is keyed by the line id alone and skipped for line ids above 0x84C9 (0x19DFE9). The line id for a unit comes from its voice set, unit table row +8, and only voice sets 0..0x91, 0xA7..0xB3 and 0xB4..0xC4 give a line. See "The battle speech queue" in [12-units-and-ai.md](12-units-and-ai.md).
+
 ## Streams
 
 ### Music: bgm\BGMLink.g1l
