@@ -242,7 +242,7 @@ It also updates the KO counters (team member +0x11C officers, capped at 100; +0x
 
 ## Drops
 
-Ko_RollDrop 0x1DC6A0 sets the KO drop on the roster row (+0x14 kind, +0x16 parameter, +0x19 flags). In normal play the killer team's skill effects roll first, then stock weights of 50 / 10 / 20 %. In Gauntlet the drop comes from the victim's type band (0..0x95 named officer, 0x96..0x60D soldier, 0x7D6..0x89D rows at game data +0x367A84), the area level and the Gauntlet floor. Unit_RollDropOnce 0x1DA310 rolls once per unit in Gauntlet.
+Ko_RollDrop 0x1DC6A0 sets the KO drop on the roster row (+0x14 kind, +0x16 parameter, +0x19 flags). In normal play the killer team's skill effects roll first, then stock weights of 50 / 10 / 20 %. In Gauntlet the drop comes from the victim's type band (0..0x95 named officer, 0x96..0x60D soldier, 0x7D6..0x89D rows at game data +0x367A84), the area level and the Gauntlet floor. Unit_RollDropOnce 0x1DA310 rolls once per unit in Gauntlet. A named Gauntlet victim can drop its sworn-ally token (kind 0x13, parameter = its section, counted at team +0x1848) or its officer material (kind 0x26, material id 0x100 + section, counted at team +0x1648); 12-units-and-ai.md has the tables and their bounds.
 
 Pickups: Item_ApplyPickup 0x45940 reads a 6-byte item table at game data +0x15A388 (type u16, value s16). Type 0xB is a weapon box, handled by Battle_WeaponBoxPickup 0x23D280:
 

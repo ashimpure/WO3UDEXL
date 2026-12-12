@@ -43,6 +43,10 @@ The AI drives an actor through the same 64-bit input word a player uses (actor +
 
 Unit_Spawn 0x39D60 takes a battle slot, reads the roster's unit type (+0x10), asks Unit_GetActorClass 0x3C3B0 for a class, then Unit_AllocActor 0x3C0E0 and ActorPool_ConstructByClass 0x33330 build the slot with that class's vtable. Unit type 0x33A takes its own path. Types 0x118 to 0x149 skip the class switch and are always CActHuman.
 
+The actor pool is a heap block of 0xC4D70 bytes allocated by ActorSys_Setup 0x981C0 (site 0x982CD) and built by ActorPools_Ctor 0x324B0. Its layout: a CActData list at +0 (230 entries, data from +8, 0x738 bytes), two CActVehicle lists at +0x740 and +0xA70 (0x328 bytes each), a CActItem list at +0xDA0, a CActData list at +0xF00, 2 player records of 0xF60 at +0x1050, the 180 unit slots of 0x490 at +0x2F10, then the remaining pools (18 array members in all). The constructor's exception cleanups at 0x771810..0x771B76 reset the lists (a vtable store and a memset each, through 0xDDD00..0xDDD96) and run the array destructors if a member's construction throws.
+
+ActorPool_ConstructByClass 0x33330 maps an actor id to a 0x490 slot: a unit id below 0xB4 directly, a horse id - 0xB4 below 100, an event id - 0x118 below 0x32. It returns 0 when the slot's busy byte (slot +0x1C, pool +0x2F2C for unit slots) is set, and otherwise placement-constructs one of 11 actor classes there (base construction 0x339D0, then the class vtable). Each of the 11 placement constructions has its own 0x31-byte exception cleanup at 0x771B80..0x771D9A; each computes the slot address and calls 0xB120, an empty `ret 0`, as the placement `operator delete`, so the cleanups change no memory.
+
 | Class | Actor | Unit types |
 |---|---|---|
 | 1-6, 8-10, 0x19 | CActHuman | default 6; specific types and body sections 0x96 / 0x97 / 0x98 pick 9 / 8 / 10 |
@@ -120,7 +124,7 @@ About 47 officer tests in normal play read a type themselves: unit +0x54, the ro
 | Mirror copies | 0xDCBD8 (Unit_SpawnMirrorCopies 0xDCA70) | never copied |
 | Musou presentation | 0x2B7B3C (Mount_QueueEvent 0x2B7B00) | no cut-in or finisher event |
 | AI musou steering | 0xFE028, 0xFE357, 0xFE568, 0x101C78, 0x101F77 (AI states 59, 60, 61, 86, 87); 0xF269F | the states end at once |
-| Officer-like AI test | 0x127747 in 0x127710 (49 callers); 0x127802 in 0x1277C0 | officer-like only when its unit-type class is in the accepted set |
+| Officer-like AI test | 0x127747 in 0x127710 (61 direct call sites); 0x127802 in 0x1277C0 (14) | officer-like only when its unit-type class is in the accepted set |
 | AI flags, voice cue | 0x12AD8B (0x12AC10), 0x12C3C0 (0x12C110) | NPC bonus flags instead of officer flags |
 | EXP, KO count | 0x1DDFA2, 0x1DE20C (Battle_OnKill_Rewards) | 3 EXP instead of 600; no officer KO counted |
 | Speech | 0x19B082 (1000-KO line), 0x19B83D / 0x19B869 / 0x19B8BA, 0x1B66BF / 0x1B66DA (low-health line), 0x19089E, 0x18C43E (automatic unit dialogue), 0x1C88E4 (line cooldown) | no lines |
@@ -130,16 +134,56 @@ About 47 officer tests in normal play read a type themselves: unit +0x54, the ro
 | Mounts | 0x126C25, 0x12B532, 0x33722, 0x3C2E8, 0x1D116C, 0x18F91C | no horse link (see Mounts and horses) |
 | Gauntlet | 0x1DE294, 0x1DE4CC, 0x1DE6D4, 0x1DEC41, 0x1DCDE4 / 0x1DCE20 / 0x1DCE35, 0x1A7B25, 0x1A9487, 0x1AFE04 | reward points, mission kill targets, drop presets and lists treat it as a non-officer |
 
+The two officer-like tests have 75 direct call sites in 56 functions (61 to 0x127710, 14 to 0x1277C0) and no indirect callers: no absolute pointer or rip-relative `lea` to either function exists apart from their own unwind entries. Each takes the AI record and reads the type itself from roster +0x97170 + slot x 0x1C, with slot = ai +0x98 (below 0xB4). Each returns only a bool. Stock already answers 1 for the generic band 0x96..0x60D (both tests) and the player types 0x7C2..0x7CD (0x1277C0). No caller turns the answer into a table index; it only picks a branch. The values indexed on the "1" paths are the AI slot, the mount index ai +0x102, the leader's member list +0x30 (bounded by count +0x3C and capacity +0x38), the clamped tactic bytes ai +0xFE / +0x100, the area byte ai +0xFC (below 0x80), the position grid and the AI state number. The state chooser 0xFBBF0 has a second way into AI state 90 (0x5A): when 0x1277C0 returns 1 at 0xFBD0C and 0x128030 agrees, it runs 0x127220 on the target (ai +0xB0), whose unit-table read sits behind the stock `type <= 0x89D` cap at 0x12726B, and then enters state 90.
+
 Some of these sites index per-section data right after the test, so widening the compare alone sends a larger id into a stock-sized table:
 
 | Site | Data read or written after the test | Size |
 |---|---|---|
-| 0x19B082, 0x19089E, 0x18C43E | bit test at game data +0x161266 + (id >> 3) | 0xC2 bytes (ids 0..0x60F; cleared with that size in 0x224560). Its setter 0x1903A0 refuses ids of 0x60E and up |
-| 0x45FAE (event 0x10, player path) | byte team + section + 0x1848, incremented up to 99 | 0x96 bytes per side; section 0x89F writes team +0x20E7, past the 0x1968-byte side block |
-| 0x28C529 | static table at 0xAE1290 through 0x28C2A0 | 0x96 ints, bounded `< 0x96`, else -1 |
-| 0x2C9690 (cast prop 0x2C93F0) | prop model id = section x 4 (+0x1C8 for 0x88..0x90) | |
-| 0x1DCDE4, 0x1DCE20, 0x1DCE35 (Gauntlet drops) | drop kind 0x26 with parameter section + 0x100, kind 0x13 with the section | |
-| 0x1C03B3 (0x1C0270) | the section stored in a 20-entry list at team +0x1518 | no reader of the list found |
+| 0x19B082 / 0x19B0E1, 0x19089E, 0x18C43E / 0x18C562 | bit test at battle data +0x161266 + (id >> 3), the speech-muted bitset (see below) | 0xC2 bytes (ids 0..0x60F). Both writers refuse ids of 0x60E and up |
+| 0x45FAE (Item_ApplyPickup 0x45940, item type 0x10) | byte team + side x 0x1968 + 0x1848 + p, incremented up to 99; p is the drop parameter, the defeated officer's section | 0x96 bytes per side. The stock `p < 0x96` test refuses anything larger; without it p = 0x89F would write team +0x20E7, past the 0x1968-byte side block |
+| 0x28C529 (body sound 0x28C4D0) | static exe table at 0xAE1290 through 0x28C2A0 | 0x96 ints, bounded `< 0x96`, else -1 |
+| 0x2C9690 (cast prop 0x2C93F0) | section x 4 (+0x1C8 for 0x88..0x90) is the section's tier-0 weapon row, whose part list (7 entries per row) is compared with the event's weapon prop model | weapon rows; a larger section reads past the part lists |
+| 0x1DCDE4, 0x1DCE20, 0x1DCE35 (Gauntlet drops) | drop kind 0x26 with parameter section + 0x100, kind 0x13 with the section; a section above 0x95 gives 0xFF and -1 | see Gauntlet officer drops below |
+| 0x1C03B3 (0x1C0270) | the section stored in a 20-entry list at team +0x1518 | read after the battle by 0x302570 and 0x3036B0; the second stops at the first entry above 0x90 |
+
+The body-sound table at 0xAE1290 holds one of four body-sound groups (0xA4..0xA7) per named section and is static exe data, not game data and not saved. Its only reader is 0x28C2A0 and that function's only caller is 0x28C581. A unit type above 0x95 gets no table entry; 0x28C4D0 then gives it group 0xA4 when bits 5..7 of its unit table row +0x2E equal 1, and no body sound otherwise. The sound player 0x48DF00 maps ids below 0x365 through the table at 0xAB5F50.
+
+### The speech-muted bitset
+
+Battle data +0x161266 holds one bit per unit type, 0xC2 bytes for ids 0..0x60F. A set bit mutes that type's voiced lines. It is +0x51E of an object at battle data +0x160D48 and lives only as long as the battle data.
+
+| Role | RVA | What it does |
+|---|---|---|
+| writer, script opcode 0x3AC | 0x1903A0 (sites 0x19041A..0x190437) | sets or clears the bit of the type in an officer slot (slot < 0x90); refuses types above 0x60D at 0x1903E0 |
+| writer, script opcode 0x24E | 0x245CB0 (sites 0x245CE0..0x245CFD) | sets or clears the bit of a type id the script names; accepts only ids below 0x96 or 0x96..0x60D (0x245CB7 / 0x245CC5) |
+| clear | 0x22468B in 0x224560, 0x224920 in 0x224800 (battle set-up), 0x456762 in 0x456530 | memset of 0xC2 bytes |
+| reader | 0x19AE00 (test 0x19B082, distance pick 0x19B0E1) | picks the nearest named, unmuted officer of slots 0..99 to comment on a 1000-KO milestone |
+| reader | 0x1907D0 (test 0x19089E) | plays a scripted line for the type in a given slot unless it is muted |
+| reader | TrigA50007_UnitDialogue 0x18C3F0 (tests 0x18C43E, 0x18C562) | scripted unit dialogue: the player leaders (team +0x5BC / +0x1F24) and types 0x7C4..0x7CD always pass, any other speaker must be 0..0x60D and unmuted; in Gauntlet a named speaker with parameter +8 = 0 is skipped |
+
+Suspend_CaptureBattle 0x1C5D00 copies battle data +0x1611F4..+0x161328, bitset included, into the suspend blob, so the bitset lands at GD+0xEB9D5..+0xEBA96. On a resumed battle, battle set-up 0x224800 calls 0x244780 (at 0x225888), which restores it from GD+0xEB6A0. The 0xC2 bytes are followed at once by the next field, so the blob has no room for more bits. The bitset is in no other save block.
+
+### The post-battle ally list (team +0x1518)
+
+0x1C0270 (only caller 0x1C0920) runs once per battle under a mode test. For every slot of the side-0 ally group whose type is named (below 0x96, test 0x1C03B3) and whose flags & 7 is 0, it appends the type to the 20-entry list at team +0x1518 (store 0x1C03D8). A twin list at team +0x1568 is written by 0x21E9B0 (store 0x21EC6A). The resets are 0x239FC0 and 0x23A710; the copy 0x23BBE0 / 0x23AC30 covers +0x1568..+0x15B4 only.
+
+Both consumers, 0x302570 and 0x3036B0, read the list through a pointer 0x50 bytes below the +0x1568 list (`[r - 0x50]`), so a search for +0x1518 does not find them. They use the +0x1518 list for stage ids 200..409 and the +0x1568 list otherwise. 0x302570 looks up each entry's character block and recruited flag and then only compares entries with its bond-partner loop over 0..0x90. 0x3036B0 ends its loop at the first entry above 0x90 (`cmp esi,0x90; ja` at 0x303781, which also catches the -1 end marker). Both are called only from 0x3014E0, the post-battle bond and results builder (callers 0x2E6FC8, 0x44F8D3). A mod that lets sections past 0x95 into this list must widen 0x303781 first: as stock stands, one such entry ends the loop and every stock entry after it is lost.
+
+### Gauntlet officer drops
+
+In the Gauntlet branch of Ko_RollDrop 0x1DC6A0 (mode bit 32), a named victim can drop kind 0x26 (parameter section + 0x100), kind 0x13 (parameter = section), 0xC, 0x17 or 0xF. 0x1DE8A0 turns the roster drop (+0x14 kind, +0x16 parameter) into a pickup actor, and Item_ApplyPickup 0x45940 applies it:
+
+| Kind | Item type | Effect | Bound |
+|---|---|---|---|
+| 0x13 | 0x10 | sworn-ally token: byte team + side x 0x1968 + 0x1848 + section += 1, cap 99, then a GetItem notice of type 1 | `section < 0x96` at 0x45FAE |
+| 0x26 | 0x12 | officer material: byte team + side x 0x1968 + 0x1648 + material id += 1, cap 99; 0x1AF950 queues a material notice (GetItem type 0, text 0x3DB5 + id) | none at the write; the notice accepts ids below 0x200 |
+
+Material ids 0x100..0x190 are the per-officer materials of sections 0..0x90 (game-data item 18 rows 256..400, class 4); rows 0xFF and 0x191..0x1FF are empty. The Gauntlet result step 0x42EF50 adds the 0x200-byte material array to the material inventory (bound < 0x200).
+
+The token counters (team +0x1848, 0x96 bytes per side) are read by 0x23D87C (any of 0..0x90 non-zero), 0x42E92F (section 0x8D only), 0x42F98B (the Gauntlet result, which adds each count of 0..0x90 into the 150-byte bond-item table at GD+0x369308) and CUnlimitedBattleResultRelationWin vf6 0x451262 (loop below 0x96). They are reset at 0x239FC0 and 0x23FAC0. CUnlimitedGetItemWindow vf11 0x428880 shows a type-1 notice as "Sworn Ally with %s" (text 0x2B2) for arguments up to 0x90 and skips larger ones.
+
+For a victim above 0x95 the stock code gives kind 0x26 parameter 0xFF (one empty material row) and kind 0x13 parameter -1, which 0x45FAE refuses. Ko_RollDrop returns at once for a victim of the player's own force, and stock Gauntlet enemies are all sections 0..0x90, so stock never reaches either case.
 
 0x1CA59A in the preload routine 0x1C9BC0 is a stock aliasing case: for a type above 0x60D it sets a flag byte at side x 0x89E + type (0x1CA5AD), so a type above 0x89D marks an entry of the next side or a byte past the end.
 
@@ -298,7 +342,9 @@ Riding links: rider +0x390 = mount, mount +0x3A0 = rider. Actor +0x2E8 is the pa
 
 An AI record's mount index ai +0x102 is reset to 100 (none) at 0x125F48 and set by AI_LinkOwnAnimal 0x126BC0. That routine reads the roster type T of the AI's unit and accepts it only when T <= 0x95 (0x126C25), T - 0x96 <= 0x577 (0x126C35) or T is 0x7C2 / 0x7C3. It then scans the 100 animals for owner u16 +0x4EA == T and writes ai +0x102 only on a match. The owner is written only for rider types below 0x60E or 0x7C2 / 0x7C3 (Animal_Alloc at 0x33722 / 0x33730, Mount_Spawn at 0x3C2E8); 0x89E marks a free animal. Every reader of +0x4EA only compares it, none indexes a table with it. The AI claim of its own horse (0x12B3D0, test 0x12B532), the spawn mount 0x1D0FB0 (test 0x1D116C) and the horse visibility flags 0x18F6C0 (test 0x18F91C) use the same bands.
 
-Mount_PlaceCalledAnimal 0x126DE0 runs only for player units (from Mount_Call and the players' mounted start 0xAAC60), on the AI record of the player's slot, and only when ai +0xF8 bit 0 and +0xFB bit 0 are set. It calls the link routine, then uses i = ai +0x102 with no `< 100` check (0x126E59): it reads AI manager +0x384C0 + i x 0x80, makes the virtual call +0xF0 on animal i and ORs 0x100 into AI manager +0x38524 + i x 0x80. With i = 100 that is a read past the pool, a wild virtual call and a stray write. AI state 90 (0x102480) does the same through a +0xB8 virtual call (0x102654) when the officer-like test 0x127710 is true. Every other reader of ai +0x102 checks `< 100` or `> 0x7F`. The index stays 100 for any unit whose roster type fails the link bands, or whose animal never got its owner written.
+The owner value has one source. Animal_Alloc has a single caller, 0x3C25E in Mount_Spawn 0x3C220 (ecx = kind, edx = owner). Mount_Spawn has two callers: 0x3A8E5 passes 0x89E (an ownerless animal), and 0x3A5F8 in 0x3A5D0 passes entity +0x54 of the rider. Unit_Spawn 0x39D60 writes entity +0x54 from roster +0x97170 + slot x 0x1C, the same field the officer-like tests read, through 0x38A90 or 0x38C50; only the player branch 0x38170 (side below 2) writes the player type from team +0x5BC / +0x1F24 instead. Mount_Spawn stores that edx as the owner +0x4EA (0x3C2F0), and AI_LinkOwnAnimal (0x126C89) and 0x12B3D0 compare it with the roster type, so for an AI rider the owner equals its roster type. **Unproven:** that no later writer (a transform or costume path, for example) changes entity +0x54 of a unit. A live read of entity +0x54 against roster +0x10 would settle it.
+
+Mount_PlaceCalledAnimal 0x126DE0 runs only for player units (from Mount_Call and from 0xAAC60, the unit restore of a resumed suspend save; see 17-save-data.md), on the AI record of the player's slot, and only when ai +0xF8 bit 0 and +0xFB bit 0 are set. It calls the link routine, then uses i = ai +0x102 with no `< 100` check (0x126E59): it reads AI manager +0x384C0 + i x 0x80, makes the virtual call +0xF0 on animal i and ORs 0x100 into AI manager +0x38524 + i x 0x80. With i = 100 that is a read past the pool, a wild virtual call and a stray write. AI state 90 (0x102480) does the same through a +0xB8 virtual call (0x102654) when the officer-like test 0x127710 is true. Every other reader of ai +0x102 checks `< 100` or `> 0x7F` (for example 0x13B406 in CAlgBTActIntrSafety and 0xF8D50); 0x102654 and 0x126E59 are the only unbounded ones. The index stays 100 for any unit whose roster type fails the link bands, or whose animal never got its owner written.
 
 **Unproven:** whether a player unit whose team member holds a section above 0x95 has roster type 0x7C2 (it then links like a stock player). A live read of that player's roster +0x10 would settle it.
 
@@ -347,8 +393,10 @@ Other pools shared by all units:
 | Sections | 0..0x95 (150) | master table | Unit_CharacterId returns -1 for non-player units; the class is -1 |
 | Per-character sub-tables | 145 (0x91) | switch pairs, costumes, AI data pointers, lists | rows beyond 145 are missing |
 | Officer test by type | type < 0x60E | Hit_BaseDamage and about 47 sites that compare the type directly | non-officer treatment |
-| Speech flag bitset | ids 0..0x60F (0xC2 bytes) | game data +0x161266; 0x19B082, 0x19089E, 0x18C43E | read past the set |
-| Defeated-officer count per side | 0x96 bytes | team +0x1848; 0x45FAE | write past the side block |
+| Speech-muted bitset | ids 0..0x60F (0xC2 bytes) | battle data +0x161266; 0x19B082, 0x19089E, 0x18C43E | read past the set |
+| Sworn-ally token count per side | 0x96 bytes | team +0x1848; 0x45FAE | refused in stock; write past the side block without the test |
+| Gauntlet material counts per side | 0x200 bytes | team +0x1648; Item_ApplyPickup 0x45940 | no bound at the write; a drop parameter of 0x200 or more writes past the array |
+| Post-battle ally list | 20 entries | team +0x1518 / +0x1568; 0x3036B0 | the loop stops at the first entry above 0x90 |
 | Animal pool | 100 x 0x500 | world +0x18 +0x619F0 | Animal_Alloc fails |
 | Mount index ai +0x102 | 0..99, 100 = none | 0x126E59, 0x102654 | read past the animal pool, wild virtual call |
 | Unit groups | 128 x 0x128, 5 members | world +0xA8 | no group is created; the unit has none (index -1) |

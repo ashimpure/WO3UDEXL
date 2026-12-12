@@ -122,6 +122,8 @@ The two section-value fields have committed copies at GD+0x37063A (party shorts)
 
 Head +0x00 holds one "unlocked for Gauntlet" bit per section in 10 words (working GD+0x3692B8, committed GD+0x370626). The committed copy is used only as a whole block (reset, commit, rollback, serializer 0x264D40). The working copy is read by 73 inline tests of one form: when the current mode is 9 (Gauntlet), the "officer available" test takes the section from character block +0x368 and, when it is 0x95 or below, tests bit (s & 15) of word s >> 4; in other modes it tests the record's +0xCA byte instead. Three helpers read it as well: GauntletUnlock_TestBit 0x265390 (a section above 0x95 answers "locked"), 0x2653D0 (all of 0..0x95) and 0x259D40.
 
+The index those tests take, character block +0x368 (block s at GD+0x51740 + s x 0x628), always equals s once the game has booted. Only two instructions store it: the block constructor 0x259DB0 writes -1 (at 0x259EF5), and 0x25A000 (at 0x25A09F) writes its second argument, called only from the boot loop over s = 0..0x95. The serializer saves each block from +0x370, and commit / rollback (0x25B040 / 0x25B0E0) copy 0x2B8 bytes between +0xB0 and +0x370, which ends just before +0x368, so neither touches it. Of the readers that index the bitset from a loop or a roll, 34 take the index from +0x368 of a block they picked by a stock counter, random roll, fixed id or read-only table (for example 0xAAE9B0, 12 section ids), and 4 use the loop counter directly.
+
 Seven sites set bits, each behind a stock `<= 0x95` compare:
 
 | Store | Function | Guard |
@@ -165,7 +167,34 @@ The commit-and-save routine (0x2E4550) either captures the suspend snapshot or c
 
 ## Suspend snapshot
 
-The suspend blob is GD+0xA50C0, 0xA0000 bytes. `Suspend_Capture` (0x26A390) fills it with the character blocks (0x2B8 bytes each), the weapon stores packed to 0x20 per entry, and `Suspend_CaptureBattle` (0x1C5D00): the mode struct, both trigger lists and trigger state, unit, area, base and region records, team blocks, HUD panel lists, two fields of each of the 120 placement records, and sound state. A battle can resume only what this list copies. The unit capture 0x64AB0 saves units 0..0xB3 only (loop bound at 0x64D20): 0x28-byte records at block +0x70 + id x 0x28 (block = save object +0x7D6E0), items from block +0x1CE0. Units numbered 180 and up are not saved.
+The suspend blob is GD+0xA50C0, 0xA0000 bytes. `Suspend_Capture` (0x26A390) fills it with the character blocks (0x2B8 bytes each), the weapon stores packed to 0x20 per entry, and `Suspend_CaptureBattle` (0x1C5D00): the mode struct, both trigger lists and trigger state, unit, area, base and region records, team blocks, HUD panel lists, two fields of each of the 120 placement records, sound state, and battle data +0x1611F4..+0x161328, which holds the speech-muted bitset (12-units-and-ai.md). A battle can resume only what this list copies.
+
+The save object (`CSuspendData`) is GD+0xA50B0: a vtable, then the 0xA0000-byte blob at +0x10. The constructor memsets the blob, and the serializer 0x2488F0 streams it raw, byte for byte, in both directions at file offset 0x28008, so its size in SAVEDATA.BIN is fixed. The commit-and-save routine 0x2E4550 calls `Suspend_Capture` 0x26A390 with the save object. 0x26A390 first zeroes the blob (memset of 0x9FFFF bytes from object +0x11) and then fills it. Offsets below are from the save object.
+
+| Offset | Size | Content | Writer |
+|---|---|---|---|
+| +0x7D6E0 | 0x20D0 | unit / player / horse / item block, cleared by 0x64770 | 0x64AB0 |
+| +0x7F7B0 | 0x2930 | chunk with header 0x4F325353 ('SS2O'), 3, 0x2930, count | 0x26A390 |
+| +0x820E0..+0x82109 | | per-player bytes, 3 iterations | 0x26A390 (last writes) |
+| +0x8210A..+0xA0010 | 0x1DF06 | unused tail, zero after every capture | |
+
+The unit block at +0x7D6E0, filled by 0x64AB0:
+
+| Block offset | Content | Count |
+|---|---|---|
+| +0x0000 | player records of 0x38 | 2 (the player count) |
+| +0x0070 | unit records of 0x28, indexed by unit id | 180 (`cmp esi,0xB4` at 0x64D20) |
+| +0x1C90 | player and player-horse records of 0x14 (0x646D0) | 4 |
+| +0x1CE0 | item records of 0x18 | 42, to the end of the block |
+
+A unit record (0x643B0) holds the unit's position and rotation floats (unit +0x128..+0x144) and flags at +0x20: bit 0 valid, bit 1 a motion flag, bits 2..7 extras for states 0x1B and 0x1D. Only live units (+0x1C non-zero) that are not players (+0x148 & 3 is 0) are captured (0x64CF9..0x64D06); 0x33650 looks a unit up by id. Units numbered 180 and up are not saved.
+
+`Suspend_RestoreUnits` is 0xAAC60. Its only caller is 0x1BEE2E in the resume path 0x1BEBF0, and it runs only with mode flag bit 18. Before the call, the resume loop respawns unit slots 0..179 (`cmp ebx,0xB4` at 0x1BEE26) from the saved battle-data records at GD+0x10012C + i x 0x20 (through 0x1D20B0). 0xAAC60 then walks the live unit list:
+- a non-player unit maps its id (unit +0x60) to a record index: an id up to 0xB3 as is, a horse id - 0xB4 below 100, an event id - 0x118 below 50 (0xAADEA..0xAAE0D). The record is GD+0x122800 + index x 0x28 (the unit array of the block) and 0x64500 applies it;
+- the players take their records at GD+0x122790 + 0 / 0x38 (position plus life, musou and flags);
+- last, 4 player-horse entries at GD+0x124420 + i x 0x14.
+
+0x64500 returns at once unless record bit 0 is set. It writes the position and rotation; for state 0x1B it re-enters an action (0x3C3E0), and for state 0x1D it writes through unit +0x380 with no null check. Because only slots 0..179 are respawned before the restore, every index it looks up is a record the capture wrote.
 
 Resume (main menu row 7) copies back GD+0xA5150 (0xEBF8) to the working progress block, GD+0xB3D48 (0x6200) to the edit area, 145 x 0xB8 bytes into the character blocks and 145 x 16 x 0x20 weapon entries. GD+0xA50C4 holds the owning mode (0 story, 1 free, 2 battlefields).
 

@@ -29,7 +29,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | online | achievement officer range | ids 0..0x90, Gauntlet members up to 0x95 | 0x4EC950..0x4ED5CE | added characters are never counted |
 | render command buffer | buffer size | 8 MiB (0x800000) | 0x5487E0 (RenderCmd_Submit) | commands are recorded into this buffer and replayed by the render thread |
 | render command buffer | headroom before wrap | 256 KiB (0x40000) | 0x5487E0 (RenderCmd_Submit) | more than 256 KiB written between two submits runs past the buffer end; the render thread replays it unchecked |
-| render command buffer | submit countdown | 32 draws (0x20) | 0x547B90, 0x547DF0, 0x547F10, 0x548130 (draw emitters) | more draws only cause more submits; non-draw commands do not count down |
+| render command buffer | submit countdown | 32 draws (0x20) | dev+0x2B68, decremented by 39 draw writers (0x547B90, 0x547DF0, 0x547F10, 0x548130, 0x4FFE50 and others) | more draws only cause more submits; non-draw commands do not count down |
 | render command buffer | submitted block ring | 128 blocks (0x80) | 0x5487E0 (RenderCmd_Submit) | submitter spins until the render thread frees a block |
 | render command buffer | handler table | 106 opcodes | 0x78AAD0 | opcode indexes the table with no bound check |
 | render commands | command buffer / headroom | 8 MiB / 256 KiB, submit every 32 commands | producer 0x5487E0 | more than 256 KiB of non-draw commands between submits overflows the buffer |
@@ -210,8 +210,10 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | units | bond switch-in attacks (file 10105) | 145 rows x 0x14, up to 3 partner pairs each | 0x35620, indexed by officer id (team +0x1960) | officers past row 144 get no bond switch-in attack |
 | bonus | costume banks paid by bonus campaigns | costume below 25 (0x19) | 0x26F3C0, clamp on character block +0xBC | costumes 25 and up count as none; campaign kind 0 pays only costumes 10-24 |
 | units | officer test by unit type | type < 0x60E | Hit_BaseDamage 0x21E70 and about 47 sites that compare the type directly | non-officer treatment for damage, EXP, drops, reactions, speech, mounts |
-| units | speech flag bitset | ids 0..0x60F (0xC2 bytes) | game data +0x161266; 0x19B082, 0x19089E, 0x18C43E | read past the set |
-| units | defeated-officer count per side | 0x96 bytes | team +0x1848; 0x45FAE | write past the side block |
+| units | speech-muted bitset | ids 0..0x60F (0xC2 bytes); writers refuse 0x60E and up | battle data +0x161266; readers 0x19B082, 0x19089E, 0x18C43E; writers 0x1903A0, 0x245CB0 | read past the set; no room for more bits in the suspend blob |
+| units | sworn-ally token count per side | 0x96 bytes | team +0x1848; 0x45FAE | refused in stock; write past the side block without the test |
+| units | Gauntlet material count per side | 0x200 bytes | team +0x1648; Item_ApplyPickup 0x45940 | no bound at the write |
+| units | post-battle ally list | 20 entries | team +0x1518 / +0x1568; 0x3036B0 (0x303781) | the loop stops at the first entry above 0x90 |
 | units | preload flag bytes | side x 0x89E + type | 0x1CA5AD | a type above 0x89D marks the next side's entry or past the end |
 | units | per-unit-type battle list | 0x89E | battle data +0x16BF50; 0x224070 | capacity fixed |
 | units | squad kind | < 37 | table 0x243660 | unbounded read |
@@ -284,7 +286,8 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | save | commit / rollback coverage | 0x96 chars, 0x578 weapon rows, 0x91 x 16 stores | Progress_Commit 0x248C60 / Progress_Rollback 0x248D70 | data elsewhere never committed or rolled back |
 | save | Gauntlet unlock bits | s < 0x96 (160 bits) | GauntletUnlock_TestBit 0x265390; setters 0x251EC6, 0x42CF2C (+4 more), 0x433D21 | no bit; next bytes are the party shorts; an unguarded store writes into the saved head |
 | save | level-99 mark list | sections 0..0x90 (0x91 stack bytes) | 0x42F30A, 0x3BA7E8, 0x4174F9, 0x36D6CA and siblings | a higher section writes one byte up the stack |
-| save | suspend unit records | units 0..179 | 0x64D20 | higher units are not saved |
+| save | suspend unit records | units 0..179 | capture 0x64D20; resume respawn loop 0x1BEE26; restore 0xAAC60 | higher units are not saved and not respawned |
+| save | suspend blob | 0xA0000 bytes, fixed in the file; used up to blob +0x820FA | GD+0xA50C0; file offset 0x28008 | 0x1DF06 free bytes at the tail, zeroed at every capture |
 | save | weapon store commit copy | bytes +0x08..+0x1F of each 0x20-byte half | 0x26C830 | the first 8 bytes of each half are never copied |
 | save | suspend troop list | 30 words | Suspend_PackOfficerRec | overwrites the record's own fields, then the next record |
 | save | Customize slots | 20 + 30 | CustomData_CopySlot 0x2626E0 | index refused |
@@ -295,6 +298,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | data | weapon rows | 0x578 (last 0x577) | GameData_LoadEntry32 0x247000; 0x257C50 | extra rows unread; higher rows fail the 0x577 tests |
 | data | recipe rows read (file 14119) | 145 + 26 | AlchemyRecipes_Load 0x2573E0 | extra rows ignored |
 | data | alchemy weapon id | 1250..1394 | Alchemy_MakeWeapon 0x439360 | null recipe read |
+| data | weapon alchemy list lines | 0x91 inline lines of 0x40, stack array of 148 | CWeaponAlchemyWin +0x3108; builder 0x438A10 | rows past 0x91 are not listed; raising the list capacity alone changes nothing |
 | data | tactic records (file 14283) | 256 x 0xA6 | GauntletTactics_Load 0x2643A0 | larger file overflows into part 1 and past |
 | data | Gauntlet tables 14284 / 14291 / 14285 | 160 / 200 / 100 rows | Gauntlet_LoadTables 0x266540 | short files over-read |
 | data | bond matrix | 145 x 145 | GD+0x36880 |  |
@@ -326,7 +330,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | collision | collision mesh vertices | < 16384 | feature keys 0x676AF0 | colliding contact keys |
 | collision | shape-vs-mesh contacts | 64 | PhysContacts_Add 0x688E50 | 65th overwrites the last |
 | collision | MPR iterations | 128 | 0x696B20 | loop stops |
-| culling | shadow casters per cascade | 1024 opaque + 1024 translucent | 0x489550 (DrawList_Init) | extra casters dropped silently |
+| culling | cascade draw list meshes | 1024 in both groups together; draw window 1024 per group | 0x489550 (DrawList_Init); fill 0xE2790 / 0xDE980 | the fill has no bound: entries are written past the mesh array into the model records and past the 0xD008-byte list |
 | culling | stage object radius | 128,000 units | 0x4C1830 (ObjGrid_InsertObject) | level-6 insert corrupts a cell list head |
 | draw | render targets per pass | 8 | 0x553F30 (Device_BeginPass) | 8-slot stack arrays overrun |
 | draw | draw-packet contexts | 4 (shared with characters) | 0xB0330 (DrawCmd_EmitMeshPacket) | writes near the NULL page when full |
