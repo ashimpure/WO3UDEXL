@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-12",
+  "asOf": "2026-12-13",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -18,8 +18,8 @@
           "state": "in-progress",
           "progress": 75,
           "summary": "Playable in his own slot with his own Samurai Warriors 4 moveset, musou camera, effects, voice, art and weapons.",
-          "activity": "Testing his hit reactions, get-ups and move list against Samurai Warriors 4.",
-          "description": "Nobuyuki is ported from Samurai Warriors 4 and has his own character slot on the Samurai 4 tab, so Kojirō is back in his usual place. He has his Samurai Warriors 4 model, cloth physics, stats, battle voice and all six weapons, each with its own weapon card.\n\nHis moveset is his own, built from Samurai Warriors 4, with its musou camera, attack effects and musou kanji. His Triple Attack uses his three-tornado musou, and his musou cut-in has its own close-up. Attack ranges, projectiles, effect colours and horseback animations follow Samurai Warriors 4 and are being tested.\n\nHis model runs on his own Samurai Warriors 4 skeleton, with his original arm and sleeve twist joints, his own cloth physics and properly drawn hair. This is in testing. He has one outfit, his Samurai Warriors 4 one. The tornadoes in his musou now follow him and face the way they do in Samurai Warriors 4. A crash at the start of his musou is fixed, and his musou no longer restarts after a few frames. His musou and True Musou cameras play in Samurai Warriors 4's order and ease out at the end. His shadow now matches his model, and his switch-in moves use his own animations. These are in testing.\n\nHow hard his attacks knock, push and launch enemies now follows Samurai Warriors 4, and so does his damage. He gets up from the ground with his own Samurai Warriors 4 moves, his attack shouts play, and his move list shows his own moves. These are in testing. Switching between officers with Nobuyuki in the party is now safe, and the other officers' own switch-in attacks still play.",
+          "activity": "Testing his multi-hit attacks, battle lines and weapon trails against Samurai Warriors 4.",
+          "description": "Nobuyuki is ported from Samurai Warriors 4 and has his own character slot on the Samurai 4 tab, so Kojirō is back in his usual place. He has his Samurai Warriors 4 model, cloth physics, stats, battle voice and all six weapons, each with its own weapon card.\n\nHis moveset is his own, built from Samurai Warriors 4, with its musou camera, attack effects and musou kanji. His Triple Attack uses his three-tornado musou, and his musou cut-in has its own close-up. Attack ranges, projectiles, effect colours and horseback animations follow Samurai Warriors 4 and are being tested.\n\nHis model runs on his own Samurai Warriors 4 skeleton, with his original arm and sleeve twist joints, his own cloth physics and properly drawn hair. This is in testing. He has one outfit, his Samurai Warriors 4 one. The tornadoes in his musou now follow him and face the way they do in Samurai Warriors 4. A crash at the start of his musou is fixed, and his musou no longer restarts after a few frames. His musou and True Musou cameras play in Samurai Warriors 4's order and ease out at the end. His shadow now matches his model, and his switch-in moves use his own animations. These are in testing.\n\nHow hard his attacks knock, push and launch enemies now follows Samurai Warriors 4, and so does his damage. He gets up from the ground with his own Samurai Warriors 4 moves, his attack shouts play, and his move list shows his own moves. These are in testing. Switching between officers with Nobuyuki in the party is now safe, and the other officers' own switch-in attacks still play. His mounted musou and jump landing now use his Samurai Warriors 4 moves, his multi-hit attacks follow Samurai Warriors 4's hit rules, and fire and drain weapon skills work on his attacks. He speaks his own battle lines, with subtitles, and his Samurai Warriors 4 voice when picked on Officer Select.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -41,7 +41,7 @@
           "progress": 60,
           "summary": "Playable in testing with his Samurai Warriors 3 model, katanas, moves and musou. His button inputs follow Samurai Warriors 3, and his effects are being worked on.",
           "activity": "Working on his Samurai Warriors 3 effects.",
-          "description": "Takamaru is ported from Samurai Warriors 3 into his own character slot and is in game in testing. He has his own model, character select art and katanas, named as in Samurai Warriors 3. His moveset and musou use the same button inputs as in Samurai Warriors 3, along with his invisibility Special Skill. His Samurai Warriors 3 effects are being worked on. Computer-controlled Takamaru uses his moves too. He has his own voice set, no longer shared with Nobuyuki, and his own faces in the Emotion Chart and battle messages, plus his picture in the lottery. His attack shouts now come from Samurai Warriors 3.",
+          "description": "Takamaru is ported from Samurai Warriors 3 into his own character slot and is in game in testing. He has his own model, character select art and katanas, named as in Samurai Warriors 3. His moveset and musou use the same button inputs as in Samurai Warriors 3, along with his invisibility Special Skill. His Samurai Warriors 3 effects are being worked on. Computer-controlled Takamaru uses his moves too. He has his own voice set, no longer shared with Nobuyuki, and his own faces in the Emotion Chart and battle messages, plus his picture in the lottery. His attack shouts now come from Samurai Warriors 3. Weapon skills such as fire now follow his Samurai Warriors 3 moves, and he speaks his own Samurai Warriors 3 battle lines and Officer Select voice.",
           "substreams": [],
           "screenshots": [
             {
@@ -1081,7 +1081,7 @@
           "progress": 75,
           "summary": "Nobuyuki now has his own slot beyond the game's limit, and Kojirō is back in his usual place.",
           "activity": "Checking every menu and mode with Nobuyuki in his new slot.",
-          "description": "New characters get their own slots beyond the game's built-in limit, with room for hundreds. Nobuyuki is the first to move into one, which puts Kojirō back in his usual place. Characters in these slots can be picked, fight, level up and save, have their own weapons, and work in Musou Battlefields, Triple Attacks, the Gallery, Duel and Gauntlet. A crash when confirming an officer in Musou Battlefields is fixed.",
+          "description": "New characters get their own slots beyond the game's built-in limit, with room for hundreds. Nobuyuki is the first to move into one, which puts Kojirō back in his usual place. Characters in these slots can be picked, fight, level up and save, have their own weapons, and work in Musou Battlefields, Triple Attacks, the Gallery, Duel and Gauntlet. A crash when confirming an officer in Musou Battlefields is fixed. New characters now work as computer-controlled officers too, with their own weapons and horses.",
           "screenshots": []
         },
         {
@@ -1141,7 +1141,7 @@
       "progress": 75,
       "summary": "Filmic colour, ambient occlusion, sharper textures, softer character shadows and skin, water reflections, and metal armour that reflects its surroundings.",
       "activity": "Trying the new HD stage textures, bounce lighting and better hair and eye shading.",
-      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: a rare hang while a battle loads, a rare graphics crash, slowdown on the Gauntlet DLC stage, brief screen flashes during camera pans, a rare one-frame darkening of the screen, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next.",
+      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: a crash when the display mode or resolution changes, a rare crash at start-up, a rare hang while a battle loads, a rare graphics crash, slowdown on the Gauntlet DLC stage, brief screen flashes during camera pans, a rare one-frame darkening of the screen, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next. The glass-shatter effect on True Musou finishers, from the PlayStation 3 version, is back.",
       "substreams": [],
       "screenshots": [
         {
@@ -1360,6 +1360,36 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-13",
+      "title": "Nobuyuki's multi-hit attacks",
+      "detail": "Nobuyuki's multi-hit attacks now follow Samurai Warriors 4's hit rules. In testing."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Battle lines for the new characters",
+      "detail": "Nobuyuki and Takamaru now speak their own battle lines from their original games, with subtitles, and their own voices when picked on Officer Select."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Glass-shatter finishers",
+      "detail": "The glass-shatter effect on True Musou finishers, from the PlayStation 3 version, is back."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Display change crash fixed",
+      "detail": "Changing the display mode or resolution no longer crashes the game, and a rare crash at start-up is fixed."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "New characters as computer officers",
+      "detail": "Nobuyuki and Takamaru now work as computer-controlled officers too, with their own weapons and horses."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Weapon skills on the new characters",
+      "detail": "Fire and drain weapon skills now work on Nobuyuki's and Takamaru's attacks, following their original games, and Nobuyuki's mounted musou uses his Samurai Warriors 4 moves."
+    },
     {
       "date": "2026-12-11",
       "title": "Engine decode reference finished",
