@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-13",
+  "asOf": "2026-12-16",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -1081,7 +1081,7 @@
           "progress": 75,
           "summary": "Nobuyuki now has his own slot beyond the game's limit, and Kojirō is back in his usual place.",
           "activity": "Checking every menu and mode with Nobuyuki in his new slot.",
-          "description": "New characters get their own slots beyond the game's built-in limit, with room for hundreds. Nobuyuki is the first to move into one, which puts Kojirō back in his usual place. Characters in these slots can be picked, fight, level up and save, have their own weapons, and work in Musou Battlefields, Triple Attacks, the Gallery, Duel and Gauntlet. A crash when confirming an officer in Musou Battlefields is fixed. New characters now work as computer-controlled officers too, with their own weapons and horses.",
+          "description": "New characters get their own slots beyond the game's built-in limit, with room for hundreds. Nobuyuki is the first to move into one, which puts Kojirō back in his usual place. Characters in these slots can be picked, fight, level up and save, have their own weapons, and work in Musou Battlefields, Triple Attacks, the Gallery, Duel and Gauntlet. A crash when confirming an officer in Musou Battlefields is fixed. New characters now work as computer-controlled officers too, with their own weapons and horses.\n\nIn a Free Mode test at Tong Gate, Nobuyuki went from level 51 to 52. After restarting the game, he kept his new level, experience and higher life, attack and defence. Takamaru kept his own level and experience.",
           "screenshots": []
         },
         {
@@ -1109,7 +1109,7 @@
           "progress": 60,
           "summary": "Ported outfits get their own Xtreme Costume slots, and characters can now have more outfits than the game's limit.",
           "activity": "Testing several Xtreme Costume slots per character.",
-          "description": "Ported outfits sit in their own Xtreme Costume slots in the costume list, alongside the originals, with several per character. Characters can now have more outfits than the game's built-in limit, and new characters like Nobuyuki get outfit slots too. A bug where picking some Xtreme Costumes could reset a save's progress is fixed.",
+          "description": "Ported outfits sit in their own Xtreme Costume slots in the costume list, alongside the originals, with several per character. Characters can now have more outfits than the game's built-in limit, and new characters like Nobuyuki get outfit slots too. A bug where picking some Xtreme Costumes could reset a save's progress is fixed.\n\nZhang Fei's selected Xtreme Costume stayed selected after a battle, an autosave and a restart.",
           "screenshots": [
             {
               "src": "assets/screenshots/costume-kenshin-x1.jpg",
@@ -1304,9 +1304,9 @@
       "area": "Getting the mod",
       "state": "in-progress",
       "progress": 40,
-      "summary": "A one-file installer and launcher that downloads the mod data, with an optional 4K texture pack.",
-      "activity": "Testing the installer and launcher.",
-      "description": "A one-file installer and launcher that patches a copy of the game, including the menu music, and can download an optional 4K texture pack. It is in testing and not released yet.",
+      "summary": "An installer and launcher with automatic save backups and an optional 4K texture pack.",
+      "activity": "Testing how Setup recovers from interrupted updates and keeps your settings.",
+      "description": "The launcher lets you choose graphics settings, switch between the original and redesigned menus, and download an optional 4K texture pack. The installer and launcher are still in private testing.\n\nIn an offline test, stopping an update halfway through caused Setup to forget the graphics preset and two menu choices. A fix kept all 26 settings when the update was retried. Uninstalling restored the original game files and kept the save backups. A full installation on a fresh Windows profile is still to be tested.",
       "substreams": [],
       "screenshots": []
     },
@@ -1360,6 +1360,26 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-16",
+      "title": "Nobuyuki keeps his level after a restart",
+      "detail": "Nobuyuki earned 1,571 XP and reached level 52 in Battle of Tong Gate - Redux. His new stats and XP carried over after restarting the game, along with Zhang Fei's Xtreme Costume selection."
+    },
+    {
+      "date": "2026-12-16",
+      "title": "Keeping your settings after an interrupted update",
+      "detail": "A fix in private testing kept all 26 launcher settings when Setup retried an interrupted update. Uninstalling also left the save backups intact."
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Changing resolution and quitting the game",
+      "detail": "Changing resolution in Options could make the game crash on exit. With a fix in testing, the game closed normally both from the window and through Quit Game."
+    },
+    {
+      "date": "2026-12-14",
+      "title": "Missing costume physics files restored",
+      "detail": "The test installer now includes 33 missing files that control how parts of outfits move, including the skirt on Zhang Fei's Xtreme Costume."
+    },
     {
       "date": "2026-12-13",
       "title": "Nobuyuki's multi-hit attacks",
