@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#091427">
   <meta name="description" content="Follow progress on the Warriors Orochi 3 Ultimate Xtreme Legends mod.">
   <title>WO3U Xtreme Legends — Project progress</title>
-  <link rel="stylesheet" href="map.css?v=7">
+  <link rel="stylesheet" href="map.css?v=8">
 </head>
 <body>
   <header class="masthead">
@@ -68,6 +68,53 @@
       return row;
     }
 
+    function renderUpdates(updates) {
+      const timeline = document.querySelector("#timeline");
+      const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+      const dayLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+
+      function group(parent, kind, date, label, count, open) {
+        const row = el("li", kind);
+        const box = el("details");
+        box.open = open;
+        const summary = el("summary");
+        const time = el("time", "", label);
+        time.dateTime = date;
+        summary.append(time, el("span", "day-count", ` · ${count} ${count === 1 ? "update" : "updates"}`));
+        const list = kind === "month" ? el("ol", "days") : el("ul", "day-items");
+        box.append(summary, list);
+        row.append(box);
+        parent.append(row);
+        return list;
+      }
+
+      const months = new Map();
+      for (const update of [...updates].sort((a, b) => b.date.localeCompare(a.date))) {
+        const key = update.date.slice(0, 7);
+        if (!months.has(key)) months.set(key, { days: new Map(), count: 0 });
+        const month = months.get(key);
+        month.count++;
+        if (!month.days.has(update.date)) month.days.set(update.date, []);
+        month.days.get(update.date).push(update);
+      }
+
+      timeline.replaceChildren();
+      for (const [key, month] of months) {
+        const latest = !timeline.childElementCount;
+        const label = monthLabel.format(new Date(`${key}-01T00:00:00Z`));
+        const days = group(timeline, "month", key, label, month.count, latest);
+        for (const [date, items] of month.days) {
+          const day = dayLabel.format(new Date(`${date}T00:00:00Z`));
+          const list = group(days, "day", date, day, items.length, latest && !days.childElementCount);
+          for (const update of items) {
+            const li = el("li");
+            li.append(el("strong", "", update.title), el("p", "", update.detail));
+            list.append(li);
+          }
+        }
+      }
+    }
+
     window.trackerRender = (data) => {
       lines.replaceChildren(...data.streams.map(renderLine));
       if (window.startHomeEdit) window.startHomeEdit(lines);
@@ -76,31 +123,7 @@
     loadTracker()
       .then((data) => {
         window.trackerRender(data);
-        // Updates grouped by day; each day is a collapsible section, newest open.
-        const timeline = document.querySelector("#timeline");
-        const days = new Map();
-        [...data.updates].sort((a, b) => b.date.localeCompare(a.date)).forEach((update) => {
-          if (!days.has(update.date)) days.set(update.date, []);
-          days.get(update.date).push(update);
-        });
-        [...days.entries()].forEach(([date, items], i) => {
-          const day = el("li", "day");
-          const box = el("details");
-          box.open = i === 0;
-          const summary = el("summary");
-          const time = el("time", "", formatDate(date));
-          time.dateTime = date;
-          summary.append(time, el("span", "day-count", ` · ${items.length} ${items.length === 1 ? "update" : "updates"}`));
-          const list = el("ul", "day-items");
-          items.forEach((update) => {
-            const li = el("li");
-            li.append(el("strong", "", update.title), el("p", "", update.detail));
-            list.append(li);
-          });
-          box.append(summary, list);
-          day.append(box);
-          timeline.append(day);
-        });
+        renderUpdates(data.updates);
         document.querySelector("#as-of").textContent =
           `Last updated ${formatDate(data.asOf)}. Progress figures are rough estimates, not release dates.`;
       })
