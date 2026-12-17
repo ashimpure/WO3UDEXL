@@ -7,9 +7,9 @@
       "area": "Character additions",
       "state": "in-progress",
       "progress": 2,
-      "summary": "Nobuyuki Sanada and Takamaru are playable in testing. More than 90 others are on the wishlist.",
-      "activity": "Testing Takamaru's effects and musou, and Nobuyuki on his own skeleton.",
-      "description": "Characters from other Warriors games, added as new playable characters. Nobuyuki Sanada is the first and is playable in testing in his own character slot. Takamaru from Samurai Warriors 3 is the second and is now playable in testing too. The rest of the list is a wishlist, so the overall figure stays low until more characters are started.",
+      "summary": "Nobuyuki Sanada and Takamaru are the first two characters I've brought over to Orochi 3, with another 90 or so on my wishlist. Both are playable in the test build.",
+      "activity": "Checking how Nobuyuki moves on his original skeleton and how Takamaru's effects look during his Musou.",
+      "description": "I started with Nobuyuki Sanada from Samurai Warriors 4, followed by Takamaru from Samurai Warriors 3. You can pick either of them without losing anyone from the original cast.\n\nThe percentage here covers everyone I'd like to bring over eventually, so it'll stay fairly low for a while. You can follow each character's progress separately below.",
       "substreams": [
         {
           "id": "nobuyuki-sanada",
@@ -17,14 +17,14 @@
           "area": "Samurai Warriors 4",
           "state": "in-progress",
           "progress": 75,
-          "summary": "Playable in his own slot with his own Samurai Warriors 4 moveset, musou camera, effects, voice, art and weapons.",
-          "activity": "Testing his multi-hit attacks, battle lines and weapon trails against Samurai Warriors 4.",
-          "description": "Nobuyuki is ported from Samurai Warriors 4 and has his own character slot on the Samurai 4 tab, so Kojirō is back in his usual place. He has his Samurai Warriors 4 model, cloth physics, stats, battle voice and all six weapons, each with its own weapon card.\n\nHis moveset is his own, built from Samurai Warriors 4, with its musou camera, attack effects and musou kanji. His Triple Attack uses his three-tornado musou, and his musou cut-in has its own close-up. Attack ranges, projectiles, effect colours and horseback animations follow Samurai Warriors 4 and are being tested.\n\nHis model runs on his own Samurai Warriors 4 skeleton, with his original arm and sleeve twist joints, his own cloth physics and properly drawn hair. This is in testing. He has one outfit, his Samurai Warriors 4 one. The tornadoes in his musou now follow him and face the way they do in Samurai Warriors 4. A crash at the start of his musou is fixed, and his musou no longer restarts after a few frames. His musou and True Musou cameras play in Samurai Warriors 4's order and ease out at the end. His shadow now matches his model, and his switch-in moves use his own animations. These are in testing.\n\nHow hard his attacks knock, push and launch enemies now follows Samurai Warriors 4, and so does his damage. He gets up from the ground with his own Samurai Warriors 4 moves, his attack shouts play, and his move list shows his own moves. These are in testing. Switching between officers with Nobuyuki in the party is now safe, and the other officers' own switch-in attacks still play. His mounted musou and jump landing now use his Samurai Warriors 4 moves, his multi-hit attacks follow Samurai Warriors 4's hit rules, and fire and drain weapon skills work on his attacks. He speaks his own battle lines, with subtitles, and his Samurai Warriors 4 voice when picked on Officer Select.",
+          "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3, right down to the three tornadoes he summons during a Triple Attack.",
+          "activity": "Comparing his multi-hit attacks, battle dialogue and weapon trails with Samurai Warriors 4.",
+          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nMuch of the recent work has been on how his attacks feel. I'm testing how much damage each hit does, how often it connects and how far it sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
               "alt": "Character select showing the Samurai 4 tab with Nobuyuki Sanada in his own slot, with his own art",
-              "caption": "Nobuyuki on the Samurai 4 tab, in his own slot with his own art."
+              "caption": "Nobuyuki's artwork on the Samurai 4 tab."
             },
             {
               "src": "assets/screenshots/nobuyuki-gallery.jpg",
@@ -39,9 +39,9 @@
           "area": "Samurai Warriors 3",
           "state": "in-progress",
           "progress": 60,
-          "summary": "Playable in testing with his Samurai Warriors 3 model, katanas, moves and musou. His button inputs follow Samurai Warriors 3, and his effects are being worked on.",
-          "activity": "Working on his Samurai Warriors 3 effects.",
-          "description": "Takamaru is ported from Samurai Warriors 3 into his own character slot and is in game in testing. He has his own model, character select art and katanas, named as in Samurai Warriors 3. His moveset and musou use the same button inputs as in Samurai Warriors 3, along with his invisibility Special Skill. His Samurai Warriors 3 effects are being worked on. Computer-controlled Takamaru uses his moves too. He has his own voice set, no longer shared with Nobuyuki, and his own faces in the Emotion Chart and battle messages, plus his picture in the lottery. His attack shouts now come from Samurai Warriors 3. Weapon skills such as fire now follow his Samurai Warriors 3 moves, and he speaks his own Samurai Warriors 3 battle lines and Officer Select voice.",
+          "summary": "If you've played Takamaru in Samurai Warriors 3, you'll recognise the controls in the test build, including the combination for his invisibility skill.",
+          "activity": "Bringing over the remaining visual effects from Samurai Warriors 3.",
+          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I'm still working through the effects for those attacks.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves.",
           "substreams": [],
           "screenshots": [
             {
@@ -110,7 +110,7 @@
         {
           "src": "assets/screenshots/nobuyuki-charsel.jpg",
           "alt": "Character select showing the Samurai 4 tab with Nobuyuki Sanada in his own slot, with his own art",
-          "caption": "Nobuyuki on the Samurai 4 tab, in his own slot with his own art."
+          "caption": "Nobuyuki in his new slot under Samurai 4."
         }
       ]
     },
@@ -120,9 +120,9 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "About 150 outfits from other games are in testing, out of hundreds planned across the Warriors games.",
-      "activity": "Fixing clipping and seams on the outfits in testing.",
-      "description": "Outfits from other games, grouped by series. Hundreds are planned, so the overall figure is low. Ported outfits now sit in their own Xtreme Costume slots instead of replacing existing outfits.",
+      "summary": "Around 150 costumes from other Warriors games are in testing, with several hundred more I'd like to bring over.",
+      "activity": "Tidying up visible seams and places where clothing passes through the character.",
+      "description": "You'll find the new outfits alongside the originals under Xtreme Costume, so you can keep using your favourites. I've grouped them here by the series they come from. The overall estimate includes the hundreds of outfits still on my list.",
       "substreams": [
         {
           "id": "dynasty-warriors-costumes",
@@ -130,9 +130,9 @@
           "area": "Dynasty Warriors series",
           "state": "in-progress",
           "progress": 5,
-          "summary": "All 21 Dynasty Warriors: Overlords outfits are in testing. Dynasty Warriors 8, 9 and Origins outfits are planned.",
-          "activity": "Testing the Dynasty Warriors: Overlords outfits.",
-          "description": "Outfits from the Dynasty Warriors games, for the Wei, Wu, Shu, Jin and Other characters.",
+          "summary": "All 21 Dynasty Warriors: Overlords outfits are in testing, with designs from 8, 9 and Origins on my wishlist.",
+          "activity": "Checking how the Overlords costumes move in battle.",
+          "description": "I'd like to bring over outfits from Dynasty Warriors 8, 9 and Origins as well as Overlords. That covers characters from Wei, Wu, Shu and Jin, along with those under Other.",
           "screenshots": [],
           "substreams": [
             {
@@ -141,9 +141,9 @@
               "area": "Dynasty Warriors 8",
               "state": "planning",
               "progress": 0,
-              "summary": "Outfits from Dynasty Warriors 8 are planned.",
-              "activity": "Dynasty Warriors 8 outfits are planned.",
-              "description": "Outfits from Dynasty Warriors 8. Characters will be added here as work on them starts.",
+              "summary": "I'd like to include outfits from Dynasty Warriors 8 in the Xtreme Costume list.",
+              "activity": "Costumes from Dynasty Warriors 8.",
+              "description": "I'll list the characters here as I start bringing their Dynasty Warriors 8 outfits over to Orochi 3.",
               "screenshots": []
             },
             {
@@ -152,9 +152,9 @@
               "area": "Dynasty Warriors 9",
               "state": "planning",
               "progress": 0,
-              "summary": "Outfits from Dynasty Warriors 9 are planned.",
-              "activity": "Dynasty Warriors 9 outfits are planned.",
-              "description": "Outfits from Dynasty Warriors 9. Characters will be added here as work on them starts.",
+              "summary": "Dynasty Warriors 9 is one of the games I have in mind for the returning cast's extra outfits.",
+              "activity": "Outfits for returning Dynasty Warriors characters.",
+              "description": "These costumes are still on the wishlist. You'll be able to follow each character's progress here once work begins.",
               "screenshots": []
             },
             {
@@ -163,9 +163,9 @@
               "area": "Dynasty Warriors: Origins",
               "state": "planning",
               "progress": 0,
-              "summary": "Outfits from Dynasty Warriors: Origins are planned.",
-              "activity": "Dynasty Warriors: Origins outfits are planned.",
-              "description": "Outfits from Dynasty Warriors: Origins. Characters will be added here as work on them starts.",
+              "summary": "I'm planning to bring some of the Dynasty Warriors: Origins designs to Orochi 3.",
+              "activity": "Costumes from Origins.",
+              "description": "This is where I'll keep track of the Origins outfits as I start work on each character.",
               "screenshots": []
             },
             {
@@ -174,9 +174,9 @@
               "area": "other Dynasty Warriors games",
               "state": "in-progress",
               "progress": 70,
-              "summary": "All 21 Dynasty Warriors: Overlords outfits are in game in testing, with Overlords' own physics. A new build fixes cracks, hands and proportions.",
-              "activity": "Testing the Dynasty Warriors: Overlords outfits after the latest fixes.",
-              "description": "Outfits from other Dynasty Warriors games. All 21 Dynasty Warriors: Overlords outfits are in game in testing, each in its character's Xtreme Costume slot. Their capes, hair, sashes and ribbons use Overlords' own physics, so they move as they do in Overlords. Their colours and shading come from each outfit's own materials. Metal and cloth now shine differently, using each outfit's own roughness. Capes and panels on Guan Yu, Zhang Fei, Liu Bei, Lu Bu and Sima Shi now rest where they do in Overlords. Their hair now has cleaner edges, and Guan Ping's uses the hair from his main outfit.\n\nThe latest build, in testing, closes the cracks where cloth meets the body. Cao Pi, Sun Shangxiang, Diaochan and Da Qiao now have hands that match the game's own, and Lu Xun's and Cao Pi's body proportions match Overlords. Capes and ribbons are posed as they are in Overlords' own animations, and stray strips on Da Qiao, Ma Chao and Guan Yu are fixed. Cloth on these outfits now shows its fabric detail. Cloth now moves smoothly between physics steps. Zhuge Liang's and Liu Bei's skirts sit as they do in Overlords when standing and running, and Da Qiao's skin uses the game's skin shading. Ma Chao's outfit no longer freezes a battle as it loads, and the last cracks on Cao Pi and Guan Ping are closed. Cloth on Zhuge Liang, Guan Ping, Cai Wenji and Sima Shi clips through their legs much less during attacks, and Sima Shi's robe and cape sit better.",
+              "summary": "I'm testing all 21 Dynasty Warriors: Overlords outfits with their original cloth physics, including a few adjustments to how they fit.",
+              "activity": "Checking the fit and movement of the revised Overlords outfits.",
+              "description": "Each outfit has its own Xtreme Costume slot. I've used the original Overlords physics for hair, capes, sashes and ribbons, so they follow the character's movements as they do in Overlords. The materials give each costume its colour and texture, from the weave of the fabric to the way metal catches the light.\n\nI've adjusted how the capes and panels hang on Guan Yu, Zhang Fei, Liu Bei, Lu Bu and Sima Shi. Zhuge Liang and Liu Bei's skirts sit closer to the originals when standing and running, with smoother movement between steps. During attacks there's less clipping around the legs on Zhuge Liang, Guan Ping, Cai Wenji and Sima Shi. I've also adjusted Sima Shi's robe.\n\nThe latest test build closes gaps along the clothing, including the last few on Cao Pi and Guan Ping. Cao Pi, Sun Shangxiang, Diaochan and Da Qiao have hands that match the rest of the cast, while Lu Xun and Cao Pi are closer to their original proportions. Hair has cleaner edges, with Guan Ping using the hair from his regular outfit.\n\nI've tidied up stray strips of fabric on Da Qiao, Ma Chao and Guan Yu, matched Da Qiao's skin to the game's lighting and fixed a freeze when loading a battle with Ma Chao's outfit equipped.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/ov-cwj-05.jpg",
@@ -293,9 +293,9 @@
           "area": "Samurai Warriors series",
           "state": "in-progress",
           "progress": 15,
-          "summary": "96 Samurai Warriors 4 outfits are in testing, and all Samurai Warriors 3 Z Special outfits are ported. Samurai Warriors 4-II and 5 are planned.",
-          "activity": "Fixing clipping and seams on the outfits in testing.",
-          "description": "Outfits from the Samurai Warriors games, brought over to the same characters in this game.",
+          "summary": "I've brought over the remaining Samurai Warriors 3 Z Special outfits and have 96 from Samurai Warriors 4 in testing.",
+          "activity": "Checking for gaps in the fabric and clipping during attacks.",
+          "description": "Each outfit goes to the character who wore it in the original game. Once I've worked through the earlier costumes, I'd like to include some from Samurai Warriors 4-II and 5 as well.",
           "screenshots": [],
           "substreams": [
             {
@@ -304,9 +304,9 @@
               "area": "Samurai Warriors 4",
               "state": "in-progress",
               "progress": 70,
-              "summary": "96 Samurai Warriors 4 outfits, including DLC outfits, all with cloth physics, sit in their own Xtreme Costume slots.",
-              "activity": "Fixing clipping and seams, with hair and capes now drawn properly.",
-              "description": "Every Samurai Warriors 4 outfit for the Samurai Warriors characters in this game is being brought over, DLC outfits included, with several per character. 96 are built, all with cloth physics. They sit in their own Xtreme Costume slots next to the originals, marked with their own icon in the costume list.\n\nThey are rebuilt at full quality, with shine matched to the game's lighting. See-through pieces such as glasses draw properly, and cloth clips less against the body. They are being tested.",
+              "summary": "All 96 outfits I've brought over from Samurai Warriors 4 have cloth physics, including the DLC costumes.",
+              "activity": "Tidying up seams and clipping after the hair and cape fixes.",
+              "description": "I'd like to include every Samurai Warriors 4 outfit for characters who appear in Orochi 3. Several characters already have a choice of Xtreme Costumes in the test build, marked with a separate icon beside their original outfits.\n\nI've kept the full detail of the original designs while adjusting their sheen to suit the lighting here. Glasses and other transparent pieces display properly, and there's less clipping where fabric meets the body.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/xc-aya-1.jpg",
@@ -751,9 +751,9 @@
               "area": "Samurai Warriors 4-II",
               "state": "planning",
               "progress": 0,
-              "summary": "Outfits from Samurai Warriors 4-II are planned.",
-              "activity": "Samurai Warriors 4-II outfits are planned.",
-              "description": "Outfits from Samurai Warriors 4-II. Characters will be added here as work on them starts.",
+              "summary": "I'd like to expand the Samurai Warriors 4 selection with outfits from 4-II.",
+              "activity": "Additional designs from Samurai Warriors 4-II.",
+              "description": "I'll keep the 4-II costumes separate here so you can see which designs come from each game as I bring them over.",
               "screenshots": []
             },
             {
@@ -762,9 +762,9 @@
               "area": "Samurai Warriors 5",
               "state": "planning",
               "progress": 0,
-              "summary": "Outfits from Samurai Warriors 5 are planned.",
-              "activity": "Samurai Warriors 5 outfits are planned.",
-              "description": "Outfits from Samurai Warriors 5. Characters will be added here as work on them starts.",
+              "summary": "The Samurai Warriors 5 designs are also on my costume wishlist.",
+              "activity": "Outfits from Samurai Warriors 5.",
+              "description": "I haven't started on this set yet. Once I do, I'll list the outfits here under the characters who wear them.",
               "screenshots": []
             },
             {
@@ -773,9 +773,9 @@
               "area": "other Samurai Warriors games",
               "state": "complete",
               "progress": 100,
-              "summary": "All the Samurai Warriors 3 Z Special outfits not already in this game, about 30, are ported.",
-              "activity": "All Samurai Warriors 3 Z Special outfits are ported. Any fixes left are handled with the other outfits.",
-              "description": "Outfits from other Samurai Warriors games. Most Samurai Warriors 3 Z Special outfits are already in this game. The other 30 or so are ported into Xtreme Costume slots, with their physics. Any fixes left are handled with the other outfits.",
+              "summary": "Orochi 3 already includes most of the Samurai Warriors 3 Z Special costumes, so I've brought over the 30 or so that were missing.",
+              "activity": "Any remaining adjustments are part of the wider costume work.",
+              "description": "You'll find the extra Samurai Warriors 3 Z Special outfits under Xtreme Costume, complete with their original physics. I'll handle any further fixes alongside the other costume sets.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/xc-ginchiyo-tachibana-4.jpg",
@@ -942,9 +942,9 @@
           "area": "Other games",
           "state": "in-progress",
           "progress": 45,
-          "summary": "Outfits from outside the Warriors series: Sophitia from Soulcalibur, including her PlayStation 3 outfit, and Okuni from Nioh 2.",
-          "activity": "Testing Okuni's Nioh 2 outfit in game.",
-          "description": "Outfits from games outside the Warriors series. Characters will be added here as work on them starts.",
+          "summary": "I've also looked outside the Warriors series for costumes, including Sophitia's from Soulcalibur and Okuni's from Nioh 2.",
+          "activity": "Checking Okuni's skirt and sleeves in battle.",
+          "description": "One of the outfits I've brought back for Sophitia is the one from the PlayStation 3 release that was missing on PC. I'll add other characters here as I start work on their costumes.",
           "screenshots": [],
           "substreams": [
             {
@@ -953,9 +953,9 @@
               "area": "Soulcalibur",
               "state": "in-progress",
               "progress": 35,
-              "summary": "Her Broken Destiny outfit is built and the skirt physics work. The braid physics still need fixing.",
-              "activity": "Fixing the physics on her braid.",
-              "description": "Sophitia's Broken Destiny outfit from Soulcalibur. The skirt moves properly in battle. The braid hangs correctly in the Gallery but drops to the ground in battle. A few Soulcalibur 2 outfits are planned for later.",
+              "summary": "Sophitia's Broken Destiny skirt moves as it should in battle, although her braid still needs some work.",
+              "activity": "Correcting how her braid moves outside the Gallery.",
+              "description": "Her braid hangs properly when you view the Soulcalibur: Broken Destiny outfit in the Gallery, but drops to the ground as soon as you take her into battle. I'd also like to bring over a few of her Soulcalibur 2 outfits later on.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/xc-sophitia-1.jpg",
@@ -970,9 +970,9 @@
               "area": "Nioh 2",
               "state": "in-progress",
               "progress": 70,
-              "summary": "Okuni's Nioh 2 outfit is in testing, with a cloth skirt and sleeves.",
-              "activity": "Testing her outfit, with seams and clipping fixed.",
-              "description": "Okuni's outfit from Nioh 2, brought over to Okuni in this game, with cloth physics of its own on her skirt and sleeves. The skirt seams, the body showing through and her feet through her shoes have been fixed. It is in testing.",
+              "summary": "I'm testing Okuni's Nioh 2 costume with separate cloth movement for her skirt and sleeves.",
+              "activity": "Checking the fit of Okuni's outfit after the latest fixes.",
+              "description": "I've closed the seams on Okuni's skirt and fixed the places where her body showed through the fabric. Her feet should stay inside her shoes in the latest test build too.",
               "substreams": [],
               "screenshots": [
                 {
@@ -988,9 +988,9 @@
               "area": "Warriors Orochi 3 (PlayStation 3)",
               "state": "complete",
               "progress": 100,
-              "summary": "Sophitia's outfit from the PlayStation 3 release is in, with physics.",
-              "activity": "Sophitia's PlayStation 3 outfit is in.",
-              "description": "Sophitia's outfit from the PlayStation 3 release's guest pack, which the PC release does not include. It is converted with physics into an Xtreme Costume slot, with its lighting matched to her stock outfit.",
+              "summary": "I've brought back the outfit Sophitia had in the PlayStation 3 guest pack.",
+              "activity": "Sophitia's extra costume is available under Xtreme Costume.",
+              "description": "This outfit was missing from the PC release. I've given it an Xtreme Costume slot of its own, complete with cloth physics and lighting to match Sophitia's regular outfit.",
               "substreams": [],
               "screenshots": [
                 {
@@ -1008,9 +1008,9 @@
           "area": "Warriors Orochi 3 Ultimate (Asia)",
           "state": "complete",
           "progress": 100,
-          "summary": "The outfits exclusive to the Asia DLC are in the game.",
-          "activity": "The Asia-exclusive outfits are in the game.",
-          "description": "The outfits exclusive to the Asia release's DLC, brought over to this version: Da Ji, Gracia and two for Lu Xun.",
+          "summary": "Da Ji, Gracia and Lu Xun can wear the costumes originally released as DLC in Asia.",
+          "activity": "All four costumes are available in the build.",
+          "description": "I've brought over four outfits from the Asian release, one each for Da Ji and Gracia and two for Lu Xun.",
           "substreams": [],
           "screenshots": [
             {
@@ -1044,9 +1044,9 @@
       "area": "Weapons for existing characters",
       "state": "in-progress",
       "progress": 10,
-      "summary": "New weapons for existing characters. The Asia-exclusive DLC weapons are in.",
-      "activity": "The Asia-exclusive DLC weapons are in. Other weapons have not been chosen yet.",
-      "description": "New weapons for characters already in the game. The Asia-exclusive DLC weapons are in. Weapons from elsewhere in the series may follow; none have been chosen yet.",
+      "summary": "The first weapons I've added for the existing cast come from DLC originally exclusive to Asia.",
+      "activity": "All 12 DLC weapons are in the build.",
+      "description": "I'd like to give some of the original cast a wider choice of weapons. I've started with the Asian DLC and haven't settled on which weapons to bring over from elsewhere in the series yet.",
       "substreams": [
         {
           "id": "asia-dlc-weapons",
@@ -1054,9 +1054,9 @@
           "area": "Warriors Orochi 3 Ultimate (Asia)",
           "state": "complete",
           "progress": 100,
-          "summary": "The 12 weapons exclusive to the Asia DLC are in the game.",
-          "activity": "The 12 Asia-exclusive DLC weapons are in the game.",
-          "description": "The 12 weapons exclusive to the Asia release's DLC, including Zhao Yun's Martial Dragon Spear and Ma Chao's Echo of Justice, are in the characters' weapon lists.",
+          "summary": "All 12 weapons from the Asia-exclusive DLC appear in their owners' weapon lists.",
+          "activity": "The full set is available to equip.",
+          "description": "Among the 12 additions you'll find Zhao Yun's Martial Dragon Spear and Ma Chao's Echo of Justice, both listed alongside their usual weapons.",
           "substreams": [],
           "screenshots": []
         }
@@ -1069,9 +1069,9 @@
       "area": "Character and costume selection",
       "state": "in-progress",
       "progress": 65,
-      "summary": "The Samurai 4 tab is in, Nobuyuki has his own slot, and ported outfits now get their own Xtreme Costume slots.",
-      "activity": "Testing several Xtreme Costume slots per character.",
-      "description": "Room in the game for more characters and outfits: extra character slots, new tabs on the character select screen and extra outfit spaces. Making the characters and outfits themselves is tracked separately.",
+      "summary": "There's room on the roster for new characters like Nobuyuki, while extra outfits appear alongside the originals as Xtreme Costumes.",
+      "activity": "Trying several Xtreme Costumes on the same character.",
+      "description": "Adding a character means finding room for them wherever you pick an officer, from the new Samurai 4 tab to the Duel menu. This section covers how the game handles those extra spaces. You can follow work on the characters and outfits themselves separately.",
       "substreams": [
         {
           "id": "extra-character-slots",
@@ -1079,9 +1079,9 @@
           "area": "Character selection",
           "state": "in-progress",
           "progress": 75,
-          "summary": "Nobuyuki now has his own slot beyond the game's limit, and Kojirō is back in his usual place.",
-          "activity": "Checking every menu and mode with Nobuyuki in his new slot.",
-          "description": "New characters get their own slots beyond the game's built-in limit, with room for hundreds. Nobuyuki is the first to move into one, which puts Kojirō back in his usual place. Characters in these slots can be picked, fight, level up and save, have their own weapons, and work in Musou Battlefields, Triple Attacks, the Gallery, Duel and Gauntlet. A crash when confirming an officer in Musou Battlefields is fixed. New characters now work as computer-controlled officers too, with their own weapons and horses.",
+          "summary": "Giving Nobuyuki a slot beyond the original roster limit means Kojirō can keep his usual place.",
+          "activity": "Checking Nobuyuki's new slot across the menus and game modes.",
+          "description": "I've made room for hundreds of extra officers. Nobuyuki was the first to move into a new slot, where he can equip his own weapons, fight and level up without losing progress when you save.\n\nThe extra slots work in the Gallery, Duel, Gauntlet and Musou Battlefields, including a fix for a crash when confirming your choice of officer. New characters can take part in Triple Attacks or fight under computer control with their own weapons and horses.",
           "screenshots": []
         },
         {
@@ -1090,9 +1090,9 @@
           "area": "Character selection",
           "state": "in-progress",
           "progress": 50,
-          "summary": "A Samurai 4 tab on Character Select and Duel, with Nobuyuki in it.",
-          "activity": "The Samurai 4 tab is in on Character Select and Duel.",
-          "description": "New tabs on the character select screen, starting with Samurai 4 for Nobuyuki and later Samurai Warriors 4 characters. It works on Character Select and Duel; the Gallery is next. Other tabs haven't been decided yet.",
+          "summary": "You'll find Nobuyuki under the new Samurai 4 tab in both Officer Select and Duel.",
+          "activity": "The Gallery is next in line for the Samurai 4 tab.",
+          "description": "I've left room under Samurai 4 for more characters from the same game. I'd like to use the same grouping in the Gallery before deciding which other tabs to add.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -1107,9 +1107,9 @@
           "area": "Costume selection",
           "state": "in-progress",
           "progress": 60,
-          "summary": "Ported outfits get their own Xtreme Costume slots, and characters can now have more outfits than the game's limit.",
-          "activity": "Testing several Xtreme Costume slots per character.",
-          "description": "Ported outfits sit in their own Xtreme Costume slots in the costume list, alongside the originals, with several per character. Characters can now have more outfits than the game's built-in limit, and new characters like Nobuyuki get outfit slots too. A bug where picking some Xtreme Costumes could reset a save's progress is fixed.",
+          "summary": "Each character can have several Xtreme Costumes, even if they've already filled every original costume slot.",
+          "activity": "Checking how the game handles several extra outfits on one officer.",
+          "description": "I've extended the costume list so you can switch between the original outfits and the ones I've brought over. New characters like Nobuyuki get the same choice of slots. I've also fixed a problem where selecting certain Xtreme Costumes could reset your save progress.",
           "screenshots": [
             {
               "src": "assets/screenshots/costume-kenshin-x1.jpg",
@@ -1123,13 +1123,13 @@
     },
     {
       "id": "newer-movesets-on-old-characters",
-      "title": "Newer Movesets (On old characters)",
+      "title": "Updated movesets for existing characters",
       "area": "Movesets",
       "state": "planning",
       "progress": 0,
-      "summary": "Newer movesets for characters already in the game are planned.",
-      "activity": "Newer movesets for existing characters are planned.",
-      "description": "",
+      "summary": "I'd like to give some of the existing cast their movesets from later Warriors games.",
+      "activity": "Updated movesets for returning characters.",
+      "description": "This covers characters you can already play in Orochi 3. The idea is to bring over attacks they gained in later appearances, with work on entirely new characters tracked separately.",
       "substreams": [],
       "screenshots": []
     },
@@ -1139,9 +1139,9 @@
       "area": "Visual quality",
       "state": "in-progress",
       "progress": 75,
-      "summary": "Filmic colour, ambient occlusion, sharper textures, softer character shadows and skin, water reflections, and metal armour that reflects its surroundings.",
-      "activity": "Trying the new HD stage textures, bounce lighting and better hair and eye shading.",
-      "description": "The mod uses its own graphics add-on, with Performance, Balanced and Quality presets.\n\nWorking in game: smoother edges, stronger light shafts, sharper and softer-edged shadows, shadows from stage scenery, filmic colour, ambient occlusion, a second layer of distant fog, sharper textures at an angle and on distant soldiers, softer character shadows and skin, reflections on water, and less colour banding. Hair has a new shine.\n\nFixed: a crash when the display mode or resolution changes, a rare crash at start-up, a rare hang while a battle loads, a rare graphics crash, slowdown on the Gauntlet DLC stage, brief screen flashes during camera pans, a rare one-frame darkening of the screen, shadows popping in on some stages, and two crashes when a battle loads.\n\nIn testing: metal armour that reflects its surroundings, sharper on polished metal and softer on rough surfaces. HD textures for every stage are built, and bounce lighting is being tried next. The glass-shatter effect on True Musou finishers, from the PlayStation 3 version, is back.",
+      "summary": "I've been working on a slightly more filmic look for Orochi 3, with softer shadows on characters and reflections that pick up the scenery around them.",
+      "activity": "Trying out HD stage textures, reflected light and new shading for hair and eyes.",
+      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nRecent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.",
       "substreams": [],
       "screenshots": [
         {
@@ -1170,9 +1170,9 @@
       "area": "Menus and accessibility",
       "state": "in-progress",
       "progress": 70,
-      "summary": "The menu scaling has been reworked, and menus hold up on 21:9 and 16:10 screens. Xbox, PlayStation 5 and Switch 2 button prompts are in.",
-      "activity": "Fitting the menus to ultrawide screens.",
-      "description": "Menus across the game have been rescaled to fit modern screens, including the Gallery screens. They have been tested at 16:9, 16:10 and 21:9. Button prompts for Xbox, PlayStation 5 and Switch 2 controllers have been added.",
+      "summary": "I've rescaled the menus for a wider range of screens and added button prompts for Xbox, PlayStation 5 and Switch 2 controllers.",
+      "activity": "Adjusting menu layouts for ultrawide displays.",
+      "description": "The new scaling carries through to the Gallery and the rest of the menus. I've checked the layouts at 16:9, 16:10 and 21:9, with prompts for all three controller families.",
       "substreams": [],
       "screenshots": [
         {
@@ -1263,9 +1263,9 @@
       "area": "Display",
       "state": "ready-to-test",
       "progress": 85,
-      "summary": "Menus, movies, loading screens and the battle HUD fit 21:9 and 32:9 screens, with no black bars in borderless or fullscreen mode.",
-      "activity": "Ultrawide support is ready for a full play-through.",
-      "description": "Support for 21:9 and 32:9 displays. Menus and Officer Select sit in the centre of the screen, movies and loading screens keep their shape with borders at the sides, and the game starts at the ultrawide resolution you last chose. A full play-through is next. In borderless and fullscreen mode the game now fills an ultrawide screen with no black bars, by default. The battle HUD sits at the screen edges, name tags keep their shape, menu art fills the screen, and the Gauntlet HUD is fixed.",
+      "summary": "Orochi 3 can fill a 21:9 or 32:9 screen in both borderless and fullscreen modes, with the battle HUD out at the edges.",
+      "activity": "A full playthrough on an ultrawide display.",
+      "description": "The game remembers your last ultrawide resolution and fills the screen by default. Menus and Officer Select stay centred while the artwork extends to the edges. Movies and loading screens keep their original proportions, so you may still see borders either side of those.\n\nIn battle, name tags keep their shape even at 32:9. I've also adjusted the Gauntlet HUD to fit the wider layout.",
       "substreams": [],
       "screenshots": [
         {
@@ -1281,9 +1281,9 @@
       "area": "Battle size and performance",
       "state": "ready-to-test",
       "progress": 90,
-      "summary": "Battles can now hold up to 1,000 characters instead of 180. The busiest stage reached 999, all armed, with no slowdown.",
-      "activity": "Testing the biggest battles with up to 4,096 models loaded at once.",
-      "description": "The game normally limits a battle to 180 characters, so soldiers disappear and reappear as others spawn. The limit is now 1,000, and the busiest stage reached 999 characters, all armed, with no slowdown. Characters are also drawn further away. Crashes found in the busiest battles have been fixed, and musou close-ups now show in big battles. Gameplay testing comes later. In very large battles, an officer you switch to no longer turns invisible. Short freezes in battle when the PC's drive is busy are fixed. Overhead health bars now show for up to 1,000 characters instead of 180, battles hold up to 122 items instead of 42, party weapons no longer flicker out, characters no longer vanish in long busy battles, and a crash at the Gauntlet camp is fixed. The game can now keep up to 4,096 models loaded at once, twice as many as before, without slowdown.",
+      "summary": "I've raised the battlefield limit from 180 characters to 1,000, with the busiest stage so far managing 999 armed characters without any noticeable slowdown.",
+      "activity": "Testing the busiest stages with up to 4,096 models in memory.",
+      "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm still testing how these changes hold up in play.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles.",
       "substreams": [],
       "screenshots": [
         {
@@ -1304,21 +1304,21 @@
       "area": "Getting the mod",
       "state": "in-progress",
       "progress": 40,
-      "summary": "An installer and launcher with automatic save backups and an optional 4K texture pack.",
-      "activity": "Testing installs and updates on Windows.",
-      "description": "The launcher lets you adjust the graphics, switch between the original and redesigned menus, and download the optional 4K texture pack. Uninstalling the mod keeps your save backups. Still in testing.",
+      "summary": "The installer comes with a launcher that backs up your saves automatically and lets you choose whether to install the 4K texture pack.",
+      "activity": "Testing the installer and update process on Windows.",
+      "description": "From the launcher you can adjust the graphics, download the optional 4K textures or switch back to the original menus if you prefer them. Your save backups stay on the PC even if you uninstall the mod.",
       "substreams": [],
       "screenshots": []
     },
     {
       "id": "named-officers-to-uniques",
-      "title": "Named officers become new characters",
+      "title": "Named officers in battle",
       "area": "Battle content",
       "state": "planning",
       "progress": 5,
-      "summary": "Named officers in battle, such as Nobuyuki Sanada, will appear as the new characters with their own model and moves.",
-      "activity": "Looking at how named officers are set up in the game data.",
-      "description": "Many stages have named officers who aren't playable, such as Nobuyuki Sanada. The plan is for them to appear as the new playable characters instead, with their own model and moveset. The game already does this for a few characters. This comes after the new character slots, since each new character needs a slot of their own first.",
+      "summary": "I'd like the named officers you meet in battle to use their playable counterparts' models and moves wherever possible.",
+      "activity": "Looking at how stages assign officers to each battle.",
+      "description": "You can already encounter Nobuyuki Sanada on some stages in the original game. With his playable slot in place, the idea is for you to recognise him by his appearance and fighting style as well as his name. Orochi 3 already handles a few officers this way.",
       "substreams": [],
       "screenshots": []
     },
@@ -1328,9 +1328,9 @@
       "area": "Battle content",
       "state": "in-progress",
       "progress": 5,
-      "summary": "The game's stage files are decoded and can be rebuilt exactly. No new stages chosen yet.",
-      "activity": "Mapping how the game's stages are built.",
-      "description": "New stages and stages brought over from other games. The game's own stage files are decoded and every stock map can be rebuilt exactly, the first step towards adding new ones. None have been chosen yet.",
+      "summary": "Now that I've worked out how to read and rebuild the game's stage files, I can start looking at which stages I'd like to bring over.",
+      "activity": "Working out how each stage fits together.",
+      "description": "I can recreate every original map exactly from its files. That gives me a starting point for building new stages as well as bringing back battlefields from other games, although I haven't picked any yet.",
       "substreams": [],
       "screenshots": []
     },
@@ -1340,21 +1340,21 @@
       "area": "Battle content",
       "state": "planning",
       "progress": 5,
-      "summary": "New enemy types are planned. None chosen yet.",
-      "activity": "New enemy types are planned.",
-      "description": "New enemy types. None have been chosen yet.",
+      "summary": "I'd like to introduce a few more enemy types to the game, although I haven't settled on which ones just yet.",
+      "activity": "Choosing which enemy types to add.",
+      "description": "This is still an idea for future work. I'll list the enemies here once I've decided which ones I'd like to bring over.",
       "substreams": [],
       "screenshots": []
     },
     {
       "id": "new-option-to-keep-selected-costume-as-t",
-      "title": "New option to keep selected costume as the default model for characters",
+      "title": "Default costumes",
       "area": "Costume options",
       "state": "planning",
       "progress": 0,
-      "summary": "An option to keep a chosen costume as a character's default model is planned.",
-      "activity": "This option is planned.",
-      "description": "",
+      "summary": "I'm planning an option to make your favourite outfit the default for each character.",
+      "activity": "A separate costume preference for each officer.",
+      "description": "The idea is that once you've picked a favourite outfit for a character, the game would use it by default whenever that character appears.",
       "substreams": [],
       "screenshots": []
     }
@@ -1363,527 +1363,527 @@
     {
       "date": "2026-12-16",
       "title": "Save progression",
-      "detail": "Further testing confirmed that the new characters keep their progress when you reload your save. Your choice of Xtreme Costume carries over too."
+      "detail": "I've confirmed that the new characters keep their progress between sessions, including whichever Xtreme Costume you last had equipped."
     },
     {
       "date": "2026-12-16",
       "title": "Launcher settings",
-      "detail": "An interrupted update could reset some of your settings. A fix is in testing."
+      "detail": "I'm testing a fix for an issue where interrupting an update could cause the launcher to forget some of your settings."
     },
     {
       "date": "2026-12-15",
       "title": "Crash on exit",
-      "detail": "Fixed a crash when quitting the game after changing resolution. In testing."
+      "detail": "I've tracked down a crash that could occur when closing the game after changing resolution and am currently testing the fix."
     },
     {
       "date": "2026-12-14",
       "title": "Costume physics",
-      "detail": "Added the missing physics files for several outfits, including Zhang Fei's Xtreme Costume."
+      "detail": "A few outfits were missing their cloth physics files, including Zhang Fei's Xtreme Costume. I've added those back in."
     },
     {
       "date": "2026-12-13",
       "title": "Nobuyuki's multi-hit attacks",
-      "detail": "Nobuyuki's multi-hit attacks now follow Samurai Warriors 4's hit rules. In testing."
+      "detail": "I'm testing a change to how often Nobuyuki's multi-hit attacks connect so they behave as they do in Samurai Warriors 4."
     },
     {
       "date": "2026-12-12",
       "title": "Battle lines for the new characters",
-      "detail": "Nobuyuki and Takamaru now speak their own battle lines from their original games, with subtitles, and their own voices when picked on Officer Select."
+      "detail": "You'll hear Nobuyuki and Takamaru's original voices when you pick them on Officer Select, with subtitled dialogue from their respective games once you're in battle."
     },
     {
       "date": "2026-12-12",
       "title": "Glass-shatter finishers",
-      "detail": "The glass-shatter effect on True Musou finishers, from the PlayStation 3 version, is back."
+      "detail": "I've brought back the glass-shattering effect you used to see at the end of a True Musou on PlayStation 3."
     },
     {
       "date": "2026-12-12",
       "title": "Display change crash fixed",
-      "detail": "Changing the display mode or resolution no longer crashes the game, and a rare crash at start-up is fixed."
+      "detail": "You can change resolution or display mode without the game crashing mid-switch. I've also fixed an occasional crash on startup."
     },
     {
       "date": "2026-12-12",
-      "title": "New characters as computer officers",
-      "detail": "Nobuyuki and Takamaru now work as computer-controlled officers too, with their own weapons and horses."
+      "title": "Computer-controlled officers",
+      "detail": "When the computer takes control of Nobuyuki or Takamaru, they'll fight with their own weapons and ride their own horses."
     },
     {
       "date": "2026-12-12",
       "title": "Weapon skills on the new characters",
-      "detail": "Fire and drain weapon skills now work on Nobuyuki's and Takamaru's attacks, following their original games, and Nobuyuki's mounted musou uses his Samurai Warriors 4 moves."
+      "detail": "Fire and drain skills now trigger as they did in Nobuyuki and Takamaru's original games. I've also brought over Nobuyuki's mounted Musou from Samurai Warriors 4."
     },
     {
       "date": "2026-12-11",
-      "title": "Engine decode reference finished",
-      "detail": "The decode reference for modders, covering how the game's engine works, its file formats and its limits, is finished. It is linked from the project page on GitHub."
+      "title": "Modding reference",
+      "detail": "If you're interested in modding Orochi 3, I've finished writing up how the engine works, the files it uses and the limits I've found. You'll find the reference on the GitHub project page."
     },
     {
       "date": "2026-12-11",
       "title": "Switching with Nobuyuki",
-      "detail": "Switching between officers with Nobuyuki in the party is now safe, and the other officers' own switch-in attacks still play."
+      "detail": "I've fixed the problem with switching officers while Nobuyuki is in your party, keeping the other characters' entry attacks intact."
     },
     {
       "date": "2026-12-06",
       "title": "Graphics crash fix",
-      "detail": "A rare crash in the graphics add-on is fixed."
+      "detail": "An occasional crash during play turned out to be in the graphics add-on. The fix is in this build."
     },
     {
       "date": "2026-12-05",
       "title": "Nobuyuki's hits and move list",
-      "detail": "How hard Nobuyuki's attacks knock, push and launch enemies now follows Samurai Warriors 4, and so does his damage. He gets up with his own moves, his attack shouts play, and his move list shows his own moves. In testing."
+      "detail": "I'm comparing Nobuyuki's damage and the way his attacks push, knock down or launch enemies with Samurai Warriors 4. The test build also includes his recovery animations, attack shouts and updated move list."
     },
     {
       "date": "2026-12-04",
-      "title": "More of the game mapped",
-      "detail": "More of how movesets, hit reactions and computer-controlled officers work has been mapped, which feeds into porting new characters."
+      "title": "Movesets and hit reactions",
+      "detail": "I've been working out how the game chooses moves for computer-controlled officers and how enemies react to each hit. Both matter when bringing over a new moveset."
     },
     {
       "date": "2026-11-30",
       "title": "Twice as many models",
-      "detail": "Battles can now keep up to 4,096 models loaded at once, twice as many as before, without slowdown."
+      "detail": "In testing I've had 4,096 models loaded at once without any noticeable slowdown, twice as many as the game could previously keep in memory."
     },
     {
       "date": "2026-11-30",
       "title": "Characters stay in view",
-      "detail": "In long, busy battles, characters no longer vanish from view."
+      "detail": "Characters should stay in view even when a crowded battle runs on for a while."
     },
     {
       "date": "2026-11-30",
       "title": "Gauntlet and loading fixes",
-      "detail": "The Gauntlet DLC stage no longer slows down, and a rare hang while a battle loads is fixed."
+      "detail": "I've sorted out the slowdown on the Gauntlet DLC stage along with an occasional freeze while loading a battle."
     },
     {
       "date": "2026-11-30",
       "title": "Takamaru's battle shouts",
-      "detail": "Takamaru's attack shouts now come from Samurai Warriors 3."
+      "detail": "You'll hear Takamaru's original Samurai Warriors 3 shouts when he attacks."
     },
     {
       "date": "2026-11-29",
-      "title": "More in the biggest battles",
-      "detail": "Overhead health bars now show for up to 1,000 characters instead of 180, battles hold up to 122 items instead of 42, party weapons no longer flicker out, and a crash at the Gauntlet camp is fixed."
+      "title": "Health bars and items in larger battles",
+      "detail": "Overhead health bars can keep up with all 1,000 characters in a battle now, up from 180. I've also raised the item limit from 42 to 122, fixed the flicker on party weapons and sorted out a crash at the Gauntlet camp."
     },
     {
       "date": "2026-11-29",
       "title": "Stage files decoded",
-      "detail": "The game's stage files are decoded, and every stock map can be rebuilt exactly. This is the first step towards new stages."
+      "detail": "I've worked out the stage format well enough to rebuild every original map exactly, which gives me somewhere to start with new stages."
     },
     {
       "date": "2026-11-29",
-      "title": "Nobuyuki's effects clash fixed",
-      "detail": "Some of Nobuyuki's effects replaced effects the game already uses. They now have their own place."
+      "title": "Nobuyuki's attack effects",
+      "detail": "Some of Nobuyuki's attacks were taking over effects used elsewhere in the game. I've given those effects their own space."
     },
     {
       "date": "2026-11-29",
       "title": "Ultrawide by default",
-      "detail": "On ultrawide screens the game now fills the screen with no black bars, the battle HUD sits at the screen edges, name tags keep their shape and the Gauntlet HUD is fixed."
+      "detail": "Ultrawide now fills the screen by default, with the battle HUD at the edges and name tags back in proportion. I've adjusted the Gauntlet HUD to fit too."
     },
     {
       "date": "2026-11-27",
-      "title": "More of the game mapped",
-      "detail": "More of how the game loads models, cloth and effects has been mapped, so new characters and outfits can be checked against the game's own limits before they go in."
+      "title": "How the game loads characters and outfits",
+      "detail": "A closer look at how the game loads models, cloth and effects means I can check new characters and costumes against its limits before adding them."
     },
     {
       "date": "2026-11-23",
       "title": "Start-up crash fixes",
-      "detail": "Several rare crashes while the game starts are fixed, including one with the Steam overlay."
+      "detail": "I've fixed several rare crashes on startup, including one involving the Steam overlay."
     },
     {
       "date": "2026-11-23",
       "title": "Battle fixes",
-      "detail": "Short freezes in battle when the PC's drive is busy are fixed, and so is a crash when many HD weapon textures are loaded."
+      "detail": "Battles should run more smoothly when your drive is busy. I've also fixed a crash that could occur with a lot of HD weapon textures in memory."
     },
     {
       "date": "2026-11-22",
       "title": "Takamaru's voice and faces",
-      "detail": "Takamaru now has his own voice set, no longer shared with Nobuyuki, and his own faces in the Emotion Chart and battle messages, plus his picture in the lottery."
+      "detail": "Takamaru no longer shares Nobuyuki's voice set. You'll see his own expressions in battle messages and the Emotion Chart, as well as his portrait in the lottery."
     },
     {
       "date": "2026-11-22",
       "title": "Ultrawide without black bars",
-      "detail": "An option to fill an ultrawide screen in borderless or fullscreen mode, with no black bars, is in testing."
+      "detail": "I'm trying out an option to fill an ultrawide screen without black bars, whether you play in borderless or fullscreen mode."
     },
     {
       "date": "2026-11-22",
       "title": "Faster start-up",
-      "detail": "The game now starts about 3 seconds sooner with the mod."
+      "detail": "With the mod installed, getting into the game takes about three seconds less than it did before."
     },
     {
       "date": "2026-11-22",
       "title": "Musou Battlefields crash fix",
-      "detail": "A crash when confirming an officer in Musou Battlefields is fixed."
+      "detail": "Confirming your choice of officer in Musou Battlefields should no longer crash the game."
     },
     {
       "date": "2026-11-20",
-      "title": "Overlords attack clipping",
-      "detail": "Cloth on Zhuge Liang, Guan Ping, Cai Wenji and Sima Shi's Dynasty Warriors: Overlords outfits clips through their legs much less during attacks, and Sima Shi's robe and cape sit better."
+      "title": "Overlords costumes in battle",
+      "detail": "There's much less fabric passing through Zhuge Liang, Guan Ping, Cai Wenji and Sima Shi's legs when they attack in their Overlords outfits. I've also adjusted the way Sima Shi's robe and cape hang."
     },
     {
       "date": "2026-11-19",
       "title": "Screen flicker fix",
-      "detail": "A rare one-frame darkening of the screen is fixed."
+      "detail": "The screen would occasionally go dark for a single frame. That flicker should be gone now."
     },
     {
       "date": "2026-11-19",
       "title": "Switching officers in big battles",
-      "detail": "In very large battles, an officer you switch to no longer turns invisible."
+      "detail": "Switching officers in a particularly crowded battle could leave you controlling an invisible character. That's fixed now."
     },
     {
       "date": "2026-11-18",
       "title": "Overlords outfit fixes",
-      "detail": "Cloth on the Dynasty Warriors: Overlords outfits now moves smoothly. Ma Chao's outfit no longer freezes a battle as it loads, Cao Pi's and Guan Ping's cracks are closed, and Zhuge Liang's and Liu Bei's skirts sit as they do in Overlords. In testing."
+      "detail": "Cloth moves more smoothly in the latest Overlords test build, with Zhuge Liang and Liu Bei's skirts sitting closer to the originals. I've closed the remaining gaps on Cao Pi and Guan Ping and fixed a freeze when loading into battle with Ma Chao's outfit."
     },
     {
       "date": "2026-11-18",
       "title": "New build of the Overlords outfits",
-      "detail": "A new build of all 21 Dynasty Warriors: Overlords outfits is in testing. Cracks where cloth meets the body are closed, several characters' hands and proportions now match, capes and ribbons are posed as in Overlords, and cloth shows its fabric detail."
+      "detail": "I'm testing a fresh build of all 21 Overlords outfits. The fabric detail is easier to see now that I've closed the gaps along the seams and adjusted how the capes and ribbons hang. I've also corrected several characters' hands and proportions."
     },
     {
       "date": "2026-11-16",
-      "title": "Nobuyuki fixes",
-      "detail": "A crash at the start of Nobuyuki's musou is fixed, and his musou no longer restarts after a few frames. His musou cameras play in Samurai Warriors 4's order, his shadow matches his model, and his switch-in moves use his own animations. In testing."
+      "title": "Nobuyuki's Musou and animations",
+      "detail": "Nobuyuki's Musou was sometimes restarting almost immediately or crashing the game outright. I'm testing a fix along with the original Samurai Warriors 4 camera sequence, a better match for his shadow and his own animations when switching in."
     },
     {
       "date": "2026-11-16",
       "title": "Hair on the Overlords outfits",
-      "detail": "Hair on 18 of the Dynasty Warriors: Overlords outfits now has cleaner edges, and Guan Ping's uses the hair from his main outfit."
+      "detail": "I've cleaned up the edges of the hair on 18 Overlords outfits, using Guan Ping's regular hairstyle for his."
     },
     {
       "date": "2026-11-15",
       "title": "Nobuyuki's musou tornadoes",
-      "detail": "The tornadoes in Nobuyuki's musou now follow him and face the way they do in Samurai Warriors 4."
+      "detail": "The tornadoes follow Nobuyuki through his Musou, facing the same way as in Samurai Warriors 4."
     },
     {
       "date": "2026-11-10",
       "title": "Shine on the Overlords outfits",
-      "detail": "Metal and cloth on the Dynasty Warriors: Overlords outfits now shine differently, using each outfit's own roughness. This is in testing."
+      "detail": "I'm using the finish of each Overlords costume to vary how it catches the light, so cloth and metal have a different sheen in the test build."
     },
     {
       "date": "2026-11-10",
-      "title": "Overlords capes settle",
-      "detail": "Capes and panels on the Dynasty Warriors: Overlords outfits for Guan Yu, Zhang Fei, Liu Bei, Lu Bu and Sima Shi now rest where they do in Overlords."
+      "title": "Overlords capes and panels",
+      "detail": "I've adjusted where the capes and panels come to rest on Guan Yu, Zhang Fei, Liu Bei, Lu Bu and Sima Shi to match Overlords."
     },
     {
       "date": "2026-11-09",
       "title": "Dynasty Warriors: Overlords outfits in game",
-      "detail": "All 21 Dynasty Warriors: Overlords outfits are in game in testing. Their capes, hair and ribbons use Overlords' own physics."
+      "detail": "All 21 Overlords costumes have made it into the test build, complete with the original movement in their capes, hair and ribbons."
     },
     {
       "date": "2026-11-09",
       "title": "Metal reflections",
-      "detail": "Metal armour now reflects its surroundings, in testing."
+      "detail": "I'm trying out reflections on metal armour so you can see the surrounding scenery in it."
     },
     {
       "date": "2026-11-07",
       "title": "Takamaru's inputs and effects",
-      "detail": "Takamaru's button inputs now follow Samurai Warriors 3, and more of his effects, including his invisibility, are in testing."
+      "detail": "Takamaru's controls should feel familiar if you've played Samurai Warriors 3. I'm testing more of his effects too, including the one for turning invisible."
     },
     {
       "date": "2026-11-07",
       "title": "Dynasty Warriors: Overlords outfits",
-      "detail": "Outfits from Dynasty Warriors: Overlords are being brought over. Cao Cao's is in testing and 20 more are built."
+      "detail": "Cao Cao is the first of the Dynasty Warriors: Overlords outfits I'm testing, with another 20 built and waiting their turn."
     },
     {
       "date": "2026-11-07",
       "title": "Costume save fix",
-      "detail": "Picking some Xtreme Costumes could reset a save's progress. This is fixed."
+      "detail": "I've fixed a bug that could reset your save progress when you picked certain Xtreme Costumes."
     },
     {
       "date": "2026-11-07",
       "title": "Graphics crash fixes",
-      "detail": "Two crashes when a battle loads with the graphics add-on are fixed."
+      "detail": "Two crashes while loading into battle have been traced to the graphics add-on and fixed."
     },
     {
       "date": "2026-11-06",
       "title": "1,000-character battle clip",
-      "detail": "Added a video of a battle with the 1,000-character limit to the Larger battles page."
+      "detail": "You can see the new 1,000-character limit in action in a clip I've added to the Larger battles page."
     },
     {
       "date": "2026-11-06",
       "title": "Asia DLC exclusives",
-      "detail": "The Asia-exclusive outfits for Da Ji, Gracia and Lu Xun and the 12 exclusive DLC weapons are in the game."
+      "detail": "I've brought over the 12 weapons released as DLC exclusively in Asia, along with the extra costumes for Da Ji, Gracia and Lu Xun."
     },
     {
       "date": "2026-11-06",
       "title": "Takamaru's effects",
-      "detail": "Takamaru's Samurai Warriors 3 effects are being brought over."
+      "detail": "I'm working through Takamaru's Samurai Warriors 3 effects to go with his attacks."
     },
     {
       "date": "2026-11-04",
-      "title": "Nobuyuki on one outfit",
-      "detail": "Nobuyuki now has a single outfit, the one from Samurai Warriors 4, on his own skeleton."
+      "title": "Nobuyuki's Samurai Warriors 4 outfit",
+      "detail": "For now I've kept Nobuyuki to a single outfit, his Samurai Warriors 4 costume on its original skeleton."
     },
     {
       "date": "2026-11-03",
       "title": "Takamaru's musou",
-      "detail": "Takamaru's musou now plays as in Samurai Warriors 3, and computer-controlled Takamaru uses his moves."
+      "detail": "Takamaru's Musou plays out as it did in Samurai Warriors 3, and you'll see his own moves when the computer controls him too."
     },
     {
       "date": "2026-11-03",
       "title": "Okuni's outfit fixes",
-      "detail": "Okuni's Nioh 2 skirt seams, clipping and shoes are fixed."
+      "detail": "I've closed the seams on Okuni's Nioh 2 skirt and fixed the spots where her body showed through her clothes and her feet poked through her shoes."
     },
     {
       "date": "2026-11-03",
       "title": "Installer",
-      "detail": "A one-file installer and launcher is in testing, with an optional 4K texture pack."
+      "detail": "The installer and launcher are together in a single file for testing, with the 4K texture pack available as an optional extra."
     },
     {
       "date": "2026-11-03",
-      "title": "Sophitia's PlayStation 3 outfit done",
-      "detail": "Sophitia's PlayStation 3 outfit is in, with physics and lighting matched to her stock outfit."
+      "title": "Sophitia's PlayStation 3 costume",
+      "detail": "Sophitia's PlayStation 3 outfit is back, with the lighting and cloth movement matched to her regular costume."
     },
     {
       "date": "2026-11-03",
       "title": "Outfit fixes",
-      "detail": "Seams where cloth meets the body, see-through capes and hair, and several clipping problems are fixed on the outfits in testing."
+      "detail": "I've been tidying up gaps where clothing meets the body on the test outfits, along with a few clipping issues and some unexpectedly transparent capes and hair."
     },
     {
       "date": "2026-11-02",
       "title": "Takamaru in game",
-      "detail": "Takamaru is playable in testing with his own model, katanas, moveset and invisibility Special Skill."
+      "detail": "You can play as Takamaru in the test build with his own model, katanas and moveset, including the Special Skill that lets him turn invisible."
     },
     {
       "date": "2026-11-02",
       "title": "Nobuyuki's own skeleton",
-      "detail": "Nobuyuki's model now runs on his own Samurai Warriors 4 skeleton instead of one adapted from another character, with his original arm and sleeve twist joints, his own cloth physics and properly drawn hair strands. In testing."
+      "detail": "I'm testing Nobuyuki on his original Samurai Warriors 4 skeleton. Using his own joints lets his arms and sleeves twist properly, with his original cloth physics and individual strands of hair showing as they should."
     },
     {
       "date": "2026-11-02",
       "title": "Samurai Warriors 3 Z Special outfits ported",
-      "detail": "All the Samurai Warriors 3 Z Special outfits not already in this game, about 30, are ported."
+      "detail": "Most of the Samurai Warriors 3 Z Special costumes were already in Orochi 3. I've brought over the remaining 30 or so."
     },
     {
       "date": "2026-11-01",
       "title": "Samurai Warriors 3 Z Special outfits",
-      "detail": "More than 120 outfits from Samurai Warriors 3 Z Special have been upscaled and are being ported."
+      "detail": "More than 120 Samurai Warriors 3 Z Special outfits have been upscaled so far as I work through the set."
     },
     {
       "date": "2026-11-01",
       "title": "Sophitia's PlayStation 3 outfit",
-      "detail": "Sophitia's outfit from the PlayStation 3 release, which the PC release lacks, is converted with physics and in testing."
+      "detail": "I'm testing Sophitia's outfit from the PlayStation 3 release, complete with cloth physics. It's one of the costumes that didn't make it to PC."
     },
     {
       "date": "2026-11-01",
       "title": "Cloth physics on every Samurai Warriors 4 outfit",
-      "detail": "All 96 Samurai Warriors 4 outfits now have cloth physics, clip less, and draw see-through pieces properly. They are marked with their own icon in the costume list."
+      "detail": "All 96 Samurai Warriors 4 outfits have cloth physics and their own icon in the costume list. There's less clipping now, and transparent details like glasses display properly."
     },
     {
       "date": "2026-11-01",
       "title": "Okuni's outfit in game",
-      "detail": "Okuni's Nioh 2 outfit is now in testing, with cloth physics on her skirt and sleeves."
+      "detail": "Okuni's Nioh 2 outfit is in the test build, with her skirt and sleeves moving as she fights."
     },
     {
       "date": "2026-11-01",
-      "title": "Takamaru started",
-      "detail": "Takamaru from Samurai Warriors 3 is the second new character. His model, weapons and motions are converted."
+      "title": "Takamaru joins the project",
+      "detail": "The second character I'm bringing over is Takamaru from Samurai Warriors 3. I've converted his model, weapons and animations so far."
     },
     {
       "date": "2026-11-01",
       "title": "Nobuyuki's own model",
-      "detail": "Nobuyuki is getting his own skeleton and model built from Samurai Warriors 4."
+      "detail": "I'm rebuilding Nobuyuki using his original model and skeleton from Samurai Warriors 4."
     },
     {
       "date": "2026-11-01",
       "title": "Okuni's Nioh 2 outfit",
-      "detail": "Okuni's outfit from Nioh 2 is being built, with new cloth physics for her skirt and sleeves."
+      "detail": "I've started work on Okuni's Nioh 2 outfit, including new cloth physics for her skirt and sleeves."
     },
     {
       "date": "2026-10-31",
       "title": "Samurai Warriors 4 outfits, including DLC",
-      "detail": "More than 80 Samurai Warriors 4 outfits, including DLC outfits, are built with cloth physics and shine matched to the game's lighting. These are being tested."
+      "detail": "I'm testing more than 80 Samurai Warriors 4 costumes, DLC included, with cloth physics and a sheen suited to Orochi 3's lighting."
     },
     {
       "date": "2026-10-31",
       "title": "More outfit slots",
-      "detail": "Characters can now have more outfits than the game's limit, with several Xtreme Costume slots each."
+      "detail": "Even officers who've filled every original costume slot can have several more outfits under Xtreme Costume."
     },
     {
       "date": "2026-10-27",
       "title": "Xtreme Costume slots",
-      "detail": "Ported outfits now have their own slots in the costume list instead of replacing existing outfits."
+      "detail": "You'll find the outfits I've brought over under Xtreme Costume, alongside the ones you already had."
     },
     {
       "date": "2026-10-27",
       "title": "Full-quality outfit rebuilds",
-      "detail": "11 Samurai Warriors 4 outfits have been rebuilt without cutting detail. These are being tested."
+      "detail": "The latest test build includes 11 Samurai Warriors 4 outfits rebuilt at full detail."
     },
     {
       "date": "2026-10-26",
       "title": "Nobuyuki's attacks follow Samurai Warriors 4",
-      "detail": "His attack ranges, projectiles, effect colours and musou camera now follow Samurai Warriors 4. These are being tested."
+      "detail": "I'm checking Nobuyuki's attack range and projectiles against Samurai Warriors 4, right down to the colours of his effects and the camera work during his Musou."
     },
     {
       "date": "2026-10-26",
       "title": "Nobuyuki on horseback",
-      "detail": "His riding and mounted attacks now use his Samurai Warriors 4 animations and effects. These are being tested."
+      "detail": "For the horseback tests I've brought over Nobuyuki's original riding animations, mounted attacks and effects from Samurai Warriors 4."
     },
     {
       "date": "2026-10-25",
-      "title": "Nobuyuki closer to Samurai Warriors 4",
-      "detail": "His effects now follow his weapon, his charge attacks reach as far as in Samurai Warriors 4, and he holds his weapon properly on horseback. These are being tested."
+      "title": "Nobuyuki's weapon reach and effects",
+      "detail": "In the test build, Nobuyuki's effects follow his weapon and his charge attacks reach as far as they did in Samurai Warriors 4. I've also corrected his grip on horseback."
     },
     {
       "date": "2026-10-24",
       "title": "Nobuyuki's musou close-up",
-      "detail": "Nobuyuki's musou cut-in now shows his own close-up."
+      "detail": "You'll see Nobuyuki's own close-up when he starts his Musou."
     },
     {
       "date": "2026-10-24",
       "title": "Musou close-ups in big battles",
-      "detail": "The character close-up in musou cut-ins no longer goes missing when lots of characters are on screen."
+      "detail": "Musou close-ups should appear even in the middle of a crowd now."
     },
     {
       "date": "2026-10-23",
       "title": "Nobuyuki's musou and effects",
-      "detail": "Nobuyuki now has his Samurai Warriors 4 musou camera, attack effects and musou kanji, and his three-tornado musou in Triple Attacks."
+      "detail": "Nobuyuki brings out all three tornadoes for Triple Attacks. I've also added his Samurai Warriors 4 Musou camera, attack effects and the kanji that appears during his Musou."
     },
     {
       "date": "2026-10-23",
       "title": "HD stage textures",
-      "detail": "HD textures for every stage have been built."
+      "detail": "I've finished building HD textures for every stage in the game."
     },
     {
       "date": "2026-10-22",
       "title": "Nobuyuki's own moveset",
-      "detail": "Nobuyuki's moves are now fully his own, built from Samurai Warriors 4."
+      "detail": "Nobuyuki's entire moveset now comes from Samurai Warriors 4."
     },
     {
       "date": "2026-10-21",
       "title": "Nobuyuki across the menus",
-      "detail": "Nobuyuki now has his own entries for bonds, battle results and Triple Attacks."
+      "detail": "Nobuyuki has his own entries for bonds, battle results and Triple Attacks."
     },
     {
       "date": "2026-10-20",
       "title": "Nobuyuki in his own slot",
-      "detail": "Nobuyuki has moved to his own character slot, and Kojirō is back in his usual place."
+      "detail": "Kojirō is back in his usual place now that Nobuyuki has a slot of his own."
     },
     {
       "date": "2026-10-20",
       "title": "Nobuyuki's voice, art and stats",
-      "detail": "Nobuyuki now uses his Samurai Warriors 4 battle voice and stats, with his own art and weapon cards."
+      "detail": "I've brought over Nobuyuki's Samurai Warriors 4 stats and battle voice, along with his artwork and individual weapon cards."
     },
     {
       "date": "2026-10-19",
       "title": "New characters in more modes",
-      "detail": "Characters in the new slots are being added to the Gallery, Duel and Gauntlet."
+      "detail": "I'm working on getting the extra character slots recognised in the Gallery, Duel and Gauntlet."
     },
     {
       "date": "2026-10-18",
       "title": "Weapons for new characters",
-      "detail": "Characters in the new slots now have their own weapons, which work in the equipment screens, battle and results."
+      "detail": "Weapons for the new characters carry through from the equipment screen into battle and on to the results screen."
     },
     {
       "date": "2026-10-18",
       "title": "Shadow pop-in fixed",
-      "detail": "Shadows no longer pop in on some stages, and hair has a new shine."
+      "detail": "Shadows fade in more naturally on a few stages, and I've given hair a little more shine."
     },
     {
       "date": "2026-10-18",
       "title": "Larger battles more stable",
-      "detail": "Crashes found in the busiest battles have been fixed."
+      "detail": "I've fixed the crashes I ran into while testing the most crowded battles."
     },
     {
       "date": "2026-10-17",
       "title": "More graphics options",
-      "detail": "Sharper textures on distant soldiers, softer character shadows and skin, and Performance, Balanced and Quality presets."
+      "detail": "You can choose between Performance, Balanced and Quality presets. This build also softens character shadows and skin shading while keeping distant soldiers' textures sharper."
     },
     {
       "date": "2026-10-15",
       "title": "New lighting and colour",
-      "detail": "Filmic colour, ambient occlusion and a second fog layer are now in the graphics add-on."
+      "detail": "I've added a more filmic colour treatment to the graphics add-on, with extra shading where surfaces meet and a second layer of fog in the distance."
     },
     {
       "date": "2026-10-15",
       "title": "Screen flashing fixed",
-      "detail": "The brief screen flashes during camera pans are gone."
+      "detail": "The picture should stay steady when the camera pans, without the brief flashes that used to appear."
     },
     {
       "date": "2026-10-14",
       "title": "Battles of up to 1,000 characters",
-      "detail": "The character limit in battle is now 1,000. The busiest stage reached 999, all armed."
+      "detail": "With the battlefield limit raised to 1,000, the busiest stage I've tried so far reached 999 characters, all carrying weapons."
     },
     {
       "date": "2026-10-14",
-      "title": "New character slots can level up and save",
-      "detail": "Characters in the new slots can be picked, fight, level up and save."
+      "title": "Saving progress with new officers",
+      "detail": "You can pick an officer from one of the new slots, take them into battle and save the levels they've earned."
     },
     {
       "date": "2026-10-13",
       "title": "Ultrawide screens ready to try",
-      "detail": "Menus, movies and loading screens now fit 21:9 and 32:9 screens."
+      "detail": "I've adjusted the menus, movies and loading screens to fit both 21:9 and 32:9 displays."
     },
     {
       "date": "2026-10-12",
       "title": "Fewer soldiers popping into view",
-      "detail": "Soldiers now reappear out of the camera's view instead of in front of you."
+      "detail": "Soldiers coming back into battle should reappear out of sight of the camera, so you won't see them pop up in front of you."
     },
     {
       "date": "2026-10-12",
       "title": "Menus rescaled",
-      "detail": "The menu rework is in and has been tested on wider screens."
+      "detail": "I've tried the revised menu layouts on wider screens to check how they scale."
     },
     {
       "date": "2026-10-12",
       "title": "Ultrawide screens",
-      "detail": "Support for 21:9 and 32:9 displays is now on the board."
+      "detail": "Support for 21:9 and 32:9 displays is on the wishlist."
     },
     {
       "date": "2026-10-11",
       "title": "Groundwork for new content",
-      "detail": "Work on how the game is put together, so content from other games can be brought over and existing behaviour changed safely."
+      "detail": "I'm working out how the game fits together so I can bring over content from other titles and change how it behaves without breaking existing features."
     },
     {
       "date": "2026-10-11",
       "title": "Cause of pop-in narrowed down",
-      "detail": "Soldiers can appear in view because they spawn near their officer. This is the next part of the larger battles work."
+      "detail": "Soldiers spawn close to their officer, which explains why they can suddenly appear right in front of you. That's the next thing I'll look at for larger battles."
     },
     {
       "date": "2026-10-11",
       "title": "Special Attack cleanup",
-      "detail": "Nobuyuki's Special Attack no longer shows a stray weapon afterimage."
+      "detail": "Nobuyuki's Special Attack should no longer leave a stray image of his weapon behind."
     },
     {
       "date": "2026-10-10",
       "title": "Samurai Warriors 4 outfits moved into the main test build",
-      "detail": "All 17 Samurai Warriors 4 outfits now sit in the same test build as the rest of the mod. Several are being rebuilt to fix capes, hair and eyes."
+      "detail": "All 17 Samurai Warriors 4 outfits are in the main test build alongside the rest of the mod. I'm rebuilding a few to sort out issues with capes, hair and eyes."
     },
     {
       "date": "2026-10-10",
       "title": "Nobuyuki's moveset rebuilt",
-      "detail": "Nobuyuki's full Samurai Warriors 4 normal string, charge attacks, Hyper attacks, jump attacks, Special Attack and musou camera now work in testing."
+      "detail": "I'm testing Nobuyuki's full normal attack sequence from Samurai Warriors 4, along with his charge, Hyper and jumping attacks. His Special Attack and Musou camera are working in this build too."
     },
     {
       "date": "2026-10-10",
-      "title": "Named officers become new characters",
-      "detail": "Named officers in battle appearing as the new characters is now on the board."
+      "title": "Named officers in battle",
+      "detail": "I'd like the named officers you meet on existing stages to look and fight like their playable counterparts as I add them to the roster."
     },
     {
       "date": "2026-10-09",
       "title": "Weapon names and cord physics",
-      "detail": "Nobuyuki's weapons have their proper names, and the cord and pearl on his Heaven & Earth Blades now swing."
+      "detail": "The cord and pearl on Nobuyuki's Heaven & Earth Blades swing as he moves. His weapons have their proper names now too."
     },
     {
       "date": "2026-10-07",
       "title": "Nobuyuki's weapons added",
-      "detail": "All six of Nobuyuki's weapons are in, and his lower blade now only comes out on the attacks that use it."
+      "detail": "All six of Nobuyuki's weapons are in the game, with the lower blade only coming out for attacks that use it."
     },
     {
       "date": "2026-10-07",
       "title": "Gallery layout fix",
-      "detail": "The Gallery screen layout is fixed."
+      "detail": "The Gallery is back to its intended layout."
     },
     {
       "date": "2026-10-06",
       "title": "Graphics update prepared",
-      "detail": "A graphics update with sharper textures and quality presets is built and ready to try."
+      "detail": "The latest graphics build is ready to try, with sharper textures and a choice of quality presets."
     },
     {
       "date": "2026-10-06",
       "title": "First extra character slot",
-      "detail": "The first extra character slot showed up on the select screen."
+      "detail": "The first extra slot has appeared on the character select screen."
     },
     {
       "date": "2026-10-06",
       "title": "Larger battles",
-      "detail": "Started work on raising the limit on characters in a battle."
+      "detail": "I've started looking at how to get more characters onto the battlefield at once."
     }
   ]
 }
