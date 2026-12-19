@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-16",
+  "asOf": "2026-12-19",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -18,7 +18,7 @@
           "state": "in-progress",
           "progress": 75,
           "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3, right down to the three tornadoes he summons during a Triple Attack.",
-          "activity": "Comparing his multi-hit attacks, battle dialogue and weapon trails with Samurai Warriors 4.",
+          "activity": "Checking how often Nobuyuki can hit the same enemy while they're in the air.",
           "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nMuch of the recent work has been on how his attacks feel. I'm testing how much damage each hit does, how often it connects and how far it sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well.",
           "screenshots": [
             {
@@ -40,8 +40,8 @@
           "state": "in-progress",
           "progress": 60,
           "summary": "If you've played Takamaru in Samurai Warriors 3, you'll recognise the controls in the test build, including the combination for his invisibility skill.",
-          "activity": "Bringing over the remaining visual effects from Samurai Warriors 3.",
-          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I'm still working through the effects for those attacks.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves.",
+          "activity": "Checking the shine and weapon trails on Takamaru's katanas against Samurai Warriors 3.",
+          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've corrected the way the textures sit on his katanas, although the shine on the blades and the trails they leave still need checking against Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves.",
           "substreams": [],
           "screenshots": [
             {
@@ -1140,8 +1140,8 @@
       "state": "in-progress",
       "progress": 75,
       "summary": "I've been working on a slightly more filmic look for Orochi 3, with softer shadows on characters and reflections that pick up the scenery around them.",
-      "activity": "Trying out HD stage textures, reflected light and new shading for hair and eyes.",
-      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nRecent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.",
+      "activity": "Reviewing how much memory the graphics add-on keeps between battles.",
+      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nThe latest test build frees up more memory between battles by letting go of old shading and texture data. I still saw a severe slowdown after more than a hundred consecutive reloads of the same stage.\n\nRecent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.",
       "substreams": [],
       "screenshots": [
         {
@@ -1360,6 +1360,26 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-19",
+      "title": "Nobuyuki's multi-hit attacks",
+      "detail": "Some of Nobuyuki's attacks can hit the same enemy several times in a single move. I'm checking the timing against Samurai Warriors 4, particularly when you're juggling someone in the air."
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Takamaru's katanas",
+      "detail": "I've turned the textures on Takamaru's katanas the right way up so the wrapping sits on the grip and the gold lines up with the guard."
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Reloading battles",
+      "detail": "Memory use builds up much more slowly in the latest test build, even with the sharper textures on distant soldiers enabled. The game still slowed to a crawl after reloading the same battle over a hundred times in a row."
+    },
+    {
+      "date": "2026-12-17",
+      "title": "Memory use between battles",
+      "detail": "Each time I went back into battle, the game was holding on to more memory. I've traced much of that to the way the graphics add-on handles shading around scenery and characters."
+    },
     {
       "date": "2026-12-16",
       "title": "Save progression",
