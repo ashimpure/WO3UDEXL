@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-19",
+  "asOf": "2026-12-20",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -41,7 +41,7 @@
           "progress": 60,
           "summary": "If you've played Takamaru in Samurai Warriors 3, you'll recognise the controls in the test build, including the combination for his invisibility skill.",
           "activity": "Checking the shine and weapon trails on Takamaru's katanas against Samurai Warriors 3.",
-          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've corrected the way the textures sit on his katanas, although the shine on the blades and the trails they leave still need checking against Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves.",
+          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've checked the textures on all six weapons in the Gallery and adjusted the angle of the last two in his hand. I'm still comparing the shine on the blades and the trails they leave with Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves.",
           "substreams": [],
           "screenshots": [
             {
@@ -1171,7 +1171,7 @@
       "state": "in-progress",
       "progress": 70,
       "summary": "I've rescaled the menus for a wider range of screens and added button prompts for Xbox, PlayStation 5 and Switch 2 controllers.",
-      "activity": "Adjusting menu layouts for ultrawide displays.",
+      "activity": "Looking into why some officer cards sit too low on the Bonds screen in camp.",
       "description": "The new scaling carries through to the Gallery and the rest of the menus. I've checked the layouts at 16:9, 16:10 and 21:9, with prompts for all three controller families.",
       "substreams": [],
       "screenshots": [
@@ -1282,7 +1282,7 @@
       "state": "ready-to-test",
       "progress": 90,
       "summary": "I've raised the battlefield limit from 180 characters to 1,000, with the busiest stage so far managing 999 armed characters without any noticeable slowdown.",
-      "activity": "Testing the busiest stages with up to 4,096 models in memory.",
+      "activity": "Checking for freezes when the game has to draw large crowds.",
       "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm still testing how these changes hold up in play.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles.",
       "substreams": [],
       "screenshots": [
@@ -1305,7 +1305,7 @@
       "state": "in-progress",
       "progress": 40,
       "summary": "The installer comes with a launcher that backs up your saves automatically and lets you choose whether to install the 4K texture pack.",
-      "activity": "Testing the installer and update process on Windows.",
+      "activity": "Checking that the installer keeps costume files separate from the new characters' artwork.",
       "description": "From the launcher you can adjust the graphics, download the optional 4K textures or switch back to the original menus if you prefer them. Your save backups stay on the PC even if you uninstall the mod.",
       "substreams": [],
       "screenshots": []
@@ -1329,8 +1329,8 @@
       "state": "in-progress",
       "progress": 5,
       "summary": "Now that I've worked out how to read and rebuild the game's stage files, I can start looking at which stages I'd like to bring over.",
-      "activity": "Working out how each stage fits together.",
-      "description": "I can recreate every original map exactly from its files. That gives me a starting point for building new stages as well as bringing back battlefields from other games, although I haven't picked any yet.",
+      "activity": "Exploring where extra stages could go on the Free Mode selection screen.",
+      "description": "I can recreate every original map exactly from its files. That gives me a starting point for building new stages as well as bringing back battlefields from other games, although I haven't picked any yet. I'd like to make them available in Free Mode, either alongside the DLC stages or under a separate tab.",
       "substreams": [],
       "screenshots": []
     },
@@ -1360,6 +1360,36 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-20",
+      "title": "Larger battles",
+      "detail": "I've tracked down a freeze that could occur while the game was drawing a crowd. So far I've been able to get through the same test battle with the fix in place."
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Takamaru's katanas",
+      "detail": "All six of Takamaru's weapons looked clean when I checked them individually in the Gallery. His last two katanas were still turned sideways in his hand, though, so I've adjusted his grip on those as well."
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Saving a Gauntlet party",
+      "detail": "I've confirmed that Gauntlet Mode remembers my party when I save and come back to it in the test build."
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Where to find new stages",
+      "detail": "I'd like you to be able to pick new stages in Free Mode. I'm looking at whether they'd fit better alongside the DLC stages or under a tab of their own."
+    },
+    {
+      "date": "2026-12-19",
+      "title": "Takamaru's weapon textures",
+      "detail": "Even with the textures the right way up, the wrapping on Takamaru's sword hilts still looked distorted. It turns out Orochi 3 expects a square texture, so I've changed how the artwork fits to keep the detail on the hilts and smooth out a dent in the blades."
+    },
+    {
+      "date": "2026-12-19",
+      "title": "Oichi and Okuni's costumes",
+      "detail": "Seven of Oichi and Okuni's costumes were sharing file numbers with Takamaru's portraits. I've separated them in a test version of the installer, ready to check in game."
+    },
     {
       "date": "2026-12-19",
       "title": "Nobuyuki's multi-hit attacks",
