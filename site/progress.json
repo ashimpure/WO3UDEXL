@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-20",
+  "asOf": "2026-12-21",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -8,7 +8,7 @@
       "state": "in-progress",
       "progress": 2,
       "summary": "Nobuyuki Sanada and Takamaru are the first two characters I've brought over to Orochi 3, with another 90 or so on my wishlist. Both are playable in the test build.",
-      "activity": "Checking how Nobuyuki moves on his original skeleton and how Takamaru's effects look during his Musou.",
+      "activity": "Checking Nobuyuki's attacks and Takamaru's landing animations against their original games.",
       "description": "I started with Nobuyuki Sanada from Samurai Warriors 4, followed by Takamaru from Samurai Warriors 3. You can pick either of them without losing anyone from the original cast.\n\nThe percentage here covers everyone I'd like to bring over eventually, so it'll stay fairly low for a while. You can follow each character's progress separately below.",
       "substreams": [
         {
@@ -19,7 +19,7 @@
           "progress": 75,
           "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3, right down to the three tornadoes he summons during a Triple Attack.",
           "activity": "Checking how often Nobuyuki can hit the same enemy while they're in the air.",
-          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nMuch of the recent work has been on how his attacks feel. I'm testing how much damage each hit does, how often it connects and how far it sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well.",
+          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -40,7 +40,7 @@
           "state": "in-progress",
           "progress": 60,
           "summary": "If you've played Takamaru in Samurai Warriors 3, you'll recognise the controls in the test build, including the combination for his invisibility skill.",
-          "activity": "Checking the shine and weapon trails on Takamaru's katanas against Samurai Warriors 3.",
+          "activity": "Checking Takamaru's landing after a jumping attack, along with the shine and trails on his katanas.",
           "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've checked the textures on all six weapons in the Gallery and adjusted the angle of the last two in his hand. I'm still comparing the shine on the blades and the trails they leave with Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves.",
           "substreams": [],
           "screenshots": [
@@ -1282,8 +1282,8 @@
       "state": "ready-to-test",
       "progress": 90,
       "summary": "I've raised the battlefield limit from 180 characters to 1,000, with the busiest stage so far managing 999 armed characters without any noticeable slowdown.",
-      "activity": "Checking for freezes when the game has to draw large crowds.",
-      "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm still testing how these changes hold up in play.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles.",
+      "activity": "Checking how quickly officers load as you ride through crowded stages.",
+      "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm testing a longer loading distance so officers have time to appear in the right outfits, even when you're approaching on horseback. You may still see temporary models just as a battle begins.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles.",
       "substreams": [],
       "screenshots": [
         {
@@ -1350,16 +1350,51 @@
       "id": "new-option-to-keep-selected-costume-as-t",
       "title": "Default costumes",
       "area": "Costume options",
-      "state": "planning",
-      "progress": 0,
-      "summary": "I'm planning an option to make your favourite outfit the default for each character.",
-      "activity": "A separate costume preference for each officer.",
-      "description": "The idea is that once you've picked a favourite outfit for a character, the game would use it by default whenever that character appears.",
+      "state": "in-progress",
+      "progress": 60,
+      "summary": "I'm testing an option that lets officers wear the outfits you've chosen for them even when you're fighting against them.",
+      "activity": "Checking how quickly the right outfits appear when you ride up to an officer.",
+      "description": "In solo Story and Free Mode battles, the game can remember your costume choices for officers outside your party. That includes reinforcements, so you might see Da Ji arrive in the outfit you last picked for her. If a stage calls for a particular costume, I've left that choice alone.\n\nSo far I've confirmed that Gauntlet Mode loads the selected Xtreme Costumes for Nene and Muneshige Tachibana. I'm still checking how this works in Musou Battlefields and why a couple of outfits get skipped.",
       "substreams": [],
       "screenshots": []
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-21",
+      "title": "Default costumes in Gauntlet Mode",
+      "detail": "As I got closer to Nene and Muneshige Tachibana in Gauntlet Mode, the game loaded the Xtreme Costumes I'd picked for them."
+    },
+    {
+      "date": "2026-12-21",
+      "title": "Loading costumes at a distance",
+      "detail": "When you're riding across a battlefield, you can sometimes get right up to an officer before their outfit loads. I'm trying out double the usual loading distance so the game has more time to get everyone into costume. You may still see a stand-in briefly at the start of a battle."
+    },
+    {
+      "date": "2026-12-21",
+      "title": "Nobuyuki's Triple Attack",
+      "detail": "The camera follows Nobuyuki into the air for the finale of his Triple Attack now, without that brief glimpse of sky as the shot changes."
+    },
+    {
+      "date": "2026-12-21",
+      "title": "Nobuyuki's blades",
+      "detail": "You can see the trail from each blade as Nobuyuki swings them together. I've also cut down on extra hits that were registering against the same enemy during a single attack."
+    },
+    {
+      "date": "2026-12-21",
+      "title": "Nobuyuki's fire wave",
+      "detail": "I've checked the ring of fire on Nobuyuki's C5 EX attack against Samurai Warriors 4 to make sure it spreads out at the same point in the move."
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Remembering your costume choices",
+      "detail": "If you pick an outfit for an officer and then leave them out of your team, you can still see them wearing it as an ally or enemy. I've been trying this out in solo Story and Free Mode battles, including when Da Ji turns up as a reinforcement."
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Takamaru's jumping attack",
+      "detail": "Takamaru was missing the animation for landing after his jumping attack. I've brought it over from Samurai Warriors 3 and still need to see how it looks in battle."
+    },
     {
       "date": "2026-12-20",
       "title": "Larger battles",
