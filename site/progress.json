@@ -1093,7 +1093,7 @@
           "progress": 75,
           "summary": "Giving Nobuyuki a slot beyond the original roster limit means Kojirō can keep his usual place.",
           "activity": "Checking Nobuyuki's new slot across the menus and game modes.",
-          "description": "I've made room for hundreds of extra officers. Nobuyuki was the first to move into a new slot, where he can equip his own weapons, fight and level up without losing progress when you save.\n\nThe extra slots work in the Gallery, Duel, Gauntlet and Musou Battlefields, including a fix for a crash when confirming your choice of officer. New characters can take part in Triple Attacks or fight under computer control with their own weapons and horses. Gauntlet parties with the new characters save and load. Their own alchemy recipes don't show up at the Gauntlet camp yet.",
+          "description": "I've made room for hundreds of extra officers. Nobuyuki was the first to move into a new slot, where he can equip his own weapons, fight and level up without losing progress when you save.\n\nThe extra slots work in the Gallery, Duel, Gauntlet and Musou Battlefields, including a fix for a crash when confirming your choice of officer. New characters can take part in Triple Attacks or fight under computer control with their own weapons and horses. Gauntlet parties with the new characters save and load. Their own alchemy recipes show up at the Gauntlet camp too.",
           "screenshots": []
         },
         {
@@ -1372,6 +1372,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-22",
+      "title": "Alchemy at the Gauntlet camp",
+      "detail": "Nobuyuki and Takamaru's own alchemy recipes now show up at the Gauntlet camp."
+    },
     {
       "date": "2026-12-22",
       "title": "Kojūrō Katakura",
