@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-21",
+  "asOf": "2026-12-22",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -19,7 +19,7 @@
           "progress": 75,
           "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3, right down to the three tornadoes he summons during a Triple Attack.",
           "activity": "Checking how often Nobuyuki can hit the same enemy while they're in the air.",
-          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well.",
+          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well. His True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in and triple-rush panels are framed on his face, he has a double-jump flip, and his small menu portrait is fixed.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -41,7 +41,7 @@
           "progress": 60,
           "summary": "If you've played Takamaru in Samurai Warriors 3, you'll recognise the controls in the test build, including the combination for his invisibility skill.",
           "activity": "Checking Takamaru's landing after a jumping attack, along with the shine and trails on his katanas.",
-          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've checked the textures on all six weapons in the Gallery and adjusted the angle of the last two in his hand. I'm still comparing the shine on the blades and the trails they leave with Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves.",
+          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've checked the textures on all six weapons in the Gallery and adjusted the angle of the last two in his hand. I'm still comparing the shine on the blades and the trails they leave with Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves. His katanas' grips and textures are fixed on every weapon tier.",
           "substreams": [],
           "screenshots": [
             {
@@ -1081,7 +1081,7 @@
           "progress": 75,
           "summary": "Giving Nobuyuki a slot beyond the original roster limit means Kojirō can keep his usual place.",
           "activity": "Checking Nobuyuki's new slot across the menus and game modes.",
-          "description": "I've made room for hundreds of extra officers. Nobuyuki was the first to move into a new slot, where he can equip his own weapons, fight and level up without losing progress when you save.\n\nThe extra slots work in the Gallery, Duel, Gauntlet and Musou Battlefields, including a fix for a crash when confirming your choice of officer. New characters can take part in Triple Attacks or fight under computer control with their own weapons and horses.",
+          "description": "I've made room for hundreds of extra officers. Nobuyuki was the first to move into a new slot, where he can equip his own weapons, fight and level up without losing progress when you save.\n\nThe extra slots work in the Gallery, Duel, Gauntlet and Musou Battlefields, including a fix for a crash when confirming your choice of officer. New characters can take part in Triple Attacks or fight under computer control with their own weapons and horses. Gauntlet parties with the new characters save and load, and the new characters work with alchemy.",
           "screenshots": []
         },
         {
@@ -1109,7 +1109,7 @@
           "progress": 60,
           "summary": "Each character can have several Xtreme Costumes, even if they've already filled every original costume slot.",
           "activity": "Checking how the game handles several extra outfits on one officer.",
-          "description": "I've extended the costume list so you can switch between the original outfits and the ones I've brought over. New characters like Nobuyuki get the same choice of slots. I've also fixed a problem where selecting certain Xtreme Costumes could reset your save progress.",
+          "description": "I've extended the costume list so you can switch between the original outfits and the ones I've brought over. New characters like Nobuyuki get the same choice of slots. I've also fixed a problem where selecting certain Xtreme Costumes could reset your save progress. Ported outfits can now sit in the downloadable costume slots too, and a Gallery crash from two outfits sharing a file is fixed.",
           "screenshots": [
             {
               "src": "assets/screenshots/costume-kenshin-x1.jpg",
@@ -1283,7 +1283,7 @@
       "progress": 90,
       "summary": "I've raised the battlefield limit from 180 characters to 1,000, with the busiest stage so far managing 999 armed characters without any noticeable slowdown.",
       "activity": "Checking how quickly officers load as you ride through crowded stages.",
-      "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm testing a longer loading distance so officers have time to appear in the right outfits, even when you're approaching on horseback. You may still see temporary models just as a battle begins.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles.",
+      "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm testing a longer loading distance so officers have time to appear in the right outfits, even when you're approaching on horseback. You may still see temporary models just as a battle begins.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles. Distant soldiers no longer flicker in and out of view, and a crash when ported outfits fill the battle's model memory is fixed.",
       "substreams": [],
       "screenshots": [
         {
@@ -1362,6 +1362,16 @@
   "updates": [
     {
       "date": "2026-12-21",
+      "title": "Nobuyuki round-up",
+      "detail": "Nobuyuki's True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in is framed on his face, he has a double-jump flip, and his small menu portrait is fixed."
+    },
+    {
+      "date": "2026-12-21",
+      "title": "Costume slot fixes",
+      "detail": "Ported outfits can now sit in the downloadable costume slots, and a Gallery crash from two outfits sharing a file is fixed."
+    },
+    {
+      "date": "2026-12-21",
       "title": "Default costumes in Gauntlet Mode",
       "detail": "As I got closer to Nene and Muneshige Tachibana in Gauntlet Mode, the game loaded the Xtreme Costumes I'd picked for them."
     },
@@ -1384,6 +1394,16 @@
       "date": "2026-12-21",
       "title": "Nobuyuki's fire wave",
       "detail": "I've checked the ring of fire on Nobuyuki's C5 EX attack against Samurai Warriors 4 to make sure it spreads out at the same point in the move."
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Saving with the new characters",
+      "detail": "Gauntlet parties with Nobuyuki or Takamaru now save and load, and both work with alchemy."
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Battle crash fixed",
+      "detail": "A crash when ported outfits fill the battle's model memory is fixed."
     },
     {
       "date": "2026-12-20",
@@ -1414,6 +1434,21 @@
       "date": "2026-12-20",
       "title": "Where to find new stages",
       "detail": "I'd like you to be able to pick new stages in Free Mode. I'm looking at whether they'd fit better alongside the DLC stages or under a tab of their own."
+    },
+    {
+      "date": "2026-12-19",
+      "title": "Distant soldiers steadier",
+      "detail": "Distant soldiers in big battles no longer flicker in and out of view."
+    },
+    {
+      "date": "2026-12-19",
+      "title": "Takamaru's katanas",
+      "detail": "Takamaru's katana grips and textures are fixed on every weapon tier."
+    },
+    {
+      "date": "2026-12-19",
+      "title": "Install, upgrade and uninstall tested",
+      "detail": "Installing, upgrading after an interruption and uninstalling back to the original game all passed on a clean test profile."
     },
     {
       "date": "2026-12-19",
