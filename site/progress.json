@@ -7,9 +7,9 @@
       "area": "Character additions",
       "state": "in-progress",
       "progress": 2,
-      "summary": "Nobuyuki Sanada and Takamaru are the first two characters I've brought over to Orochi 3, with another 90 or so on my wishlist. Both are playable in the test build.",
-      "activity": "Checking Nobuyuki's attacks and Takamaru's landing animations against their original games.",
-      "description": "I started with Nobuyuki Sanada from Samurai Warriors 4, followed by Takamaru from Samurai Warriors 3. You can pick either of them without losing anyone from the original cast.\n\nThe percentage here covers everyone I'd like to bring over eventually, so it'll stay fairly low for a while. You can follow each character's progress separately below.",
+      "summary": "Nobuyuki Sanada and Takamaru are both playable in the test build, and Kojūrō Katakura is next. I have about 90 more characters on my wishlist.",
+      "activity": "Getting Kojūrō into the test build and going through the rest of Takamaru's moves.",
+      "description": "I started with Nobuyuki Sanada from Samurai Warriors 4, followed by Takamaru from Samurai Warriors 3. Kojūrō Katakura from Samurai Warriors 4 is the third. None of them replace anyone from the original cast.\n\nThe percentage here covers everyone I'd like to bring over eventually, so it'll stay fairly low for a while. You can follow each character's progress separately below.",
       "substreams": [
         {
           "id": "nobuyuki-sanada",
@@ -19,7 +19,7 @@
           "progress": 75,
           "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3, right down to the three tornadoes he summons during a Triple Attack.",
           "activity": "Checking how often Nobuyuki can hit the same enemy while they're in the air.",
-          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well. His True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in and triple-rush panels are framed on his face, he has a double-jump flip, and his small menu portrait is fixed.",
+          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well. His True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in and triple-rush panels are framed on his face, he has a double-jump flip, and his small menu portrait is the same size as everyone else's. I've also fixed a crash when his weapon clashed with an enemy's.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -40,8 +40,8 @@
           "state": "in-progress",
           "progress": 60,
           "summary": "If you've played Takamaru in Samurai Warriors 3, you'll recognise the controls in the test build, including the combination for his invisibility skill.",
-          "activity": "Checking Takamaru's landing after a jumping attack, along with the shine and trails on his katanas.",
-          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've checked the textures on all six weapons in the Gallery and adjusted the angle of the last two in his hand. I'm still comparing the shine on the blades and the trails they leave with Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves. His katanas' grips and textures are fixed on every weapon tier.",
+          "activity": "Going through the rest of Takamaru's moves after finding more that don't play properly.",
+          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've checked the textures on all six weapons in the Gallery and adjusted the angle of the last two in his hand. I'm still comparing the shine on the blades and the trails they leave with Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves. His katanas' grips and textures are fixed on every weapon tier. He no longer freezes for a second when he lands from a jump, and his projectiles show up properly.",
           "substreams": [],
           "screenshots": [
             {
@@ -50,12 +50,24 @@
               "caption": "Takamaru in a crowded battle."
             }
           ]
+        },
+        {
+          "id": "kojuro-katakura",
+          "title": "Kojūrō Katakura",
+          "area": "Samurai Warriors 4",
+          "state": "in-progress",
+          "progress": 40,
+          "summary": "Kojūrō is the third character I'm bringing over, with his model and moveset from Samurai Warriors 4.",
+          "activity": "Getting Kojūrō into the test build.",
+          "description": "Kojūrō has been through his first test battles without crashing. I compared the reach and timing of his attacks with Samurai Warriors 4 and they match.\n\nI've also converted the metal on his armour so the steel and gold shine as they should. Samurai Warriors 4 doesn't have every move Orochi 3 needs, so he borrows one of Masamune's jumping attacks.",
+          "screenshots": [],
+          "substreams": []
         }
       ],
       "plannedGroups": [
         {
           "title": "Samurai Warriors 4",
-          "characters": ["Kojuro Katakura", "Takatora Tōdō", "Naotora Ii", "Munenori Yagyū", "Yoshitsugu Ōtani", "Hisahide Matsunaga", "Kagekatsu Uesugi", "Takakage Kobayakawa", "Koshōshō", "Toyohisa Shimazu", "Lady Hayakawa"]
+          "characters": ["Takatora Tōdō", "Naotora Ii", "Munenori Yagyū", "Yoshitsugu Ōtani", "Hisahide Matsunaga", "Kagekatsu Uesugi", "Takakage Kobayakawa", "Koshōshō", "Toyohisa Shimazu", "Lady Hayakawa"]
         },
         {
           "title": "Samurai Warriors: Spirit of Sanada",
@@ -1081,7 +1093,7 @@
           "progress": 75,
           "summary": "Giving Nobuyuki a slot beyond the original roster limit means Kojirō can keep his usual place.",
           "activity": "Checking Nobuyuki's new slot across the menus and game modes.",
-          "description": "I've made room for hundreds of extra officers. Nobuyuki was the first to move into a new slot, where he can equip his own weapons, fight and level up without losing progress when you save.\n\nThe extra slots work in the Gallery, Duel, Gauntlet and Musou Battlefields, including a fix for a crash when confirming your choice of officer. New characters can take part in Triple Attacks or fight under computer control with their own weapons and horses. Gauntlet parties with the new characters save and load, and the new characters work with alchemy.",
+          "description": "I've made room for hundreds of extra officers. Nobuyuki was the first to move into a new slot, where he can equip his own weapons, fight and level up without losing progress when you save.\n\nThe extra slots work in the Gallery, Duel, Gauntlet and Musou Battlefields, including a fix for a crash when confirming your choice of officer. New characters can take part in Triple Attacks or fight under computer control with their own weapons and horses. Gauntlet parties with the new characters save and load. Their own alchemy recipes don't show up at the Gauntlet camp yet.",
           "screenshots": []
         },
         {
@@ -1141,7 +1153,7 @@
       "progress": 75,
       "summary": "I've been working on a slightly more filmic look for Orochi 3, with softer shadows on characters and reflections that pick up the scenery around them.",
       "activity": "Reviewing how much memory the graphics add-on keeps between battles.",
-      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nThe latest test build frees up more memory between battles by letting go of old shading and texture data. I still saw a severe slowdown after more than a hundred consecutive reloads of the same stage.\n\nRecent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.",
+      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nThe latest test build frees up more memory between battles by letting go of old shading and texture data. I still saw a severe slowdown after more than a hundred consecutive reloads of the same stage.\n\nHD textures now load in the background, which should mean fewer hitches. Recent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.",
       "substreams": [],
       "screenshots": [
         {
@@ -1283,7 +1295,7 @@
       "progress": 90,
       "summary": "I've raised the battlefield limit from 180 characters to 1,000, with the busiest stage so far managing 999 armed characters without any noticeable slowdown.",
       "activity": "Checking how quickly officers load as you ride through crowded stages.",
-      "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm testing a longer loading distance so officers have time to appear in the right outfits, even when you're approaching on horseback. You may still see temporary models just as a battle begins.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles. Distant soldiers no longer flicker in and out of view, and a crash when ported outfits fill the battle's model memory is fixed.",
+      "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm testing a longer loading distance so officers have time to appear in the right outfits, even when you're approaching on horseback. You may still see temporary models just as a battle begins.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles. Distant soldiers no longer flicker in and out of view, and a crash when ported outfits fill the battle's model memory is fixed. Two more crashes are fixed: one when a battle needs more extra models than the game allows for, and one caused by the cloth on the Overlords outfits.",
       "substreams": [],
       "screenshots": [
         {
@@ -1361,6 +1373,36 @@
   ],
   "updates": [
     {
+      "date": "2026-12-22",
+      "title": "Kojūrō Katakura",
+      "detail": "Kojūrō is the third character I'm bringing over. He's been through his first test battles, and his attacks match Samurai Warriors 4 for reach and timing."
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Takamaru's landing",
+      "detail": "Takamaru no longer freezes for a second when he lands from a jump, and his projectiles show up properly. I've found more moves that need fixing, so I'm going through all of them."
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Nobuyuki's effects and portrait",
+      "detail": "The swirl on one of Nobuyuki's combos ends when it does in Samurai Warriors 4, and another attack has its blade trails back. His menu portrait and triple-rush close-ups are framed like everyone else's."
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Three crashes fixed",
+      "detail": "I've fixed crashes from Nobuyuki's weapon clashing with an enemy's, from the cloth on the Overlords outfits, and from battles that need more extra models than the game allows for."
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Smoother texture loading",
+      "detail": "HD textures now load in the background, which should mean fewer hitches."
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Dynasty Warriors 8",
+      "detail": "I've extracted the models, animations, effects and weapons from Dynasty Warriors 8, ready for bringing characters and outfits over later."
+    },
+    {
       "date": "2026-12-21",
       "title": "Nobuyuki round-up",
       "detail": "Nobuyuki's True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in is framed on his face, he has a double-jump flip, and his small menu portrait is fixed."
@@ -1398,7 +1440,7 @@
     {
       "date": "2026-12-20",
       "title": "Saving with the new characters",
-      "detail": "Gauntlet parties with Nobuyuki or Takamaru now save and load, and both work with alchemy."
+      "detail": "Gauntlet parties with Nobuyuki or Takamaru now save and load."
     },
     {
       "date": "2026-12-20",
