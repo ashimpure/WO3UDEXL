@@ -30,6 +30,11 @@
               "src": "assets/screenshots/nobuyuki-gallery.jpg",
               "alt": "Nobuyuki Sanada in the Gallery with his Day & Night Blades",
               "caption": "Nobuyuki in the Gallery."
+            },
+            {
+              "src": "assets/screenshots/nobuyuki-tornado.png",
+              "alt": "A whirlwind surrounds Nobuyuki as he fights in shallow water.",
+              "caption": "Nobuyuki whips up a tornado in the shallows."
             }
           ]
         },
@@ -48,6 +53,11 @@
               "src": "assets/screenshots/crowd-takamaru.jpg",
               "alt": "Takamaru on horseback surrounded by a large crowd of soldiers in battle",
               "caption": "Takamaru in a crowded battle."
+            },
+            {
+              "src": "assets/screenshots/takamaru-katana.png",
+              "alt": "Takamaru holding a drawn katana on a rocky battlefield.",
+              "caption": "A closer look at Takamaru's katana between attacks."
             }
           ]
         },
@@ -60,7 +70,13 @@
           "summary": "Kojūrō is the third character I'm bringing over, with his model and moveset from Samurai Warriors 4.",
           "activity": "Getting Kojūrō into the test build.",
           "description": "Kojūrō has been through his first test battles without crashing. I compared the reach and timing of his attacks with Samurai Warriors 4 and they match.\n\nI've also converted the metal on his armour so the steel and gold shine as they should. Samurai Warriors 4 doesn't have every move Orochi 3 needs, so he borrows one of Masamune's jumping attacks.",
-          "screenshots": [],
+          "screenshots": [
+            {
+              "src": "assets/screenshots/kojuro-gallery.png",
+              "alt": "Kojūrō Katakura holding his shield, with his name highlighted below Nobuyuki Sanada.",
+              "caption": "Kojūrō joins Nobuyuki on the Samurai 4 tab in the Gallery."
+            }
+          ],
           "substreams": []
         }
       ],
@@ -1048,7 +1064,13 @@
           ]
         }
       ],
-      "screenshots": []
+      "screenshots": [
+        {
+          "src": "assets/screenshots/sun-shangxiang-costumes.png",
+          "alt": "Sun Shangxiang in red and gold with Xtreme Costume 1 selected in the Gallery.",
+          "caption": "Sun Shangxiang's first Xtreme Costume sits just below her downloadable outfits."
+        }
+      ]
     },
     {
       "id": "new-weapons",
@@ -1070,7 +1092,18 @@
           "activity": "The full set is available to equip.",
           "description": "Among the 12 additions you'll find Zhao Yun's Martial Dragon Spear and Ma Chao's Echo of Justice, both listed alongside their usual weapons.",
           "substreams": [],
-          "screenshots": []
+          "screenshots": [
+            {
+              "src": "assets/screenshots/asia-martial-dragon-spear.png",
+              "alt": "Zhao Yun with Martial Dragon Spear highlighted in the Special weapon list.",
+              "caption": "Zhao Yun's Martial Dragon Spear on the Equip Weapons screen."
+            },
+            {
+              "src": "assets/screenshots/asia-echo-of-justice.png",
+              "alt": "Ma Chao comparing Echo of Justice with his equipped Silver Spear.",
+              "caption": "Ma Chao's Echo of Justice alongside his Silver Spear."
+            }
+          ]
         }
       ],
       "screenshots": []
