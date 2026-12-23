@@ -19,7 +19,7 @@
           "progress": 75,
           "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3, right down to the three tornadoes he summons during a Triple Attack.",
           "activity": "Checking how often Nobuyuki can hit the same enemy while they're in the air.",
-          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well. His True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in and triple-rush panels are framed on his face, he has a double-jump flip, and his small menu portrait is the same size as everyone else's. I've also fixed a crash when his weapon clashed with an enemy's.",
+          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nI've also given Nobuyuki two recolours inspired by Ieyasu's armour. Standard costume 2 pairs navy blue with white ties, while Standard costume 3 has pearl-white coat panels and cobalt blue ties. His original red outfit is still the default.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well. His True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in and triple-rush panels are framed on his face, he has a double-jump flip, and his small menu portrait is the same size as everyone else's. I've also fixed a crash when his weapon clashed with an enemy's.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -30,6 +30,26 @@
               "src": "assets/screenshots/nobuyuki-gallery.jpg",
               "alt": "Nobuyuki Sanada in the Gallery with his Day & Night Blades",
               "caption": "Nobuyuki in the Gallery."
+            },
+            {
+              "src": "assets/screenshots/nobuyuki-standard-2-front.png",
+              "alt": "Nobuyuki in navy blue and black armour with gold trim and white ties at his waist.",
+              "caption": "Nobuyuki Sanada, Standard costume 2."
+            },
+            {
+              "src": "assets/screenshots/nobuyuki-standard-2-back.png",
+              "alt": "Rear view of Nobuyuki’s navy coat, white ponytail ribbon and gold Sanada crest.",
+              "caption": "Standard costume 2 from behind."
+            },
+            {
+              "src": "assets/screenshots/nobuyuki-standard-3-front.png",
+              "alt": "Nobuyuki wearing a pearl-white coat with cobalt blue shoulder armour and waist ties.",
+              "caption": "Nobuyuki Sanada, Standard costume 3."
+            },
+            {
+              "src": "assets/screenshots/nobuyuki-standard-3-back.png",
+              "alt": "Rear view of the patterned white coat panels and blue ribbon around Nobuyuki’s ponytail.",
+              "caption": "Standard costume 3 from behind."
             },
             {
               "src": "assets/screenshots/nobuyuki-tornado.png",
@@ -1405,6 +1425,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-23",
+      "title": "Tokugawa colours for Nobuyuki",
+      "detail": "I took the colours from Ieyasu's armour for two new versions of Nobuyuki's outfit. You'll find them in the test build as Standard costumes 2 and 3."
+    },
     {
       "date": "2026-12-23",
       "title": "Orochi's costumes in the Gallery",
