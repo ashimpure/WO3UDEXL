@@ -57,22 +57,22 @@
               "caption": "Nobuyuki whips up a tornado in the shallows."
             },
             {
-              "src": "assets/screenshots/wardrobe/nobuyuki-older-red.png",
-              "preview": "assets/screenshots/wardrobe/nobuyuki-older-red.jpg",
-              "caption": "Standard costume 4 under the Gallery's Daylight setting.",
-              "alt": "Older Nobuyuki in red and black armour with the F8 lighting prompt visible."
+              "src": "assets/screenshots/wardrobe/nobuyuki-older-red-soft.png",
+              "preview": "assets/screenshots/wardrobe/nobuyuki-older-red-soft.jpg",
+              "caption": "Nobuyuki Sanada · Standard Costume 4 · Spirit of Sanada",
+              "alt": "Older Nobuyuki wears red and black armour with gold trim. The Gallery shows his Spirit of Sanada model under Soft lighting."
             },
             {
               "src": "assets/screenshots/wardrobe/nobuyuki-older-navy.png",
               "preview": "assets/screenshots/wardrobe/nobuyuki-older-navy.jpg",
-              "caption": "Standard costume 5 · Tokugawa navy",
-              "alt": "Older Nobuyuki wearing a navy coat over dark armour."
+              "caption": "Nobuyuki Sanada · Standard Costume 5 · Tokugawa navy",
+              "alt": "Older Nobuyuki wears a navy coat with white waist ties and gold trim. The Gallery shows his Spirit of Sanada model under Soft lighting."
             },
             {
               "src": "assets/screenshots/wardrobe/nobuyuki-older-white.png",
               "preview": "assets/screenshots/wardrobe/nobuyuki-older-white.jpg",
-              "caption": "Standard costume 6 · Tokugawa white",
-              "alt": "Older Nobuyuki in a white coat with blue trim."
+              "caption": "Nobuyuki Sanada · Standard Costume 6 · Tokugawa white",
+              "alt": "Older Nobuyuki wears a pearl-white coat with cobalt blue waist ties. The Gallery shows his Spirit of Sanada model under Soft lighting."
             }
           ]
         },
@@ -217,9 +217,9 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "I've gathered 146 outfits for 63 officers here, from the Samurai Warriors costumes to the four DLC outfits originally exclusive to Asia.",
+      "summary": "I've gathered 149 outfits for 64 officers here, from the Samurai Warriors costumes to the four DLC outfits originally exclusive to Asia.",
       "activity": "Checking how the outfits move during attacks, particularly around the knees and sleeves.",
-      "description": "You can browse all 146 outfits below or open a section to see just the costumes from that series. Search by officer, game or costume number, then select a screenshot to see it at full size.\n\nMost of the outfits appear under Xtreme Costume alongside the originals. The four Asia DLC outfits keep their Downloaded costume numbers.\n\nThese screenshots are from 23 December. I've since made further adjustments to the way some of the fabrics move and how the armour catches the light.",
+      "description": "You can browse all 149 outfits below or open a section to see just the costumes from that series. Search by officer, game or costume number, then select a screenshot to see it at full size.\n\nMost of the outfits appear under Xtreme Costume alongside the originals. The four Asia DLC outfits keep their Downloaded costume numbers.\n\nI've added three views of Nobuyuki under Soft lighting on 24 December. The other screenshots are from 23 December. I've since made further adjustments to the way some of the fabrics move and how the armour catches the light.",
       "substreams": [
         {
           "id": "dynasty-warriors-costumes",
@@ -417,10 +417,29 @@
           "area": "Samurai Warriors series",
           "state": "in-progress",
           "progress": 15,
-          "summary": "The Gallery covers 87 outfits from Samurai Warriors 4 and 31 from Samurai Warriors 3 Z Special.",
+          "summary": "The Gallery covers 87 outfits from Samurai Warriors 4 and 31 from Samurai Warriors 3 Z Special. You can also see three outfits for the older Nobuyuki from Spirit of Sanada.",
           "activity": "Checking for gaps in the fabric and clipping during attacks.",
           "description": "Each outfit goes to the character who wore it in the original game. Once I've worked through the earlier costumes, I'd like to include some from Samurai Warriors 4-II and 5 as well.",
-          "screenshots": [],
+          "screenshots": [
+            {
+              "src": "assets/screenshots/wardrobe/nobuyuki-older-red-soft.png",
+              "preview": "assets/screenshots/wardrobe/nobuyuki-older-red-soft.jpg",
+              "caption": "Nobuyuki Sanada · Standard Costume 4 · Spirit of Sanada",
+              "alt": "Older Nobuyuki wears red and black armour with gold trim. The Gallery shows his Spirit of Sanada model under Soft lighting."
+            },
+            {
+              "src": "assets/screenshots/wardrobe/nobuyuki-older-navy.png",
+              "preview": "assets/screenshots/wardrobe/nobuyuki-older-navy.jpg",
+              "caption": "Nobuyuki Sanada · Standard Costume 5 · Tokugawa navy",
+              "alt": "Older Nobuyuki wears a navy coat with white waist ties and gold trim. The Gallery shows his Spirit of Sanada model under Soft lighting."
+            },
+            {
+              "src": "assets/screenshots/wardrobe/nobuyuki-older-white.png",
+              "preview": "assets/screenshots/wardrobe/nobuyuki-older-white.jpg",
+              "caption": "Nobuyuki Sanada · Standard Costume 6 · Tokugawa white",
+              "alt": "Older Nobuyuki wears a pearl-white coat with cobalt blue waist ties. The Gallery shows his Spirit of Sanada model under Soft lighting."
+            }
+          ],
           "substreams": [
             {
               "id": "sw4-outfits",
@@ -1414,7 +1433,7 @@
       "progress": 75,
       "summary": "I've been working on a slightly more filmic look for Orochi 3, with softer shadows on characters and reflections that pick up the scenery around them.",
       "activity": "Reviewing how much memory the graphics add-on keeps between battles.",
-      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nThe latest test build frees up more memory between battles by letting go of old shading and texture data. I still saw a severe slowdown after more than a hundred consecutive reloads of the same stage.\n\nHD textures now load in the background, which should mean fewer hitches. Recent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.\n\nIn the test build you can press F8 in the Gallery to cycle through Soft, Daylight, Warm, Cool and Original lighting. The name of the current setting appears at the bottom of the screen.",
+      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nThe latest test build frees up more memory between battles by letting go of old shading and texture data. I still saw a severe slowdown after more than a hundred consecutive reloads of the same stage.\n\nHD textures now load in the background, which should mean fewer hitches. Recent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.\n\nIn the test build, press Y on a controller or F8 on a keyboard in the Gallery to cycle through Soft, Daylight, Warm, Cool and Original lighting. The name of the current setting appears at the bottom of the screen.",
       "substreams": [],
       "screenshots": [
         {
@@ -1639,6 +1658,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-24",
+      "title": "Nobuyuki’s Standard Costumes 4–6",
+      "detail": "You can now compare older Nobuyuki’s red armour with the navy and white Tokugawa versions under Soft lighting. Search for Nobuyuki in Costume additions to see all three together."
+    },
     {
       "date": "2026-12-24",
       "title": "Lady Hayakawa",
