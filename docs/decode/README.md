@@ -6,7 +6,7 @@ The reference build is the Steam PC version captured on 11 December 2026. Check 
 
 ## How to read the addresses
 
-Addresses are RVAs: offsets from the start of the loaded exe. Add the module base the game was loaded at to get a live address. Look up RVAs in a memory dump of the running game, or an unpacked image. The `.text` section on disk is encrypted by the SteamStub copy protection and only decrypted at start-up (see [03-copy-protection.md](03-copy-protection.md)). A memory image taken with no mods loaded (11 Dec 2026) matches the modded reference image used for these pages everywhere in `.text` except the two fix.dll divisor patches at 0x29B300 and 0x2D981A, so addresses read from either image agree.
+Addresses are RVAs: offsets from the start of the loaded exe. Add the module base the game was loaded at to get a live address. Look up RVAs in a memory dump of the running game, or an unpacked image. The `.text` section on disk is encrypted by the SteamStub copy protection and only decrypted at start-up (see [03-copy-protection.md](03-copy-protection.md)). A memory image taken with no mods loaded (11 Dec 2026) matches the modded reference image used for these pages everywhere in `.text` except the two fix.dll divisor patches at 0x29B300 and 0x2D981A, so addresses read from either image agree. Comparing the virtual section [0x1000, 0x7813D8) gives ten differing bytes, at 0x29B303..0x29B307 and 0x2D981D..0x2D9821. The two earlier addresses mark the starts of the DIVSS instructions.
 
 Function names are descriptive labels given during the read. The game ships without symbols, so the names are not Koei Tecmo's. Structure offsets are written as `+0x..` from the start of the object being described.
 

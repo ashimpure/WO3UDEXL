@@ -4,7 +4,7 @@ This file describes the online code in WO3U: the Steam glue, Koei Tecmo's online
 
 Everything here was decoded by reading code only. None of it was run. Do not exercise these paths with modified data. An online feature uploads what is in your save and game data to other players and to Steam, and the packet code trusts what other players send. A modded game should stay offline, or block the online menus while modded content is present.
 
-Addresses are RVAs (offsets from the start of the loaded exe). "Game data" means the block at 0xBC4D48 that holds the unpacked tables and the save state.
+Addresses are RVAs (offsets from the start of the loaded exe). "Game data" means the block pointed to by the 64-bit global at 0xBC4D48 that holds the unpacked tables and the save state.
 
 ## Layers
 
@@ -20,7 +20,7 @@ The platform storage calls between the game and ktol live at 0x6B7000..0x6B9xxx 
 
 ## Steam glue
 
-The main loop calls `SteamAPI_RunCallbacks` once per tick (wrapper at 0x6B8AC0). The game asks the Steam context for the local SteamID when it needs one: Online_EnsureSteamId (0x27D0E0) checks the 64-bit id it holds by its fields (universe in the top byte 1-4; account type 1 needs instance 1, type 7 instance 0, type 3 a non-zero account) and fetches a fresh one when the stored id is invalid.
+The main loop calls `SteamAPI_RunCallbacks` once per tick (wrapper at 0x6B8AC0, indirect call at 0x6B8AC6 through steam_api64.dll import slot 0x7827B0). The game asks the Steam context for the local SteamID when it needs one: Online_EnsureSteamId (0x27D0E0) checks the 64-bit id it holds by its fields (universe in the top byte 1-4; account type 1 needs instance 1, type 7 instance 0, type 3 a non-zero account) and fetches a fresh one when the stored id is invalid.
 
 For stats and achievements, a static object registers four callbacks, ids 0x44D (UserStatsReceived), 0x44E (UserStatsStored), 0x44F (UserAchievementStored) and 0x14B (GameOverlayActivated), and unregisters them at exit. The stats interface is fetched as `STEAMUSERSTATS_INTERFACE_VERSION012` (0x2847E0). The 0x2B achievement conditions are a table at 0xADDD20 of {check function, event bit}, walked by the main loop; the checks themselves sit at 0x4EC950..0x4ED5CE and read save flags only. Their loops are fixed: officer records 0..0x90 and Gauntlet members up to 0x95. Characters added past those ids are never counted.
 
