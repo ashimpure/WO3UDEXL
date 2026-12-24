@@ -191,8 +191,8 @@ This table collects hard limits from the system pages. Addresses are RVAs (offse
 | sound | voice-set ids | 0 to 0xB3 | CharSound_Request 0x491A20 | refused |
 | sound | PCM sample width | 16-bit or float | 0x6F9180 | 24-bit negative samples become loud distortion |
 | sound | output channels | 8 | 0x6EBBE0 | not supported |
-| sound | voice ids | 0x84CA (stock space full: 33,994 used) | 0x49E1D0 | refused |
-| sound | voice set v (unit table row +8) | below 0xB4 (stock free: 158-164) | bank archive 6189 + v | bank refused |
+| sound | voice ids | below 0x84CA (33,994 indexed clips) | 0x49E1D0 | refused |
+| sound | voice set v (unit table row +8) | below 0xB4 (missing banks for 158..164, but rows still reference 160..162) | normally archive 6189 + v | bank refused |
 | sound | voice index tables | 32 | 0x49D5C0 | fixed in code |
 | sound | sound banks | 450 | 0x491630 | falls back to archive 0x182D |
 | sound | bank slot groups / slots | 9 / 15 | 0x491630 / 0x655B90 | uninitialised pointer released |
