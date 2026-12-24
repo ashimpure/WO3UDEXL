@@ -255,6 +255,13 @@ Two alchemy screens look the recipe up from a listed weapon row with no null che
 
 An isolated run of 0x45FD62..0x45FDC5 copied all 580 bytes from the stock XL payload. With an existing motion index of 15, the selector at 0x462623..0x462692 used the sheet in state 3 and kept index 15 in states 0, 1, 2 and 4 across all 145 rows. Synthetic indices −1, 0, 1, 199 and 200 tested the fallback and both endpoints.
 
+### Camp conversation rows
+
+- In stock file 14106, each 36-byte row contains nine little-endian i32 values. The two character IDs at +4 and +8 stay constant for three consecutive rows while the tier at +0x0C runs through 0, 1 and 2.
+- Counting a pair once regardless of order gives 407 conversation pairs. File 32 item 8 covers 405 of them. IDs 73 and 129 (rows 693..695) and IDs 77 and 128 (rows 711..713) have conversation records but no partner-list entry in either direction. These counts describe the archive. They do not establish whether either conversation triggers in camp.
+- Read all five line slots at +0x10..+0x20 and skip −1. There are 1,193 three-line rows, 14 two-line rows and 14 four-line rows. For example, row 135 uses 405 and 406, then row 136 uses 407..410.
+- Across all tiers each line ID 0..3662 occurs exactly once. File 14107 has 3,663 records of 12 bytes and 14108 has 3,663 four-byte text offsets. In 14108, adding the XL data start (0x14) to each offset gives 3,663 distinct string starts. Each string terminates before the next start or the end of the file.
+
 ### Bonds Info grid
 
 CBriBondPanelListWin builds its cells, 0x10 bytes each (+0 partner id, +8 relation u16, +0xA bond-item byte), in five builders. Each one stores the id, calls the gate 0x33C800, writes the relation from the bond matrix (0xFFFF for the subject itself), calls the gate again and writes the bond-item byte GD+0x369308[partner], or 0xFF when the gate is closed or the partner is above 0x95. The gate changes only rax and rcx.
