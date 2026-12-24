@@ -117,13 +117,19 @@ Several workers use ktgl_CreateThread (0x566BA0), which calls the CRT thread rou
 | bCheckDLC | 0x45B7F0 at 0x45B98D, requested stack 0x8000 | DLC check at start-up; fills the DLC content registry |
 | CheckBundle | 0x273710 | Resets the DLC content registry and loads file 6733 into it |
 | ThreadUpdate, ThreadRegister | Created on worker body 0x4E3160 by every main routine that runs a battle (0x1BEBF0, 0x2D3C10, 0x457330) | Battle workers. ThreadUpdate (stack 0x10000, priority 3) runs the world, unit and action-manager update; ThreadRegister (0x8000, priority 2) runs camera, draw-list and effect registration |
-| Render thread | set up by 0x548EE0, body 0x549B50 | Runs the render command ring (see below) |
+| Render thread | 0x548EE0 passes 0x549CE0 to the thread creator at 0x5491AF. That entry jumps to 0x549B50 | Runs the render command ring (see below) |
 | Cloth workers (4) | 0xBADF0 | Cloth simulation steps |
 | Pose queues (4) | double-buffered queues at scene +0x68..+0x80 | Per-model pose records ("OM00" command queues) |
 | Effect workers (3) | 0x2D28E0 | Effect contexts, 0x80-command ring each |
 | Shadow-caster cull worker | coordinator built at 0x4673E0 | Shadow-caster culling per view |
 
-The main thread runs the scene update. In battle the main routine hands the world, unit and action-manager update to ThreadUpdate and the camera and draw registration to ThreadRegister (in 0x457330: callbacks 0x458530 and 0x458990).
+The main thread runs the scene update. In battle the main routine hands the world, unit and action-manager update to ThreadUpdate and the camera and draw registration to ThreadRegister. The shared worker body calls the pointer at job +0x10 at 0x4E3176. Each wrapper gets the active frame from scene manager +0x18 and tail-jumps to its work routine.
+
+| Main routine | Thread creation calls (update, register) | Update wrapper → body | Register wrapper → body |
+|---|---|---|---|
+| 0x1BEBF0 | 0x1BF262, 0x1BF2CC | 0x1C08A0 → 0x1C08E0 | 0x1C08C0 → 0x1C1940 |
+| 0x2D3C10 | 0x2D3D43, 0x2D3DAC | 0x2D40F0 → 0x2D4110 | 0x2D4100 → 0x2D48B0 |
+| 0x457330 | 0x457799, 0x457802 | 0x4584F0 → 0x458530 | 0x458510 → 0x458990 |
 
 Background jobs on the main thread go through an 8-slot job table at 0xC07040, guarded by the critical section at offset +0x10 of the object pointed to by 0xC07020. Each slot is 0x20 bytes:
 
@@ -141,7 +147,7 @@ Job_Sort (0x2DC3B0) places running jobs first, then queued jobs by ascending num
 
 Job_Pump (0x2DCA00) calls 0x2DC260 for a non-null queued job in slot 0 and changes its state to 2. It checks both the job and callback pointers before calling the callback with (state, time) at 0x2DCB15. Only states 1 and 2 accrue time, and the increment at 0x2DCB11 is inside those pointer checks. Voice playback, gallery models, DLC reads and battle set-up use the queue.
 
-Worker threads use a small signal pair: Job_Signal (0x4E3280) clears a done flag under the job's critical section and sets its event, and Job_Wait (0x4E32C0) spins on `Sleep(0)` until the done flag is set. Worker_Stop (0x4E31E0) waits for the job, sets the quit byte +0x19, signals, joins the thread and clears the handles, so calling it twice is safe. The worker body is 0x4E3160.
+Worker threads use a small signal pair: Job_Signal (0x4E3280) clears the done byte at +0x18 under the job's critical section and sets its event, and Job_Wait (0x4E32C0) spins on `Sleep(0)` until the done flag is set. Worker_Stop (0x4E31E0) waits for the job, sets the quit byte +0x19, signals, joins the thread and releases the objects at +0 and +8. It zeroes those pointers at 0x4E321A and 0x4E322F. A second sequential stop skips both releases. Isolated tests covered an already finished job and a job completing after one yield, with simulated synchronization and release calls. They do not test concurrent shutdown.
 
 0x2739F0 is the getter (thread-safe static init) of the DLC content registry, a 0x183A00-byte object at 0xC7E040 used from about 85 call sites (the DLC frames, bCheckDLC, App_Boot, App_FreeGlobals, Stage_NameMsgId 0x2E8170 and more). It holds 6,129 (0x17F1) records of 0xF4 bytes at +0x20 and a u16 key map of 15,317 (0x3BD5) slots at +0x16D1D4, filled with 0xFFFF. The low 16 bits of a record's first dword are its own index; a DLC item counts as present when bits 30 and 31 are both set (readers 0x274180, 0x2E8170). Keys must stay below 0x3BD5 and records below 0x17F1.
 
