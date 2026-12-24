@@ -10,14 +10,14 @@ The game is a 64-bit MSVC build on Koei Tecmo's own engine library, ktgl (Koei T
 
 | Region | RVA | Notes |
 |---|---|---|
-| `.text` (code) | 0x1000, size 0x780400 | Encrypted on disk. The last bytes, 0x780740..0x7813CA, are the compiler's exit-time destructor stubs |
-| Import address table | about 0x782140 | e.g. GetModuleHandleA 0x782140, GetProcAddress 0x782228, LoadLibraryA 0x782230, GetModuleHandleW 0x7822E0 |
+| `.text` (code) | 0x1000, virtual size 0x7803D8, on-disk raw size 0x780400 | Encrypted on disk. The last bytes, 0x780740..0x7813CA, are the compiler's exit-time destructor stubs |
+| Import address table | 0x782000, directory size 0x7E8 | e.g. GetModuleHandleA 0x782140, GetProcAddress 0x782228, LoadLibraryA 0x782230, GetModuleHandleW 0x7822E0 |
 | Static initializer table (`.CRT$XCU`) | pointers at 0x7829D8.. | Run by the C runtime before `main` |
-| TLS directory | 0xAEDBB0 | Its callback array is empty: the exe has no TLS callbacks |
+| TLS directory | 0xAEDBB0 | The first pointer in the callback array at RVA 0x782B20 is null in the reference image |
 | `.pdata` (unwind table) | 0xEFE000, size 0x4F464 | 27,059 RUNTIME_FUNCTION entries |
 | `.bind` (SteamStub) | 0xFAC000, size 0x32718 | Copy protection stub. The PE entry point 0xFAC310 is here |
 
-`.pdata` holds one RUNTIME_FUNCTION entry (start, end, unwind info) per function or function part. Of the 27,059 entries, 12,284 are chained parts of a larger function (the compiler splits cold code out). Leaf functions (functions that call nothing and touch no stack) have no entry, so a walk of `.pdata` misses them. Thirteen entries cover switch jump tables and index bytes that MSVC placed inside a function's range.
+`.pdata` holds one RUNTIME_FUNCTION entry (start, end, unwind info) per function or function part. Of the 27,059 entries, 12,297 have UNW_FLAG_CHAININFO set. Each chained record points to a triple present in the same runtime function table. A chain can represent a separate portion of a function, so the entry count is not a function count. Simple leaf functions can omit unwind entries, so a walk of `.pdata` can miss them. Thirteen entries cover switch jump tables and index bytes that MSVC placed inside a function's range.
 
 The compiler also generates two kinds of tiny code that show up between functions:
 

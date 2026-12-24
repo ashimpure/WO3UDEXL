@@ -19,20 +19,24 @@ Battle set-up loads the scenario and the map header, builds the regions and the 
 
 ## Stage files
 
-Each per-map file is "base + m" in archive 002 unless noted.
+The table lists the ordinary file bases. Use the remapping below for additional maps. Most files are in archive 002. The 68 populated GTSO offsets in the range 0..73 are 0..47, 50..55 and 60..73. The last six offsets serve map IDs 90..95.
+
+For the same offsets, the G1T range at 11125 is split between archives 000 (18 entries) and 001 (50 entries). StageTex_Init selects the bases at 0x4CE897 and 0x4CE8A3. The lighting files at 12040 have two sets for offsets 1, 11, 17, 29, 31, 41, 47 and 61. The other 60 have one set. Each set is itself an offset table of six items.
+
+For the map event points at 14518, the 56 populated little-endian XL files each have 50 rows of 17 bytes starting at +0x1F. Offsets 48 and 49 contain byte-swapped LX tables with the same dimensions. They fall outside the ordinary load ranges at 0x1AA5DA..0x1AA634.
 
 | Base | First id | Format | Loader | Contents |
 |---|---|---|---|---|
-| 0x2B75 | 11125 | big pack (archive 000) | StageTex_Init 0x4CE760 | stage streaming data and texture pack |
+| 0x2B75 | 11125 | G1T (archives 000 and 001) | StageTex_Init 0x4CE760 | stage streaming data and texture pack |
 | 0x2E74 | 11892 | GTSO | 0x4CDEB0 | tile grid |
 | 0x2EBE | 11966 | raw W x H bytes | 0x4CDEB0 | one attribute byte per GTSO cell |
-| 0x2F08 | 12040 | 6 x 0x440 | 0x4CDEB0 | six lighting presets |
+| 0x2F08 | 12040 | nested pack | 0x4CDEB0 | one or two sets of six 0x440-byte lighting presets |
 | 0x2F53 | 12115 | BO2O | Stage_LoadBO2O 0x4C4460 | placed objects |
 | 0x2F9D | 12189 | header + 4-byte rows | Stage_LoadFileTable 0x4AEEC0 | small id table (id, type, x, y) and gimmick links |
 | 0x2FE7 | 12263 | GT1G | 0x4D7010 | stage textures |
 | 0x3031 | 12337 | pack: KFTK, 3 x GT1G, 3 x _S2G | 0x4D7010 | terrain and its shaders |
 | 0x307B | 12411 | params + G1T | 0x4D7010 when the GTSO flag is set | grass field |
-| 0x30C5 | 12485 | MDLK0600 + G1M | Stage_LoadModels 0x4D2C80 | stage model groups |
+| 0x30C5 | 12485 | five-item size table, then MDLK0600 and model data | Stage_LoadModels 0x4D2C80 | stage model groups |
 | 0x3112 | 12562 | COLK | Stage_Load 0x4C5D10 (see Collision) | collision hulls |
 | 0x315F | 12639 | AXEF (0x50-byte records) | MapAnimXforms_Load 0x4D7F30 | map animation |
 | 0x31AA | 12714 | per-object lightmap pack | 0x4D2400 | object lightmaps |
@@ -48,7 +52,7 @@ Id ranges: the file loaders accept m below 0x46 (stock), 0x46..0x59 (DLC block) 
 
 Every battle path takes the map id from party config +0x30. Its writers are Scenario_MapId 0x400500 (Free, Story and Gauntlet set-up), fixed values (0x5A at 0x39AEC0, 0x5A + n at 0x3B7520 / 0x3B9470, 0x25 at 0x4166C0) and the online set-up 0x42ADB0. Scenario_MapId bounds only the stage id (below 0x19A; DLC banks 100..299 and 400..409) and returns column 0 of the scenario sheet as an s16 with no range check, so any scenario row can name a map id up to 0x7FFF. Only the map header loader accepts such an id. The GTSO loader 0x4CDEB0, Stage_Load 0x4C5D10 and the other per-map loaders refuse m of 0x60 or more before they build a file id, and Stage_Load's caller 0x4CEA30 ignores the failure, so the battle goes on without stage objects (Stage_BuildObjects 0x4C9700 is skipped). Serving files at base + m does not help, because the loaders never compute that id. A new map id therefore needs the per-map loaders patched, or reuse of the DLC block 0x46..0x59, whose files are empty in stock archives.
 
-The GTSO loader 0x4CDEB0 takes the grid width W (u32 at file +8) and height H (+0xC) with no cap and no file-size check: 8-byte cell records start at +0xD0, and the second section starts at +0xD0 + W x H x 8 (a 64-bit product). Cells are 500 units. The readers (0x28C190, 0x4D17F0, 0x4D18E0) compute the cell as pos x 0.002 clamped to 0..255 and use W as the row stride, so 256 x 256 (the 128,000-unit world) is the effective maximum. A file shorter than 0xD0 + W x H x 8 is read past its end. Stock grids run from 64 x 64 to 256 x 256 in multiples of 8, and the attribute file (0x2EBE + m) is W x H bytes.
+The GTSO loader 0x4CDEB0 takes the grid width W (u32 at file +8) and height H (+0xC) with no cap and no file-size check: 8-byte cell records start at +0xD0, and the second section starts at +0xD0 + W x H x 8 (a 64-bit product). Cells are 500 units. The readers (0x28C190, 0x4D17F0, 0x4D18E0) compute the cell as pos x 0.002 clamped to 0..255 and use W as the row stride, so 256 x 256 (the 128,000-unit world) is the effective maximum. A file shorter than 0xD0 + W x H x 8 is read past its end. Across all 68 GTSO files both dimensions are multiples of eight from 64 through 256. Each paired attribute file has exactly W × H bytes.
 
 ## Map header and regions
 
@@ -59,7 +63,7 @@ MapHeader_Load 0x2269D0 reads file 0x1710 + m (m 50..55: 0x170E + m; 60..69: 0x1
 | 0 | Region_LoadFromHeader 0x227AD0 | 128 regions x 5 bytes: kind, centre cell x, centre cell z, +0xA4C byte, "mounts allowed" byte |
 | 1 | 0x226C90 | region link table (3072 bytes, into region +0x10..+0x27) |
 | 2 | MapGrid_LoadCells 0x2295C0 | 128 x 128 cells x 5 bytes, z outer / x inner (81920 bytes) |
-| 3 | BaseRecords_LoadFromHeader 0x229140 | 24 bases x 3 bytes (base +8 is the base's region; see the note on bases 20-23 below) |
+| 3 | BaseRecords_LoadFromHeader 0x229140 | 20 complete three-byte records in this part. The loop covers 24 bases and reads the final four records from the start of part 4 |
 | 4 | 0x236930 | rest of the layout |
 
 Regions: 128 records of 0xA60 at battle data +0x9E020 (0x80 = none).
