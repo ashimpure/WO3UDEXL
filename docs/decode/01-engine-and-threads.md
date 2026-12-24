@@ -64,25 +64,25 @@ If manager +0x21 is already nonzero, the routine writes 5 to frame +8 and return
 | 4 | Quit to title |
 | 5 | Application closing (set at once when scene manager +0x21 is set) |
 
-One tick of Scene_RunLoop, in order:
+Selected Scene_RunLoop calls in code order (some depend on the path taken):
 
 1. Input_UpdateAll (0x4E1C90): DirectInput keyboard and mouse, and XInput pads.
 2. The scene's update, the 20 window lists, the 2D draw and the sound update. The frame indicator (0x1FF730, a pulsing icon with text, most likely the save / load indicator) and the background job pump also run every tick.
-3. `SteamAPI_RunCallbacks`.
-4. Render and present (0x6550E0).
+3. `SteamAPI_RunCallbacks` through its import slot at 0x2E168C.
+4. Render and present (call at 0x2E16A3 to 0x6550E0).
 5. The frame limiter.
 
-The limiter computes target = QueryPerformanceFrequency x frame step / 60.0 and spins on `Sleep(0)` until Clock_Now (0x566F10) passes the previous frame time plus the target. Clock_Now reads QueryPerformanceCounter, or `clock()` when byte +0x12 of the engine globals (0xBBF7E0) is 0. The game does not wait on vsync for its pacing, and the spin keeps one core busy while it waits.
+The limiter reads the frequency from [0xBBF7E0] + 0x18. For ordinary positive steps its deadline in counter ticks is `min(previous, now) + floor(frequency × step / 60.0)` (0x2E16B3..0x2E1712). The initial comparison accepts equality. While early, it calls Sleep(0) and reads the clock again. The wait also exits if the clock goes backwards below the saved baseline. Clock_Now (0x566F10) uses QueryPerformanceCounter if the byte at engine globals +0x12 is nonzero, otherwise it calls 0x758A38. This loop alone cannot establish CPU utilization or how long Present blocks.
 
 | Variable | RVA | Meaning |
 |---|---|---|
 | Requested frame step | 0xBA5368 | Written by code that wants a new rate |
-| Current frame step | 0xBA536C | Copied from the request at the start of the next tick. 1 = 60 fps, 2 = 30 fps |
+| Current frame step | 0xBA536C | Compared with the request at 0x2E13F9 and updated on change at 0x2E1404. 1 = 60 fps, 2 = 30 fps |
 | fps (int) | 0xBA5374 | 60 / step |
-| fps (float) | 0xBA5370 | 60 / step |
+| fps (float) | 0xBA5370 | Integer quotient converted to float (0x2E1413..0x2E142A). Step 7 gives 8.0. |
 | Scene time scale | 0xB906C0 | Multiplies the step in the scene clock (0x9C2E0) |
 
-After copying the step, Scene_RunLoop passes it to ktgl (0x5443F0), which sets the Present sync interval. Gameplay timers subtract the frame step every tick (the scene clock adds step x time scale). Changing the 60.0 in the limiter alone therefore speeds the whole game up; the step and every timer move together.
+After updating the step, Scene_RunLoop calls 0x5443F0 at 0x2E143A if the renderer exists. It stores the step at renderer +0x308C, clamping negative signed values to zero. Isolated tests covered nine step updates, 162 deadline calculations and eight interval stores. Gameplay timers subtract the frame step every tick (the scene clock adds step x time scale). Changing the 60.0 in the limiter alone therefore speeds the whole game up; the step and every timer move together.
 
 FrameRate_SetMode (0x27B810) holds the graphics option: VideoSettings +0x38 is 0 for 60 fps or 1 for 30 fps, and VideoSettings +0x78 forces 30 fps when set. The battle loader (0x1C4E90) writes step 1 unless the 30 fps option is active. Other writers of step 2 are the battle main routine (0x1BEBF0, only under two flags), 0x1C08E0, short events, movies (0x2ECDA0), 0x2CB2F0 and 0x485680.
 
