@@ -4,7 +4,9 @@ This file covers what happens when units fight: melee hit detection, damage, bul
 
 ## How it works
 
-Attacks are data. Each action has an attack record (looked up through Motion_GetAttackRecord) with two hit channels, k = 0 and k = 1. A channel either names a bullet id or holds 5999, which means "melee hitbox". Motion_FrameEvents 0xD2AF0 runs every frame for each unit's current motion. It fires the motion's self-effects at their event frame, runs the melee pass for melee channels, and tests weapon sweeps against map objects. Bullets run in their own pool and reach the same damage code through the bullet hit test.
+Motion_GetAttackRecord (0xD960) returns null outside actions 128..383. Actions 128..319 use the bank at +8 with index action − 128. Actions 320..383 use +0x10 with index action − 320. The bank count at +0x50 bounds the index into the u16 map at +0x38. An index past the count or a map entry of 0x1FF selects the shared default record. Otherwise the address is the pointer at +0x20 plus 96 times the mapped row.
+
+An attack record has two hit channels, k = 0 and k = 1. A channel either names a bullet id or holds 5999, which means "melee hitbox". Motion_FrameEvents 0xD2AF0 runs every frame for each unit's current motion. It fires the motion's self-effects at their event frame, runs the melee pass for melee channels, and tests weapon sweeps against map objects. Bullets run in their own pool and reach the same damage code through the bullet hit test.
 
 Every hit, from any source, ends in a CReceivedAttack object (vtable at RVA 0xAB7200, 0xB0 bytes, built on the stack). Its vf1 0xC72D0 dispatches on a kind field and runs damage, guard, reaction and skill hooks.
 
@@ -102,7 +104,7 @@ HitList_AddVictim 0x64E30 records hit units in an owner's 60-entry list (owner +
 
 ## Bullets
 
-Bullet data: BulletData_Get 0x58580 returns a 0xB0-byte record from three banks of 2000 ids (0..1999, 2000..3999, 4000..5998) at world +0x10 object +0x778 / +0x780 / +0x788. Any other id returns record 0 without an error. 5999 means "no bullet".
+BulletData_Get (0x58580) reads 0xB0-byte records. The loader at 0x2E28E4 assigns files 6729, 6730 and 6731 to +0x778, +0x780 and +0x788 on the world +0x10 object. Their sizes are 352,000, 352,000 and 351,824 bytes, giving 2,000, 2,000 and **1,999** records for ids 0..1999, 2000..3999 and 4000..5998. Out-of-range lookup falls back to record 0. Callers use 5999 for "no bullet".
 
 | Offset | Field |
 |---|---|
@@ -189,9 +191,11 @@ Not every bullet reaches the drain test:
 | C (224-319) | 863 | 2,365 |
 | second page (320-383) | 53 | 1,746 |
 
-Six stock officers fall short of that pattern. The table gives each officer's set-1 moveset pack and the last hit of every block that never drains:
+For section s = 0..144, file 10102 maps rows 0..135 then 200..208 to Gallery packs 6792+s and 7115+s and battle packs 6937+s and 7260+s. In both sets the 18,432-byte item 1 matches byte for byte between Gallery and battle for all 145 sections. This comparison covers the attack rows only.
 
-| Section | Officer | Pack | Actions that never drain |
+The table lists reported exceptions to the drain pattern. A row flag alone cannot establish the result of a hit. For example, Sun Wukong's row 142 has bit 25 set, while bullet 2022 has flags 0x00010000 at +0. For the six packs below, the set-1 item 1 rows with bit 25, numbered from 128, are respectively (242, 250), none, none, (227, 241, 259, 260), (142, 250, 254, 255, 264, 274) and (226, 236, 257).
+
+| Section | Officer | Pack | Reported non-draining actions |
 |---|---|---|---|
 | 73 | Magoichi Saika | 6865 | N 132, 135, 137; C4 257, 258, 259; C5 264 |
 | 93 | Motochika Chosokabe | 6885 | N 133, 137, 139; C3 246 |
