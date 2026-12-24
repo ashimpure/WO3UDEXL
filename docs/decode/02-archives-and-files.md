@@ -24,7 +24,11 @@ Paths are built as `<data dir>/<name>` (format `"%s/%s"`).
 
 ## Mount and override order
 
-File_MountAll (0x2DDF30) runs at boot. It clears the merged index, opens reader slots 0-7 on LINKFILE_000-003 and the four language archives, starts the FileReader and FileWriter threads (0x8000-byte stack each) and the BackRead thread, and then loads indexes with File_LoadIndex (0x2DD9C0) for slots 0, 1, 2, 3 and then 4 + language. The language comes from scene manager +0x24: 0 Japanese, 1 English, 2 Traditional Chinese, 3 Simplified Chinese.
+File_MountAll (0x2DDF30) runs at boot. It clears the merged index, opens reader slots 0-7 on LINKFILE_000-003 and the four language archives, then calls File_LoadIndex (0x2DD9C0) for slots 0..3 in order at 0x2DE0D1 and for slot 4 + language at 0x2DE0F0. Only after these calls does it start FileReader, FileWriter and BackRead at 0x2DE148, 0x2DE1AE and 0x2DE36C respectively (requested stack 0x8000 bytes each). The language comes from scene manager +0x24: 0 Japanese, 1 English, 2 Traditional Chinese, 3 Simplified Chinese.
+
+The merge loop at 0x2DDBB0..0x2DDC04 was run in isolation on the original indexes. An independent merge matched all five fields of every entry for all four language choices (144,800 entries including empty slots).
+
+The English table at 0xE28CC8 in the 11 December reference image differs from that reconstruction at 457 ids. It has eight additional populated ids and different offsets for 449 existing entries. Of those 449, 13 also differ in unpacked size. A changed offset alone says nothing about the payload. The stock counts here come from the original indexes.
 
 Each LINKIDX file is 0x8D68 records of 0x20 bytes, one per id:
 
