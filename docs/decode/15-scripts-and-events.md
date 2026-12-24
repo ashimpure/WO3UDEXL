@@ -317,9 +317,15 @@ Skipping a scene (`EventScene_SkipToEnd`, 0x2D1E20) still applies every flag cue
 
 ## Movies
 
-`Movie_Path` (0x2ED8F0) builds `./RES/%03d_2d.bin`, or `./RES/%02d/%03d_2d.bin` for the voiced movies 2, 22, 23, 24, 25 and 30 (the %02d folder is the voice language, 00-03). The files are plain ASF / WMV. `Movie_PlayBlocking` (0x2EDB70) turns ids above 41 into 0. Movies 0, 1, 21 and 41 have no file in the stock RES folder, and nothing names them. The static movie sources are the `Movie_PlayBlocking` constants (3, 6, 9, 12, 18, 19, 20, 26, 27, 31, 34, 37, 38, 39, 40; the site at 0x42C443 plays 40), the story data file 50 (CStoryData, columns 6, 8 and 10: 3-5, 10, 13-17, 22-25, 32, 33, 36), the event table (28, 29, through action 80), stock trigger action 60 (7, 8, 11, 35) and the gallery list at 0xAD29B0 (30 buttons: 2-20 and 30-40).
+`Movie_Path` (0x2ED8F0) normally builds `./RES/%03d_2d.bin`. For ids 2, 22, 23, 24, 25 and 30 (mask 0x43C00004), it builds `./RES/%02d/%03d_2d.bin` using scene manager +0x24 for the folder. **Movie 2 is a special case.** At 0x2ED917..0x2ED922, folder 02 becomes 00 for that id alone.
 
-Movie subtitles come from archive file 49, an XL table with 30 rows per movie (rows id x 30 .. id x 30 + 29): start frame (s16), end frame (s16), text (up to 200 bytes). `Movie_SetupSubtitles` (0x2EE2F0) loads them only when the window's subtitle flag is set.
+All 54 files have the ASF header GUID. The test installation contains 32 files in RES and 6, 6, 5 and 5 in folders 00..03 respectively. Isolated execution up to the formatter for ids 0..41 and folder values 0..3 gave 151 existing paths in 168 tests. Ids 0, 1, 21 and 41 have no file in any case. The seventeenth miss is `RES/03/002_2d.bin`. This test does not establish whether normal play requests that combination or retries elsewhere.
+
+`Movie_PlayBlocking` (0x2EDB70) replaces unsigned ids above 41 with 0 at 0x2EDC36..0x2EDC39. The subtitle setup repeats that check at 0x2EE36F. The static movie sources are the `Movie_PlayBlocking` constants (3, 6, 9, 12, 18, 19, 20, 26, 27, 31, 34, 37, 38, 39, 40; the site at 0x42C443 plays 40), the story data file 50 (CStoryData, columns 6, 8 and 10: 3-5, 10, 13-17, 22-25, 32, 33, 36), the event table (28, 29, through action 80), stock trigger action 60 (7, 8, 11, 35) and the gallery list at 0xAD29B0 (30 buttons: 2-20 and 30-40).
+
+Movie subtitles come from localized archive file 49. Each of ENG, JPN, CHS and CHT has 1,230 eight-byte XL rows, enough for 41 groups of 30 (ids 0..40). Id 41 passes the movie id comparison but has no corresponding 30-row group. Each row holds two 16-bit frame values and a 32-bit string offset relative to the row area. Text follows the rows. Nonempty strings number 194, 196, 198 and 198 respectively. The longest strings occupy 167, 91, 83 and 69 bytes before the terminator.
+
+`Movie_SetupSubtitles` (0x2EE2F0) tests the window flag at +0x15 at 0x2EE71B and computes the first row as movie id × 30 at 0x2EE765.
 
 ## Story flow
 
