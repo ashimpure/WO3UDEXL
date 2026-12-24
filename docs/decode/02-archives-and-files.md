@@ -10,6 +10,8 @@ The game sees every data file as one number from 0 to 36,199 (0x8D68 ids). The a
 
 No id at or above 36,200 can be served without changing code. The merged index is a fixed array of 0x8D68 entries at 0xE28CC8, File_LoadIndex reads only records 0-0x8D67, and the only code that indexes the array is File_LoadIndex (writes), File_LoadById (0x2DDCD0) and the weapon-pack loader (0x5B410). A larger id space needs a relocated, larger table and patches to all three.
 
+Each index occupies 1,158,400 bytes. The four numbered indexes have 8,623, 50, 2,806 and 1,586 nonempty records respectively. Each language adds 2,022. With one language mounted the checked indexes give 15,087 distinct populated IDs, counting placeholders. No populated IDs overlap between the numbered archives or between a numbered archive and a language archive.
+
 The archives sit in the data folder as pairs:
 
 | File | Content |
@@ -33,9 +35,9 @@ Each LINKIDX file is 0x8D68 records of 0x20 bytes, one per id:
 | +0x10 | u32 | Stored size on disk (padded chunk header plus padded chunks). No reader found |
 | +0x18 | u64 | Non-zero = compressed |
 
-File_LoadIndex skips records whose size is 0 and overwrites the merged entry for every other id. So a later index overrides an earlier one id by id: 000, then 001, 002, 003, then the language archive. A mod that ships its own data in a later slot (or in 003 or the language pair) replaces single file ids and leaves every other id alone.
+At 0x2DDBB0..0x2DDC04 the loader tests the full 64-bit unpacked size but stores only its low 32 bits. The stored-size field also contributes only its low 32 bits. File_LoadIndex skips records whose unpacked size is 0 and overwrites the merged entry for every other id. So a later index overrides an earlier one id by id: 000, then 001, 002, 003, then the language archive. A mod that ships its own data in a later slot (or in 003 or the language pair) replaces single file ids and leaves every other id alone.
 
-A scan of all eight stock indexes agrees with the code. Of the 18,248 compressed entries, 18,238 have +0x08 equal to the chunk header's total uncompressed size and +0x10 equal to the stored extent. The other 10 (000: 5903, 6355, 6649, 6650, 6657-6660; 002: 12088, 12865) are flagged compressed but carry no valid chunk header. All 2,905 plain entries have +0x08 equal to +0x10.
+A scan of all eight stock indexes agrees with the code. Of the 18,248 compressed entries, 18,238 have +0x08 equal to the chunk header's total uncompressed size and +0x10 equal to the stored extent. The largest valid chunk count is 498 in archive 002, ID 11483. The valid headers use chunk sizes of 64, 96, 128, 256, 512 and 1024 KiB. The other 10 (000: 5903, 6355, 6649, 6650, 6657-6660; 002: 12088, 12865) are flagged compressed but carry no valid chunk header. All 2,905 plain entries have +0x08 equal to +0x10.
 
 File_LoadIndex allocates a buffer the size of the actual LINKIDX file and then walks 0x8D68 records without checking that size. A short index file is read past its heap block, so garbage records get merged, and a bad offset among them then hangs the plain reader. Extra records past 0x8D68 in a longer file are ignored. An index file must stay full length, even when most of its records are empty.
 
@@ -83,7 +85,9 @@ A compressed entry is the chunked zlib container used across Koei Tecmo games of
 
 The header is padded to 0x80 bytes ((count + 3) x 4, rounded up), and each chunk's data is padded to 0x80 too.
 
-Each chunk's data is a u32 compressed length followed by a raw zlib stream. A chunk whose stored size is below the chunk size is inflated; a chunk whose stored size equals the chunk size is copied raw. The last chunk uses the remainder.
+At 0x2DD7C0..0x2DD7F1 the engine compares the stored length with the expected output length. The final chunk uses the remaining byte count, or a full chunk for an exact multiple. A smaller stored length selects inflation (u32 compressed length followed by a zlib stream). An equal or greater length selects a raw copy of the expected number of bytes.
+
+The distinction matters for placeholders. In each language archive 30 compressed records have a stored chunk longer than the expected output. For example, entry 5830 contains a 14-byte chunk with a 10-byte zlib stream encoding two bytes. A tool that always inflates this stream returns CRLF, whereas the engine branch above copies the first two bytes of the length word.
 
 File_ReadCompressed is a two-stage pipeline. It posts the read of block n (1 MB of chunks, or 512 KB when the file is 1 MB or smaller) to the read job at context +0x200 and wakes it (Job_Signal, 0x4E3280). While that read runs, the calling thread inflates block n - 1 itself, then waits for both jobs (Job_Wait, 0x4E32C0). Context byte +0x218 aborts the loop. The double buffer comes from the GPU-side allocator (engine globals +0x20, vtable +0x38) when present, else from the main heap with 0x80 alignment.
 
@@ -136,22 +140,22 @@ Known problems in this layer, all stock:
 | 6036, 6048 | | Front-end art (G1T) |
 | 6041, 6043 | | Front-end backgrounds (MP4 in an SV1G wrapper) |
 | 6051-6053 | | Character select art, portraits, Gauntlet art |
-| 6075-6368 | 000 | Combat voice banks (KWB2) |
-| 7708 (0x1E1C) + character | | Story event motions, characters 0-86 only |
-| 10059 | | Musou cameras (G1A) |
+| 6075-6368 | 000 | Sparse range with 210 populated IDs. 209 have a KWB2 signature within the first 60 decoded bytes. ID 6355 has an invalid chunk header |
+| 7708 (0x1E1C) + part ID | 000 | Event motion carts for parts 0..86. Parts 51 and 52 are two-byte CRLF placeholders in all three event ranges. File 7795 is a G1M |
+| 10059 | 000 | 13-item pack including G1T in item 2 and G1A signatures in items 4, 6 and 12 |
 | 10100 | | Costume table |
 | 10102 | | Motion-pack table |
 | 10106, 10107, 10108 | | Weapon parts, weapon type to bone map, part records |
 | 12411 | | Grass field |
-| 14099 | | Story intermission table (0x777 rows assumed) |
+| 14099 | 002 | Story intermission table. XL version 0x14, 12 columns, 0x777 rows of 0x30 bytes starting at +0x20 |
 | 14283 | | Duel character records |
 | 14284, 14291, 14285 | | Gauntlet stage rows (160), second table (200), quest table (100 rows, all used) |
 | 14293, 14296, 14297 | | Gauntlet behaviour trees, unit type table (128 rows), 5 override rows |
 | 14518 (0x38B6) + map | | Stage point files (50 rows at most) |
 | 14718-14749 | 003 | Spoken lines (KOVS) |
-| 21729-21748 (0x54E1-0x54F4) | | DLC battlefield icons |
+| 21729-21748 (0x54E1-0x54F4) | absent | No populated record in the eight checked indexes. Icon contents unverified |
 
-File 43 has no entry in archive 000; each language archive has its own copy (ENG 0x98C bytes, plain). It is a mode-0 offset table with 2 items. Item 0 is a u32 count (49) and 49 offsets to UTF-8 strings: the battle notices ("%s has defeated %s!", unit wiped out, morale, high alert, treasure, the Gauntlet Dragon Portal, miasma and escape point notices), each prefixed with a two-digit code; 46 is empty and 47-48 are "Dummy!". Item 1 is one flag byte per notice. The start-up station (0x2E1F30) allocates the message object at global 0xBC80B0, and Boot_LoadFile43 binds the pack at +0x00, the string list at +0x18 (count +0x20) and the flag bytes at +0x30. The string getter 0x2E85A0 (called from 0x189FE0, 0x18A2C0, 0x18A500, 0x18C150 and 0x235E50) returns notices 0-48 from the file, 49-68 from strings built into the exe (table 0xA7EE20, text at 0xA7EBA0 + language x 20), and an empty string above 68. New notice ids therefore need code. Flag byte k is read at 0x18C150.
+File 43 has no entry in archive 000; each language archive has its own copy (ENG 0x98C bytes, plain). It is a mode-0 offset table with 2 items. Item 0 has a u32 count followed by that many string offsets. ENG, CHS and CHT have 49 rows each. JPN has 51. Item 1 has the same number of flag bytes as the corresponding item 0 count. In ENG these are the battle notices ("%s has defeated %s!", unit wiped out, morale, high alert, treasure, the Gauntlet Dragon Portal, miasma and escape point notices), with two-digit codes on nonempty rows. English row 46 is empty and rows 47 and 48 contain the dummy label. Other languages differ. The start-up station (0x2E1F30) allocates the message object at global 0xBC80B0, and Boot_LoadFile43 binds the pack at +0x00, the string list at +0x18 (count +0x20) and the flag bytes at +0x30. The string getter 0x2E85A0 (called from 0x189FE0, 0x18A2C0, 0x18A500, 0x18C150 and 0x235E50) returns notices 0-48 from the file, 49-68 from strings built into the exe (table 0xA7EE20, pointer array at 0xA7EBA0), and an empty string above 68. The built-in ID check at 0x2E85D0 precedes the file count check at 0x2E85E1, so even Japanese rows 49 and 50 are shadowed. The pointer array starts at 0xA7EBA0, indexed by 20 × language + id − 49. Flag byte k is read at 0x18C150.
 
 ## Loaders that trust file contents
 
@@ -159,7 +163,7 @@ These loaders take sizes and counts from the file and check little or nothing. T
 
 | Loader | RVA | What it trusts | What happens |
 |---|---|---|---|
-| File_ReadCompressed | 0x2DD440 | Chunk size | 0 or above 1 MB divides by zero |
+| File_ReadCompressed | 0x2DD440 | Chunk size | 0 is invalid. Above the selected block size the quotient at 0x2DD4FE or 0x2DD51A is zero and cannot serve as the divisor at 0x2DD544 |
 | File_ReadCompressed | 0x2DD440 | Chunk count | No cap against the 0x800-byte header; a count past what fits (509 chunks) reads past the header buffer |
 | File_ReadCompressed | 0x2DD440 | Header total size | Written out regardless of the caller's buffer: heap overflow when it is larger than the index size |
 | File_LoadById | 0x2DDCD0 | Index size | Sizes the buffer from size - skip, capped by max length; a compressed entry read short, or one whose header disagrees with its index size, overflows the heap |
@@ -176,8 +180,8 @@ These loaders take sizes and counts from the file and check little or nothing. T
 | Intermission table | 0x3EB720 | File 14099 | Assumes 0x777 rows |
 | G1T texture loader | 0x53FE80 | Per-texture extended header size | Copied to the stack without a check; keep it between 0xC and 0x14 |
 
-A packer that writes the real compressed byte count for every chunk, complete zlib streams, a chunk size of 1 MB or less and a total size equal to the index size stays clear of every decompressor row above.
+For a repack, use at most 509 chunks. Match the header total to the unpacked index size. Use a positive chunk size no larger than 512 KiB for totals up to and including 1 MiB, or 1 MiB for larger totals. Store a chunk raw when its compressed representation including the length word would be at least as large as the expected output. Check the decoded bytes before use.
 
-## Unknown / unproven
+## Motion-pack table
 
 - **Settled (corrected):** file 10102 is the motion-pack table after all: 255 rows x 7 shorts, loaded by 0x58390 into hub +0x4EBF4 and indexed by moveset section. Word 0 is a flag word; words 1-6 are motion pack ids (archive 6783 + id): the Gallery loads words 1-3 and battle loads words 4-6. The "file / G1T triples" reading was wrong. See 09-animation.md.

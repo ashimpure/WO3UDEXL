@@ -14,7 +14,7 @@ This table collects hard limits from the system pages. Addresses are RVAs (offse
 | archives | negative file id | not refused | File_LoadById 0x2DDD11 (signed test) | reads before the merged table |
 | archives | reader slots | 8 (000-003 plus language archives) | 0xE282C0 | no slot for another archive |
 | archives | index file length | 0x8D68 x 0x20 bytes | File_LoadIndex 0x2DD9C0 | a short index is read past its heap block; garbage records merged |
-| archives | compressed chunk size | 1 to 1 MB | File_ReadCompressed 0x2DD440 | 0 or above 1 MB divides by zero |
+| archives | compressed chunk size | 1 byte to 512 KiB for totals ≤ 1 MiB, otherwise 1 byte to 1 MiB | 0x2DD4FE..0x2DD544 | zero chunk size or zero chunks per block causes division by zero |
 | archives | compressed chunk count | 509 (fits the 0x800-byte header) | File_ReadCompressed 0x2DD440 | reads past the header buffer |
 | archives | compressed total size | must equal index size | File_ReadCompressed 0x2DD440 | heap overflow of the destination buffer |
 | archives | zlib chunk length | scratch buffer size | 0x55C5A0 | input pointer NULL, read from address 0 |

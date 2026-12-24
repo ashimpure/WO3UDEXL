@@ -84,7 +84,7 @@ The language index lives at app object 0xEFCE90 +0x24 (read through 0x2E0CA0). A
 
 ## Story text packs (5502 + s)
 
-For scenario numbers 0..399, each language index contains 208 five-item packs at 5502 + s, 176 two-byte CRLF placeholders and 16 absent entries. Check the index and pack header before reading an item.
+For scenario numbers 0..399, each language index contains 208 five-item packs at 5502 + s, 176 two-byte placeholders (CRLF after archive-tool decompression, see [the chunk-size caveat](02-archives-and-files.md)) and 16 absent entries. Check the index and pack header before reading an item.
 
 In Japanese the item 1 byte length matches the message count in item 0 in all 208 packs. In each of English, Traditional Chinese and Simplified Chinese, 28 packs have extra flag bytes. Scenario 30 has 45 messages and 59 flag bytes in these languages. Use the item 0 count for messages and preserve the extra bytes.
 
