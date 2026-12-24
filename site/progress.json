@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-23",
+  "asOf": "2026-12-24",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -7,9 +7,9 @@
       "area": "Character additions",
       "state": "in-progress",
       "progress": 2,
-      "summary": "Nobuyuki Sanada and Takamaru are both playable in the test build, and Kojūrō Katakura is next. I have about 90 more characters on my wishlist.",
-      "activity": "Getting Kojūrō into the test build and going through the rest of Takamaru's moves.",
-      "description": "I started with Nobuyuki Sanada from Samurai Warriors 4, followed by Takamaru from Samurai Warriors 3. Kojūrō Katakura from Samurai Warriors 4 is the third. None of them replace anyone from the original cast.\n\nThe percentage here covers everyone I'd like to bring over eventually, so it'll stay fairly low for a while. You can follow each character's progress separately below.",
+      "summary": "I've now tried four new officers in battle, starting with Nobuyuki Sanada and Takamaru. Kojūrō Katakura and Lady Hayakawa are the latest additions to testing.",
+      "activity": "Trying out Nobuyuki and Kojūrō as officers you meet in battle, alongside work on Lady Hayakawa's moves and dialogue.",
+      "description": "I started with Nobuyuki Sanada from Samurai Warriors 4, followed by Takamaru from Samurai Warriors 3. Kojūrō Katakura and Lady Hayakawa have since joined them in separate tests. None of them replace anyone from the original cast.\n\nThe percentage here covers everyone I'd like to bring over eventually, so it'll stay fairly low for a while. You can follow each character's progress separately below.",
       "substreams": [
         {
           "id": "nobuyuki-sanada",
@@ -19,7 +19,7 @@
           "progress": 75,
           "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3, right down to the three tornadoes he summons during a Triple Attack.",
           "activity": "Checking how often Nobuyuki can hit the same enemy while they're in the air.",
-          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nI've also given Nobuyuki two recolours inspired by Ieyasu's armour. Standard costume 2 pairs navy blue with white ties, while Standard costume 3 has pearl-white coat panels and cobalt blue ties. His original red outfit is still the default.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well. His True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in and triple-rush panels are framed on his face, he has a double-jump flip, and his small menu portrait is the same size as everyone else's. I've also fixed a crash when his weapon clashed with an enemy's.",
+          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nI've also given Nobuyuki two recolours inspired by Ieyasu's armour. Standard costume 2 pairs navy blue with white ties, while Standard costume 3 has pearl-white coat panels and cobalt blue ties. His original red outfit is still the default.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well. His True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in and triple-rush panels are framed on his face, he has a double-jump flip, and his small menu portrait is the same size as everyone else's. I've also fixed a crash when his weapon clashed with an enemy's.\n\nStandard costumes 4 to 6 use the older Nobuyuki from Samurai Warriors: Spirit of Sanada. You can keep his red armour or pick one of the two Tokugawa colour schemes.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -55,6 +55,24 @@
               "src": "assets/screenshots/nobuyuki-tornado.png",
               "alt": "A whirlwind surrounds Nobuyuki as he fights in shallow water.",
               "caption": "Nobuyuki whips up a tornado in the shallows."
+            },
+            {
+              "src": "assets/screenshots/wardrobe/nobuyuki-older-red.png",
+              "preview": "assets/screenshots/wardrobe/nobuyuki-older-red.jpg",
+              "caption": "Standard costume 4 under the Gallery's Daylight setting.",
+              "alt": "Older Nobuyuki in red and black armour with the F8 lighting prompt visible."
+            },
+            {
+              "src": "assets/screenshots/wardrobe/nobuyuki-older-navy.png",
+              "preview": "assets/screenshots/wardrobe/nobuyuki-older-navy.jpg",
+              "caption": "Standard costume 5 · Tokugawa navy",
+              "alt": "Older Nobuyuki wearing a navy coat over dark armour."
+            },
+            {
+              "src": "assets/screenshots/wardrobe/nobuyuki-older-white.png",
+              "preview": "assets/screenshots/wardrobe/nobuyuki-older-white.jpg",
+              "caption": "Standard costume 6 · Tokugawa white",
+              "alt": "Older Nobuyuki in a white coat with blue trim."
             }
           ]
         },
@@ -98,12 +116,43 @@
             }
           ],
           "substreams": []
+        },
+        {
+          "id": "lady-hayakawa",
+          "title": "Lady Hayakawa",
+          "area": "Samurai Warriors 4",
+          "state": "in-progress",
+          "progress": 15,
+          "summary": "Lady Hayakawa has made it into her first test battles, with three outfits to try in the Gallery.",
+          "activity": "Checking her facial animations and matching her voice lines to her attacks.",
+          "description": "I've been trying out Lady Hayakawa in battle with her moves from Samurai Warriors: Spirit of Sanada. Her three outfits come from Samurai Warriors 4. The alternate costume names are temporary while I work on the port.\n\nThe screenshots below are from an early test. She isn't in the first private alpha.",
+          "substreams": [],
+          "screenshots": [
+            {
+              "src": "assets/screenshots/wardrobe/hayakawa-standard.png",
+              "preview": "assets/screenshots/wardrobe/hayakawa-standard.jpg",
+              "caption": "Lady Hayakawa in her standard outfit.",
+              "alt": "Lady Hayakawa in blue and white with her weapon resting across her shoulder."
+            },
+            {
+              "src": "assets/screenshots/wardrobe/hayakawa-alternate-1.png",
+              "preview": "assets/screenshots/wardrobe/hayakawa-alternate-1.jpg",
+              "caption": "Lady Hayakawa · Alternate 1",
+              "alt": "Lady Hayakawa in a light blue outfit with a matching cap."
+            },
+            {
+              "src": "assets/screenshots/wardrobe/hayakawa-alternate-2.png",
+              "preview": "assets/screenshots/wardrobe/hayakawa-alternate-2.jpg",
+              "caption": "Lady Hayakawa · Alternate 2",
+              "alt": "Lady Hayakawa wearing a white blouse and black skirt."
+            }
+          ]
         }
       ],
       "plannedGroups": [
         {
           "title": "Samurai Warriors 4",
-          "characters": ["Takatora Tōdō", "Naotora Ii", "Munenori Yagyū", "Yoshitsugu Ōtani", "Hisahide Matsunaga", "Kagekatsu Uesugi", "Takakage Kobayakawa", "Koshōshō", "Toyohisa Shimazu", "Lady Hayakawa"]
+          "characters": ["Takatora Tōdō", "Naotora Ii", "Munenori Yagyū", "Yoshitsugu Ōtani", "Hisahide Matsunaga", "Kagekatsu Uesugi", "Takakage Kobayakawa", "Koshōshō", "Toyohisa Shimazu"]
         },
         {
           "title": "Samurai Warriors: Spirit of Sanada",
@@ -168,9 +217,9 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "Around 150 costumes from other Warriors games are in testing, with several hundred more I'd like to bring over.",
-      "activity": "Tidying up visible seams and places where clothing passes through the character.",
-      "description": "You'll find the new outfits alongside the originals under Xtreme Costume, so you can keep using your favourites. I've grouped them here by the series they come from. The overall estimate includes the hundreds of outfits still on my list.",
+      "summary": "I've gathered 146 outfits for 63 officers here, from the Samurai Warriors costumes to the four DLC outfits originally exclusive to Asia.",
+      "activity": "Checking how the outfits move during attacks, particularly around the knees and sleeves.",
+      "description": "You can browse all 146 outfits below or open a section to see just the costumes from that series. Search by officer, game or costume number, then select a screenshot to see it at full size.\n\nMost of the outfits appear under Xtreme Costume alongside the originals. The four Asia DLC outfits keep their Downloaded costume numbers.\n\nThese screenshots are from 23 December. I've since made further adjustments to the way some of the fabrics move and how the armour catches the light.",
       "substreams": [
         {
           "id": "dynasty-warriors-costumes",
@@ -178,7 +227,7 @@
           "area": "Dynasty Warriors series",
           "state": "in-progress",
           "progress": 5,
-          "summary": "All 21 Dynasty Warriors: Overlords outfits are in testing, with designs from 8, 9 and Origins on my wishlist.",
+          "summary": "You can see all 22 Overlords outfits in the Gallery below, including both of Guo Jia's. I'd like to bring over designs from Dynasty Warriors 8, 9 and Origins as well.",
           "activity": "Checking how the Overlords costumes move in battle.",
           "description": "I'd like to bring over outfits from Dynasty Warriors 8, 9 and Origins as well as Overlords. That covers characters from Wei, Wu, Shu and Jin, along with those under Other.",
           "screenshots": [],
@@ -222,114 +271,141 @@
               "area": "other Dynasty Warriors games",
               "state": "in-progress",
               "progress": 70,
-              "summary": "I'm testing all 21 Dynasty Warriors: Overlords outfits with their original cloth physics, including a few adjustments to how they fit.",
+              "summary": "I'm testing 22 Dynasty Warriors: Overlords costumes with their original cloth physics, including two outfits for Guo Jia.",
               "activity": "Checking the fit and movement of the revised Overlords outfits.",
               "description": "Each outfit has its own Xtreme Costume slot. I've used the original Overlords physics for hair, capes, sashes and ribbons, so they follow the character's movements as they do in Overlords. The materials give each costume its colour and texture, from the weave of the fabric to the way metal catches the light.\n\nI've adjusted how the capes and panels hang on Guan Yu, Zhang Fei, Liu Bei, Lu Bu and Sima Shi. Zhuge Liang and Liu Bei's skirts sit closer to the originals when standing and running, with smoother movement between steps. During attacks there's less clipping around the legs on Zhuge Liang, Guan Ping, Cai Wenji and Sima Shi. I've also adjusted Sima Shi's robe.\n\nThe latest test build closes gaps along the clothing, including the last few on Cao Pi and Guan Ping. Cao Pi, Sun Shangxiang, Diaochan and Da Qiao have hands that match the rest of the cast, while Lu Xun and Cao Pi are closer to their original proportions. Hair has cleaner edges, with Guan Ping using the hair from his regular outfit.\n\nI've tidied up stray strips of fabric on Da Qiao, Ma Chao and Guan Yu, matched Da Qiao's skin to the game's lighting and fixed a freeze when loading a battle with Ma Chao's outfit equipped.",
               "screenshots": [
                 {
-                  "src": "assets/screenshots/ov-cwj-05.jpg",
-                  "alt": "Cai Wenji wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Cai Wenji, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/cai-wenji-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/cai-wenji-xtreme-costume-1.jpg",
+                  "alt": "Cai Wenji wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Cai Wenji · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-caopi-02.jpg",
-                  "alt": "Cao Pi wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Cao Pi, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/cao-cao-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/cao-cao-xtreme-costume-1.jpg",
+                  "alt": "Cao Cao wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Cao Cao · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-daqiao-02.jpg",
-                  "alt": "Da Qiao wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Da Qiao, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/cao-pi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/cao-pi-xtreme-costume-1.jpg",
+                  "alt": "Cao Pi wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Cao Pi · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-diaochan-03.jpg",
-                  "alt": "Diaochan wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Diaochan, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/da-qiao-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/da-qiao-xtreme-costume-1.jpg",
+                  "alt": "Da Qiao wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Da Qiao · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-guanping-02.jpg",
-                  "alt": "Guan Ping wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Guan Ping, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/diaochan-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/diaochan-xtreme-costume-1.jpg",
+                  "alt": "Diaochan wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Diaochan · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-guanyu-02.jpg",
-                  "alt": "Guan Yu wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Guan Yu, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/guan-ping-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/guan-ping-xtreme-costume-1.jpg",
+                  "alt": "Guan Ping wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Guan Ping · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-guojia-02.jpg",
-                  "alt": "Guo Jia wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Guo Jia, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/guan-yu-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/guan-yu-xtreme-costume-1.jpg",
+                  "alt": "Guan Yu wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Guan Yu · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-guojia-04.jpg",
-                  "alt": "Guo Jia wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Guo Jia, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/guo-jia-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/guo-jia-xtreme-costume-1.jpg",
+                  "alt": "Guo Jia wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Guo Jia · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-hyy-04.jpg",
-                  "alt": "Huang Yueying wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Huang Yueying, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/guo-jia-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/guo-jia-xtreme-costume-2.jpg",
+                  "alt": "Guo Jia wearing Xtreme Costume 2 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Guo Jia · Xtreme Costume 2 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-liubei-05.jpg",
-                  "alt": "Liu Bei wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Liu Bei, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/huang-yueying-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/huang-yueying-xtreme-costume-1.jpg",
+                  "alt": "Huang Yueying wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Huang Yueying · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-luxun-05.jpg",
-                  "alt": "Lu Xun wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Lu Xun, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/liu-bei-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/liu-bei-xtreme-costume-1.jpg",
+                  "alt": "Liu Bei wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Liu Bei · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-lvbu-03.jpg",
-                  "alt": "Lü Bu wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Lü Bu, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/lu-bu-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/lu-bu-xtreme-costume-1.jpg",
+                  "alt": "Lü Bu wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Lü Bu · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-machao-02.jpg",
-                  "alt": "Ma Chao wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Ma Chao, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/lu-xun-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/lu-xun-xtreme-costume-1.jpg",
+                  "alt": "Lu Xun wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Lu Xun · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-pangde-02.jpg",
-                  "alt": "Pang De wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Pang De, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/ma-chao-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/ma-chao-xtreme-costume-1.jpg",
+                  "alt": "Ma Chao wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Ma Chao · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-simashi-02.jpg",
-                  "alt": "Sima Shi wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Sima Shi, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/pang-de-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/pang-de-xtreme-costume-1.jpg",
+                  "alt": "Pang De wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Pang De · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-sunquan-03.jpg",
-                  "alt": "Sun Quan wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Sun Quan, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/sima-shi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/sima-shi-xtreme-costume-1.jpg",
+                  "alt": "Sima Shi wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Sima Shi · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-ssx-04.jpg",
-                  "alt": "Sun Shangxiang wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Sun Shangxiang, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/sun-quan-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/sun-quan-xtreme-costume-1.jpg",
+                  "alt": "Sun Quan wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Sun Quan · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-zhangfei-05.jpg",
-                  "alt": "Zhang Fei wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Zhang Fei, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/sun-shangxiang-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/sun-shangxiang-xtreme-costume-1.jpg",
+                  "alt": "Sun Shangxiang wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Sun Shangxiang · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-zhaoyun-04.jpg",
-                  "alt": "Zhao Yun wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Zhao Yun, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/zhang-fei-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/zhang-fei-xtreme-costume-1.jpg",
+                  "alt": "Zhang Fei wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Zhang Fei · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-zhouyu-03.jpg",
-                  "alt": "Zhou Yu wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Zhou Yu, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/zhao-yun-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/zhao-yun-xtreme-costume-1.jpg",
+                  "alt": "Zhao Yun wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Zhao Yun · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
-                  "src": "assets/screenshots/ov-zhuge-04.jpg",
-                  "alt": "Zhuge Liang wearing a Dynasty Warriors: Overlords outfit in the Gallery",
-                  "caption": "Zhuge Liang, Dynasty Warriors: Overlords outfit."
+                  "src": "assets/screenshots/wardrobe/zhou-yu-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/zhou-yu-xtreme-costume-1.jpg",
+                  "alt": "Zhou Yu wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Zhou Yu · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/zhuge-liang-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/zhuge-liang-xtreme-costume-1.jpg",
+                  "alt": "Zhuge Liang wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Zhuge Liang · Xtreme Costume 1 · Dynasty Warriors: Overlords"
                 }
               ]
             }
@@ -341,7 +417,7 @@
           "area": "Samurai Warriors series",
           "state": "in-progress",
           "progress": 15,
-          "summary": "I've brought over the remaining Samurai Warriors 3 Z Special outfits and have 96 from Samurai Warriors 4 in testing.",
+          "summary": "The Gallery covers 87 outfits from Samurai Warriors 4 and 31 from Samurai Warriors 3 Z Special.",
           "activity": "Checking for gaps in the fabric and clipping during attacks.",
           "description": "Each outfit goes to the character who wore it in the original game. Once I've worked through the earlier costumes, I'd like to include some from Samurai Warriors 4-II and 5 as well.",
           "screenshots": [],
@@ -352,444 +428,531 @@
               "area": "Samurai Warriors 4",
               "state": "in-progress",
               "progress": 70,
-              "summary": "All 96 outfits I've brought over from Samurai Warriors 4 have cloth physics, including the DLC costumes.",
+              "summary": "I've photographed the 87 Samurai Warriors 4 outfits currently available in the Gallery, including the DLC designs.",
               "activity": "Tidying up seams and clipping after the hair and cape fixes.",
               "description": "I'd like to include every Samurai Warriors 4 outfit for characters who appear in Orochi 3. Several characters already have a choice of Xtreme Costumes in the test build, marked with a separate icon beside their original outfits.\n\nI've kept the full detail of the original designs while adjusting their sheen to suit the lighting here. Glasses and other transparent pieces display properly, and there's less clipping where fabric meets the body.",
               "screenshots": [
                 {
-                  "src": "assets/screenshots/xc-aya-1.jpg",
-                  "alt": "Aya wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Aya, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/aya-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/aya-xtreme-costume-1.jpg",
+                  "alt": "Aya wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Aya · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-aya-2.jpg",
-                  "alt": "Aya wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Aya, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/aya-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/aya-xtreme-costume-2.jpg",
+                  "alt": "Aya wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Aya · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-aya-3.jpg",
-                  "alt": "Aya wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Aya, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/aya-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/aya-xtreme-costume-3.jpg",
+                  "alt": "Aya wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Aya · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ginchiyo-tachibana-1.jpg",
-                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Ginchiyo Tachibana, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-1.jpg",
+                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ginchiyo Tachibana · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ginchiyo-tachibana-2.jpg",
-                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Ginchiyo Tachibana, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-2.jpg",
+                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ginchiyo Tachibana · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ginchiyo-tachibana-3.jpg",
-                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Ginchiyo Tachibana, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-3.jpg",
+                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ginchiyo Tachibana · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-gracia-1.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Gracia, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-1.jpg",
+                  "alt": "Gracia wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Gracia · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-gracia-2.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Gracia, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-2.jpg",
+                  "alt": "Gracia wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Gracia · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-gracia-3.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Gracia, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-3.jpg",
+                  "alt": "Gracia wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Gracia · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-gracia-4.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Gracia, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-4.jpg",
+                  "alt": "Gracia wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Gracia · Xtreme Costume 4 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-hanbei-takenaka-1.jpg",
-                  "alt": "Hanbei Takenaka wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Hanbei Takenaka, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/hanbei-takenaka-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/hanbei-takenaka-xtreme-costume-1.jpg",
+                  "alt": "Hanbei Takenaka wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hanbei Takenaka · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-hanzo-hattori-1.jpg",
-                  "alt": "Hanzō Hattori wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Hanzō Hattori, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-1.jpg",
+                  "alt": "Hanzō Hattori wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hanzō Hattori · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-hanzo-hattori-2.jpg",
-                  "alt": "Hanzō Hattori wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Hanzō Hattori, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-2.jpg",
+                  "alt": "Hanzō Hattori wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hanzō Hattori · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-hideyoshi-toyotomi-1.jpg",
-                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Hideyoshi Toyotomi, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-1.jpg",
+                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hideyoshi Toyotomi · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-hideyoshi-toyotomi-2.jpg",
-                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Hideyoshi Toyotomi, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-2.jpg",
+                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hideyoshi Toyotomi · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-hideyoshi-toyotomi-3.jpg",
-                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Hideyoshi Toyotomi, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-3.jpg",
+                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hideyoshi Toyotomi · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ieyasu-tokugawa-1.jpg",
-                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Ieyasu Tokugawa, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-1.jpg",
+                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ieyasu Tokugawa · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ieyasu-tokugawa-2.jpg",
-                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Ieyasu Tokugawa, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-2.jpg",
+                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ieyasu Tokugawa · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ina-1.jpg",
-                  "alt": "Ina wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Ina, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/ina-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-1.jpg",
+                  "alt": "Ina wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ina-2.jpg",
-                  "alt": "Ina wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Ina, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/ina-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-2.jpg",
+                  "alt": "Ina wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ina-3.jpg",
-                  "alt": "Ina wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Ina, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/ina-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-3.jpg",
+                  "alt": "Ina wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ina-4.jpg",
-                  "alt": "Ina wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Ina, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/ina-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-4.jpg",
+                  "alt": "Ina wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme Costume 4 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ina-5.jpg",
-                  "alt": "Ina wearing Xtreme Costume 5 in the Gallery",
-                  "caption": "Ina, Xtreme Costume 5."
+                  "src": "assets/screenshots/wardrobe/ina-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-5.jpg",
+                  "alt": "Ina wearing Xtreme Costume 5 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme Costume 5 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kai-1.jpg",
-                  "alt": "Kai wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Kai, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/kai-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/kai-xtreme-costume-1.jpg",
+                  "alt": "Kai wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kai · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kai-2.jpg",
-                  "alt": "Kai wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Kai, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/kai-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/kai-xtreme-costume-2.jpg",
+                  "alt": "Kai wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kai · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kanbei-kuroda-1.jpg",
-                  "alt": "Kanbei Kuroda wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Kanbei Kuroda, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-1.jpg",
+                  "alt": "Kanbei Kuroda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kanbei Kuroda · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kanbei-kuroda-2.jpg",
-                  "alt": "Kanbei Kuroda wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Kanbei Kuroda, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-2.jpg",
+                  "alt": "Kanbei Kuroda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kanbei Kuroda · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kanetsugu-naoe-1.jpg",
-                  "alt": "Kanetsugu Naoe wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Kanetsugu Naoe, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/kanetsugu-naoe-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/kanetsugu-naoe-xtreme-costume-1.jpg",
+                  "alt": "Kanetsugu Naoe wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kanetsugu Naoe · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-katsuie-shibata-1.jpg",
-                  "alt": "Katsuie Shibata wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Katsuie Shibata, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/katsuie-shibata-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/katsuie-shibata-xtreme-costume-1.jpg",
+                  "alt": "Katsuie Shibata wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Katsuie Shibata · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-keiji-maeda-1.jpg",
-                  "alt": "Keiji Maeda wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Keiji Maeda, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-1.jpg",
+                  "alt": "Keiji Maeda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Keiji Maeda · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-keiji-maeda-2.jpg",
-                  "alt": "Keiji Maeda wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Keiji Maeda, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-2.jpg",
+                  "alt": "Keiji Maeda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Keiji Maeda · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kenshin-uesugi-1.jpg",
-                  "alt": "Kenshin Uesugi wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Kenshin Uesugi, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.jpg",
+                  "alt": "Kenshin Uesugi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kenshin Uesugi · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kenshin-uesugi-2.jpg",
-                  "alt": "Kenshin Uesugi wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Kenshin Uesugi, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-2.jpg",
+                  "alt": "Kenshin Uesugi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kenshin Uesugi · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kiyomasa-kato-1.jpg",
-                  "alt": "Kiyomasa Katō wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Kiyomasa Katō, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/kiyomasa-kato-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/kiyomasa-kato-xtreme-costume-1.jpg",
+                  "alt": "Kiyomasa Katō wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kiyomasa Katō · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kotaro-fuma-1.jpg",
-                  "alt": "Kotarō Fūma wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Kotarō Fūma, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/kotaro-fuma-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/kotaro-fuma-xtreme-costume-1.jpg",
+                  "alt": "Kotarō Fūma wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kotarō Fūma · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kunoichi-1.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Kunoichi, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-1.jpg",
+                  "alt": "Kunoichi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kunoichi · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kunoichi-2.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Kunoichi, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-2.jpg",
+                  "alt": "Kunoichi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kunoichi · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kunoichi-3.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Kunoichi, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-3.jpg",
+                  "alt": "Kunoichi wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kunoichi · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-kunoichi-4.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Kunoichi, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-4.jpg",
+                  "alt": "Kunoichi wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kunoichi · Xtreme Costume 4 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-magoichi-saika-1.jpg",
-                  "alt": "Magoichi Saika wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Magoichi Saika, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-1.jpg",
+                  "alt": "Magoichi Saika wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Magoichi Saika · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-magoichi-saika-2.jpg",
-                  "alt": "Magoichi Saika wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Magoichi Saika, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-2.jpg",
+                  "alt": "Magoichi Saika wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Magoichi Saika · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-masamune-date-1.jpg",
-                  "alt": "Masamune Date wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Masamune Date, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-1.jpg",
+                  "alt": "Masamune Date wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Masamune Date · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-masamune-date-2.jpg",
-                  "alt": "Masamune Date wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Masamune Date, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-2.jpg",
+                  "alt": "Masamune Date wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Masamune Date · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-masanori-fukushima-1.jpg",
-                  "alt": "Masanori Fukushima wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Masanori Fukushima, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/masanori-fukushima-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/masanori-fukushima-xtreme-costume-1.jpg",
+                  "alt": "Masanori Fukushima wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Masanori Fukushima · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-mitsuhide-akechi-1.jpg",
-                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Mitsuhide Akechi, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-1.jpg",
+                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsuhide Akechi · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-mitsuhide-akechi-2.jpg",
-                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Mitsuhide Akechi, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-2.jpg",
+                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsuhide Akechi · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-mitsunari-ishida-1.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Mitsunari Ishida, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-1.jpg",
+                  "alt": "Mitsunari Ishida wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-mitsunari-ishida-2.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Mitsunari Ishida, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-2.jpg",
+                  "alt": "Mitsunari Ishida wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-mitsunari-ishida-3.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Mitsunari Ishida, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-3.jpg",
+                  "alt": "Mitsunari Ishida wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-mitsunari-ishida-4.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Mitsunari Ishida, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-4.jpg",
+                  "alt": "Mitsunari Ishida wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme Costume 4 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-motochika-chosokabe-1.jpg",
-                  "alt": "Motochika Chōsokabe wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Motochika Chōsokabe, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/motochika-chosokabe-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/motochika-chosokabe-xtreme-costume-1.jpg",
+                  "alt": "Motochika Chōsokabe wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Motochika Chōsokabe · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-motonari-mori-1.jpg",
-                  "alt": "Motonari Mōri wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Motonari Mōri, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/motonari-mori-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/motonari-mori-xtreme-costume-1.jpg",
+                  "alt": "Motonari Mōri wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Motonari Mōri · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-muneshige-tachibana-1.jpg",
-                  "alt": "Muneshige Tachibana wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Muneshige Tachibana, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/muneshige-tachibana-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/muneshige-tachibana-xtreme-costume-1.jpg",
+                  "alt": "Muneshige Tachibana wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Muneshige Tachibana · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-nagamasa-azai-1.jpg",
-                  "alt": "Nagamasa Azai wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Nagamasa Azai, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-1.jpg",
+                  "alt": "Nagamasa Azai wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nagamasa Azai · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-nagamasa-azai-2.jpg",
-                  "alt": "Nagamasa Azai wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Nagamasa Azai, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-2.jpg",
+                  "alt": "Nagamasa Azai wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nagamasa Azai · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-nene-1.jpg",
-                  "alt": "Nene wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Nene, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/nene-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-1.jpg",
+                  "alt": "Nene wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nene · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-nene-2.jpg",
-                  "alt": "Nene wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Nene, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/nene-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-2.jpg",
+                  "alt": "Nene wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nene · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-nene-3.jpg",
-                  "alt": "Nene wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Nene, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/nene-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-3.jpg",
+                  "alt": "Nene wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nene · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-nene-4.jpg",
-                  "alt": "Nene wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Nene, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/nene-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-4.jpg",
+                  "alt": "Nene wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nene · Xtreme Costume 4 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-nobunaga-oda-1.jpg",
-                  "alt": "Nobunaga Oda wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Nobunaga Oda, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/no-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/no-xtreme-costume-1.jpg",
+                  "alt": "Nō wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nō · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-nobunaga-oda-2.jpg",
-                  "alt": "Nobunaga Oda wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Nobunaga Oda, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/no-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/no-xtreme-costume-2.jpg",
+                  "alt": "Nō wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nō · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-no-1.jpg",
-                  "alt": "Nō wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Nō, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/no-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/no-xtreme-costume-3.jpg",
+                  "alt": "Nō wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nō · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-no-2.jpg",
-                  "alt": "Nō wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Nō, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/no-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/no-xtreme-costume-4.jpg",
+                  "alt": "Nō wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nō · Xtreme Costume 4 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-no-3.jpg",
-                  "alt": "Nō wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Nō, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-1.jpg",
+                  "alt": "Nobunaga Oda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nobunaga Oda · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-no-4.jpg",
-                  "alt": "Nō wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Nō, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-2.jpg",
+                  "alt": "Nobunaga Oda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nobunaga Oda · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-oichi-1.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Oichi, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-1.jpg",
+                  "alt": "Oichi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-oichi-2.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Oichi, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-2.jpg",
+                  "alt": "Oichi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-oichi-3.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Oichi, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-3.jpg",
+                  "alt": "Oichi wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-oichi-4.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Oichi, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-4.jpg",
+                  "alt": "Oichi wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme Costume 4 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-oichi-5.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 5 in the Gallery",
-                  "caption": "Oichi, Xtreme Costume 5."
+                  "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-5.jpg",
+                  "alt": "Oichi wearing Xtreme Costume 5 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme Costume 5 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-okuni-1.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Okuni, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-1.jpg",
+                  "alt": "Okuni wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Okuni · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-okuni-2.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Okuni, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-2.jpg",
+                  "alt": "Okuni wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Okuni · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-okuni-3.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Okuni, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-3.jpg",
+                  "alt": "Okuni wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Okuni · Xtreme Costume 3 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ranmaru-mori-1.jpg",
-                  "alt": "Ranmaru Mori wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Ranmaru Mori, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-1.jpg",
+                  "alt": "Ranmaru Mori wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ranmaru Mori · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ranmaru-mori-2.jpg",
-                  "alt": "Ranmaru Mori wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Ranmaru Mori, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-2.jpg",
+                  "alt": "Ranmaru Mori wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ranmaru Mori · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-sakon-shima-1.jpg",
-                  "alt": "Sakon Shima wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Sakon Shima, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/sakon-shima-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/sakon-shima-xtreme-costume-1.jpg",
+                  "alt": "Sakon Shima wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Sakon Shima · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-shingen-takeda-1.jpg",
-                  "alt": "Shingen Takeda wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Shingen Takeda, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-1.jpg",
+                  "alt": "Shingen Takeda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Shingen Takeda · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-shingen-takeda-2.jpg",
-                  "alt": "Shingen Takeda wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Shingen Takeda, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-2.jpg",
+                  "alt": "Shingen Takeda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Shingen Takeda · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-tadakatsu-honda-1.jpg",
-                  "alt": "Tadakatsu Honda wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Tadakatsu Honda, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-1.jpg",
+                  "alt": "Tadakatsu Honda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Tadakatsu Honda · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-tadakatsu-honda-2.jpg",
-                  "alt": "Tadakatsu Honda wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Tadakatsu Honda, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-2.jpg",
+                  "alt": "Tadakatsu Honda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Tadakatsu Honda · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-toshiie-maeda-1.jpg",
-                  "alt": "Toshiie Maeda wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Toshiie Maeda, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/toshiie-maeda-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/toshiie-maeda-xtreme-costume-1.jpg",
+                  "alt": "Toshiie Maeda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Toshiie Maeda · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-ujiyasu-hojo-1.jpg",
-                  "alt": "Ujiyasu Hōjō wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Ujiyasu Hōjō, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/ujiyasu-hojo-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/ujiyasu-hojo-xtreme-costume-1.jpg",
+                  "alt": "Ujiyasu Hōjō wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ujiyasu Hōjō · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-yoshimoto-imagawa-1.jpg",
-                  "alt": "Yoshimoto Imagawa wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Yoshimoto Imagawa, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/yoshihiro-shimazu-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/yoshihiro-shimazu-xtreme-costume-1.jpg",
+                  "alt": "Yoshihiro Shimazu wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yoshihiro Shimazu · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-yukimura-sanada-1.jpg",
-                  "alt": "Yukimura Sanada wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Yukimura Sanada, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/yoshimoto-imagawa-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/yoshimoto-imagawa-xtreme-costume-1.jpg",
+                  "alt": "Yoshimoto Imagawa wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yoshimoto Imagawa · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-yukimura-sanada-2.jpg",
-                  "alt": "Yukimura Sanada wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Yukimura Sanada, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-1.jpg",
+                  "alt": "Yukimura Sanada wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yukimura Sanada · Xtreme Costume 1 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/xc-yukimura-sanada-3.jpg",
-                  "alt": "Yukimura Sanada wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Yukimura Sanada, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-2.jpg",
+                  "alt": "Yukimura Sanada wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yukimura Sanada · Xtreme Costume 2 · Samurai Warriors 4"
                 },
                 {
-                  "src": "assets/screenshots/sw4-outfits-mw60chfw-0.png",
-                  "alt": "Yoshihiro Shimazu, Xtreme Costume 1.",
-                  "caption": "Yoshihiro Shimazu, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-3.jpg",
+                  "alt": "Yukimura Sanada wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yukimura Sanada · Xtreme Costume 3 · Samurai Warriors 4"
                 }
               ]
             },
@@ -821,164 +984,195 @@
               "area": "other Samurai Warriors games",
               "state": "complete",
               "progress": 100,
-              "summary": "Orochi 3 already includes most of the Samurai Warriors 3 Z Special costumes, so I've brought over the 30 or so that were missing.",
+              "summary": "I've brought over 31 of the Samurai Warriors 3 Z Special costumes that were missing from Orochi 3.",
               "activity": "Any remaining adjustments are part of the wider costume work.",
               "description": "You'll find the extra Samurai Warriors 3 Z Special outfits under Xtreme Costume, complete with their original physics. I'll handle any further fixes alongside the other costume sets.",
               "screenshots": [
                 {
-                  "src": "assets/screenshots/xc-ginchiyo-tachibana-4.jpg",
-                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Ginchiyo Tachibana, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-4.jpg",
+                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Ginchiyo Tachibana · Xtreme Costume 4 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-gracia-5.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 5 in the Gallery",
-                  "caption": "Gracia, Xtreme Costume 5."
+                  "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-5.jpg",
+                  "alt": "Gracia wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Gracia · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-hanzo-hattori-3.jpg",
-                  "alt": "Hanzō Hattori wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Hanzō Hattori, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-3.jpg",
+                  "alt": "Hanzō Hattori wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Hanzō Hattori · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-hideyoshi-toyotomi-4.jpg",
-                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Hideyoshi Toyotomi, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-4.jpg",
+                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Hideyoshi Toyotomi · Xtreme Costume 4 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-ieyasu-tokugawa-3.jpg",
-                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Ieyasu Tokugawa, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-3.jpg",
+                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Ieyasu Tokugawa · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-ina-6.jpg",
-                  "alt": "Ina wearing Xtreme Costume 6 in the Gallery",
-                  "caption": "Ina, Xtreme Costume 6."
+                  "src": "assets/screenshots/wardrobe/ina-xtreme-costume-6.png",
+                  "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-6.jpg",
+                  "alt": "Ina wearing Xtreme Costume 6 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Ina · Xtreme Costume 6 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-kanbei-kuroda-3.jpg",
-                  "alt": "Kanbei Kuroda wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Kanbei Kuroda, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-3.jpg",
+                  "alt": "Kanbei Kuroda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kanbei Kuroda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-kanetsugu-naoe-2.jpg",
-                  "alt": "Kanetsugu Naoe wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Kanetsugu Naoe, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/kanetsugu-naoe-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/kanetsugu-naoe-xtreme-costume-2.jpg",
+                  "alt": "Kanetsugu Naoe wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kanetsugu Naoe · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-katsuie-shibata-2.jpg",
-                  "alt": "Katsuie Shibata wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Katsuie Shibata, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/katsuie-shibata-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/katsuie-shibata-xtreme-costume-2.jpg",
+                  "alt": "Katsuie Shibata wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Katsuie Shibata · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-keiji-maeda-3.jpg",
-                  "alt": "Keiji Maeda wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Keiji Maeda, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-3.jpg",
+                  "alt": "Keiji Maeda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Keiji Maeda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-kenshin-uesugi-3.jpg",
-                  "alt": "Kenshin Uesugi wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Kenshin Uesugi, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-3.jpg",
+                  "alt": "Kenshin Uesugi wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kenshin Uesugi · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-kotaro-fuma-2.jpg",
-                  "alt": "Kotarō Fūma wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Kotarō Fūma, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/kotaro-fuma-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/kotaro-fuma-xtreme-costume-2.jpg",
+                  "alt": "Kotarō Fūma wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kotarō Fūma · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-kunoichi-5.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 5 in the Gallery",
-                  "caption": "Kunoichi, Xtreme Costume 5."
+                  "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-5.jpg",
+                  "alt": "Kunoichi wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kunoichi · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-magoichi-saika-3.jpg",
-                  "alt": "Magoichi Saika wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Magoichi Saika, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-3.jpg",
+                  "alt": "Magoichi Saika wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Magoichi Saika · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-masamune-date-3.jpg",
-                  "alt": "Masamune Date wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Masamune Date, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-3.jpg",
+                  "alt": "Masamune Date wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Masamune Date · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-mitsuhide-akechi-3.jpg",
-                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Mitsuhide Akechi, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-3.jpg",
+                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Mitsuhide Akechi · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-mitsunari-ishida-5.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 5 in the Gallery",
-                  "caption": "Mitsunari Ishida, Xtreme Costume 5."
+                  "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-5.jpg",
+                  "alt": "Mitsunari Ishida wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-motochika-chosokabe-2.jpg",
-                  "alt": "Motochika Chōsokabe wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Motochika Chōsokabe, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/motochika-chosokabe-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/motochika-chosokabe-xtreme-costume-2.jpg",
+                  "alt": "Motochika Chōsokabe wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Motochika Chōsokabe · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-nagamasa-azai-3.jpg",
-                  "alt": "Nagamasa Azai wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Nagamasa Azai, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-3.jpg",
+                  "alt": "Nagamasa Azai wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Nagamasa Azai · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-nene-5.jpg",
-                  "alt": "Nene wearing Xtreme Costume 5 in the Gallery",
-                  "caption": "Nene, Xtreme Costume 5."
+                  "src": "assets/screenshots/wardrobe/nene-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-5.jpg",
+                  "alt": "Nene wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Nene · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-nobunaga-oda-3.jpg",
-                  "alt": "Nobunaga Oda wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Nobunaga Oda, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/no-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/no-xtreme-costume-5.jpg",
+                  "alt": "Nō wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Nō · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-no-5.jpg",
-                  "alt": "Nō wearing Xtreme Costume 5 in the Gallery",
-                  "caption": "Nō, Xtreme Costume 5."
+                  "src": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-3.jpg",
+                  "alt": "Nobunaga Oda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Nobunaga Oda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-oichi-6.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 6 in the Gallery",
-                  "caption": "Oichi, Xtreme Costume 6."
+                  "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-6.png",
+                  "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-6.jpg",
+                  "alt": "Oichi wearing Xtreme Costume 6 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Oichi · Xtreme Costume 6 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-okuni-5.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 5 in the Gallery",
-                  "caption": "Okuni, Xtreme Costume 5."
+                  "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-5.jpg",
+                  "alt": "Okuni wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Okuni · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-ranmaru-mori-3.jpg",
-                  "alt": "Ranmaru Mori wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Ranmaru Mori, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-3.jpg",
+                  "alt": "Ranmaru Mori wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Ranmaru Mori · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-sakon-shima-2.jpg",
-                  "alt": "Sakon Shima wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Sakon Shima, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/sakon-shima-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/sakon-shima-xtreme-costume-2.jpg",
+                  "alt": "Sakon Shima wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Sakon Shima · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-shingen-takeda-3.jpg",
-                  "alt": "Shingen Takeda wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Shingen Takeda, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-3.jpg",
+                  "alt": "Shingen Takeda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Shingen Takeda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-tadakatsu-honda-3.jpg",
-                  "alt": "Tadakatsu Honda wearing Xtreme Costume 3 in the Gallery",
-                  "caption": "Tadakatsu Honda, Xtreme Costume 3."
+                  "src": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-3.jpg",
+                  "alt": "Tadakatsu Honda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Tadakatsu Honda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-toshiie-maeda-2.jpg",
-                  "alt": "Toshiie Maeda wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Toshiie Maeda, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/toshiie-maeda-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/toshiie-maeda-xtreme-costume-2.jpg",
+                  "alt": "Toshiie Maeda wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Toshiie Maeda · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-yoshihiro-shimazu-2.jpg",
-                  "alt": "Yoshihiro Shimazu wearing Xtreme Costume 2 in the Gallery",
-                  "caption": "Yoshihiro Shimazu, Xtreme Costume 2."
+                  "src": "assets/screenshots/wardrobe/yoshihiro-shimazu-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/yoshihiro-shimazu-xtreme-costume-2.jpg",
+                  "alt": "Yoshihiro Shimazu wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Yoshihiro Shimazu · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
-                  "src": "assets/screenshots/xc-yukimura-sanada-4.jpg",
-                  "alt": "Yukimura Sanada wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Yukimura Sanada, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-4.jpg",
+                  "alt": "Yukimura Sanada wearing Xtreme Costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Yukimura Sanada · Xtreme Costume 4 · Samurai Warriors 3 Z Special"
                 }
               ]
             }
@@ -1003,12 +1197,13 @@
               "progress": 35,
               "summary": "Sophitia's Broken Destiny skirt moves as it should in battle, although her braid still needs some work.",
               "activity": "Correcting how her braid moves outside the Gallery.",
-              "description": "Her braid hangs properly when you view the Soulcalibur: Broken Destiny outfit in the Gallery, but drops to the ground as soon as you take her into battle. I'd also like to bring over a few of her Soulcalibur 2 outfits later on.",
+              "description": "Her braid hangs properly when you view the Soulcalibur: Broken Destiny outfit in the Gallery, but drops to the ground as soon as you take her into battle. I'd also like to bring over a few of her Soulcalibur 2 outfits later on.\n\nYou can find her blue and white costume in the separate PlayStation 3 guest pack section.",
               "screenshots": [
                 {
-                  "src": "assets/screenshots/xc-sophitia-1.jpg",
-                  "alt": "Sophitia wearing Xtreme Costume 1 in the Gallery",
-                  "caption": "Sophitia, Xtreme Costume 1."
+                  "src": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.jpg",
+                  "alt": "Sophitia wearing Xtreme Costume 1 from PlayStation 3 guest pack in the Gallery.",
+                  "caption": "Sophitia’s PlayStation 3 guest costume. Her Broken Destiny outfit is still in development."
                 }
               ]
             },
@@ -1019,14 +1214,15 @@
               "state": "in-progress",
               "progress": 70,
               "summary": "I'm testing Okuni's Nioh 2 costume with separate cloth movement for her skirt and sleeves.",
-              "activity": "Checking the fit of Okuni's outfit after the latest fixes.",
-              "description": "I've closed the seams on Okuni's skirt and fixed the places where her body showed through the fabric. Her feet should stay inside her shoes in the latest test build too.",
+              "activity": "Checking where Okuni's knee still shows through the skirt during attacks.",
+              "description": "I've corrected the way Okuni's hair appears in the Gallery and adjusted the fit of her Nioh 2 skirt. It sits better once she comes to a stop, though her knee can still poke through during an attack.",
               "substreams": [],
               "screenshots": [
                 {
-                  "src": "assets/screenshots/xc-okuni-4.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 4 in the Gallery",
-                  "caption": "Okuni, Xtreme Costume 4."
+                  "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-4.jpg",
+                  "alt": "Okuni wearing Xtreme Costume 4 from Nioh 2 in the Gallery.",
+                  "caption": "Okuni · Xtreme Costume 4 · Nioh 2"
                 }
               ]
             },
@@ -1042,9 +1238,15 @@
               "substreams": [],
               "screenshots": [
                 {
+                  "src": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.jpg",
+                  "alt": "Sophitia wearing Xtreme Costume 1 from PlayStation 3 guest pack in the Gallery.",
+                  "caption": "Sophitia · Xtreme Costume 1 · PlayStation 3 guest pack"
+                },
+                {
                   "src": "assets/screenshots/ps3-guest-outfits-mw0xgekq-0.png",
-                  "alt": "image",
-                  "caption": ""
+                  "alt": "Close-up of Sophitia holding her sword and shield in her blue and white outfit.",
+                  "caption": "A closer look at Sophitia's PlayStation 3 outfit."
                 }
               ]
             }
@@ -1062,33 +1264,38 @@
           "substreams": [],
           "screenshots": [
             {
-              "src": "assets/screenshots/asia-daji.jpg",
-              "alt": "Da Ji in her Asia-exclusive outfit in the Gallery",
-              "caption": "Da Ji, Downloaded costume 5."
+              "src": "assets/screenshots/wardrobe/da-ji-downloaded-costume-5.png",
+              "preview": "assets/screenshots/wardrobe/da-ji-downloaded-costume-5.jpg",
+              "alt": "Da Ji wearing Downloaded costume 5 from Asia DLC in the Gallery.",
+              "caption": "Da Ji · Downloaded costume 5 · Asia DLC"
             },
             {
-              "src": "assets/screenshots/asia-gracia.jpg",
-              "alt": "Gracia in her Asia-exclusive outfit in the Gallery",
-              "caption": "Gracia, Downloaded costume 5."
+              "src": "assets/screenshots/wardrobe/gracia-downloaded-costume-5.png",
+              "preview": "assets/screenshots/wardrobe/gracia-downloaded-costume-5.jpg",
+              "alt": "Gracia wearing Downloaded costume 5 from Asia DLC in the Gallery.",
+              "caption": "Gracia · Downloaded costume 5 · Asia DLC"
             },
             {
-              "src": "assets/screenshots/asia-luxun-4.jpg",
-              "alt": "Lu Xun in an Asia-exclusive outfit in the Gallery",
-              "caption": "Lu Xun, Downloaded costume 4."
+              "src": "assets/screenshots/wardrobe/lu-xun-downloaded-costume-4.png",
+              "preview": "assets/screenshots/wardrobe/lu-xun-downloaded-costume-4.jpg",
+              "alt": "Lu Xun wearing Downloaded costume 4 from Asia DLC in the Gallery.",
+              "caption": "Lu Xun · Downloaded costume 4 · Asia DLC"
             },
             {
-              "src": "assets/screenshots/asia-luxun-5.jpg",
-              "alt": "Lu Xun in an Asia-exclusive outfit in the Gallery",
-              "caption": "Lu Xun, Downloaded costume 5."
+              "src": "assets/screenshots/wardrobe/lu-xun-downloaded-costume-5.png",
+              "preview": "assets/screenshots/wardrobe/lu-xun-downloaded-costume-5.jpg",
+              "alt": "Lu Xun wearing Downloaded costume 5 from Asia DLC in the Gallery.",
+              "caption": "Lu Xun · Downloaded costume 5 · Asia DLC"
             }
           ]
         }
       ],
       "screenshots": [
         {
-          "src": "assets/screenshots/sun-shangxiang-costumes.png",
-          "alt": "Sun Shangxiang in red and gold with Xtreme Costume 1 selected in the Gallery.",
-          "caption": "Sun Shangxiang's first Xtreme Costume sits just below her downloadable outfits."
+          "src": "assets/screenshots/wardrobe/sun-shangxiang-xtreme-costume-1.png",
+          "preview": "assets/screenshots/wardrobe/sun-shangxiang-xtreme-costume-1.jpg",
+          "alt": "Sun Shangxiang wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+          "caption": "Sun Shangxiang · Xtreme Costume 1 · Dynasty Warriors: Overlords"
         }
       ]
     },
@@ -1177,9 +1384,10 @@
           "description": "I've extended the costume list so you can switch between the original outfits and the ones I've brought over. New characters like Nobuyuki get the same choice of slots. I've also fixed a problem where selecting certain Xtreme Costumes could reset your save progress. Ported outfits can now sit in the downloadable costume slots too, and a Gallery crash from two outfits sharing a file is fixed.",
           "screenshots": [
             {
-              "src": "assets/screenshots/costume-kenshin-x1.jpg",
-              "alt": "The Change Costume list showing Xtreme Costume slots below the standard outfits",
-              "caption": "Xtreme Costume slots in the costume list."
+              "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.png",
+              "preview": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.jpg",
+              "alt": "Kenshin Uesugi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
+              "caption": "Kenshin's first Xtreme Costume appears below his original outfits."
             }
           ]
         }
@@ -1206,7 +1414,7 @@
       "progress": 75,
       "summary": "I've been working on a slightly more filmic look for Orochi 3, with softer shadows on characters and reflections that pick up the scenery around them.",
       "activity": "Reviewing how much memory the graphics add-on keeps between battles.",
-      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nThe latest test build frees up more memory between battles by letting go of old shading and texture data. I still saw a severe slowdown after more than a hundred consecutive reloads of the same stage.\n\nHD textures now load in the background, which should mean fewer hitches. Recent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.",
+      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nThe latest test build frees up more memory between battles by letting go of old shading and texture data. I still saw a severe slowdown after more than a hundred consecutive reloads of the same stage.\n\nHD textures now load in the background, which should mean fewer hitches. Recent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.\n\nIn the test build you can press F8 in the Gallery to cycle through Soft, Daylight, Warm, Cool and Original lighting. The name of the current setting appears at the bottom of the screen.",
       "substreams": [],
       "screenshots": [
         {
@@ -1226,6 +1434,12 @@
           "before": "assets/screenshots/compare-ueda-character-stock.jpg",
           "alt": "Nobuyuki on horseback at Ueda from the side, comparing the original graphics with Xtreme Legends",
           "caption": "Ueda: character and horse detail. Taken about a second apart."
+        },
+        {
+          "src": "assets/screenshots/wardrobe/nobuyuki-older-red.png",
+          "preview": "assets/screenshots/wardrobe/nobuyuki-older-red.jpg",
+          "caption": "Standard costume 4 under the Gallery's Daylight setting.",
+          "alt": "Older Nobuyuki in red and black armour with the F8 lighting prompt visible."
         }
       ]
     },
@@ -1379,11 +1593,11 @@
       "id": "named-officers-to-uniques",
       "title": "Named officers in battle",
       "area": "Battle content",
-      "state": "planning",
+      "state": "in-progress",
       "progress": 5,
-      "summary": "I'd like the named officers you meet in battle to use their playable counterparts' models and moves wherever possible.",
-      "activity": "Looking at how stages assign officers to each battle.",
-      "description": "You can already encounter Nobuyuki Sanada on some stages in the original game. With his playable slot in place, the idea is for you to recognise him by his appearance and fighting style as well as his name. Orochi 3 already handles a few officers this way.",
+      "summary": "I've been testing how Nobuyuki and Kojūrō appear when you meet them on existing stages in Free Mode.",
+      "activity": "Checking battles where the same officer is already in your party.",
+      "description": "Some stages already feature Nobuyuki or Kojūrō as a named officer. I'd like you to recognise them by their appearance and fighting style when you meet them.\n\nIn the first Free Mode tests, both appeared under computer control even when I'd picked their playable versions for my own team. I still need to check how this affects Story Mode progression.",
       "substreams": [],
       "screenshots": []
     },
@@ -1425,6 +1639,36 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-24",
+      "title": "Lady Hayakawa",
+      "detail": "I've taken Lady Hayakawa into battle for the first time. You can see all three of her Samurai Warriors 4 outfits on her page while I work through her voice lines and facial animations."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Familiar faces in Free Mode",
+      "detail": "I tried taking Nobuyuki and Kojūrō into stages where they already appear as named officers. The game now lets their computer-controlled counterparts take part even when I've picked them for my team."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Gallery lighting",
+      "detail": "It's easier to see how an outfit catches the light now that you can press F8 in the test build to switch between five lighting settings. Original takes you back to the game's usual lighting."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "An older Nobuyuki",
+      "detail": "I've brought over the older Nobuyuki from Spirit of Sanada for Standard costume 4. If you prefer the Tokugawa colours, you can use them on this version too with costumes 5 and 6."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Costumes in motion",
+      "detail": "I've been checking how the fabric moves as officers run, turn and attack. Okuni's Nioh 2 skirt sits better when she stops, though her knee can still show through on some attacks."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Costume gallery",
+      "detail": "You can now browse 146 outfits on the Costume additions page. Search for an officer to see their outfits together, or pick a game to see which designs I've brought over."
+    },
     {
       "date": "2026-12-23",
       "title": "Tokugawa colours for Nobuyuki",

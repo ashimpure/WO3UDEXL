@@ -74,12 +74,44 @@
       return box;
     }
 
+    function galleryShots(item) {
+      const shots = item.screenshots || [];
+      if (!["costume-expansion", "dynasty-warriors-costumes", "samurai-warriors-costumes", "other-costumes"].includes(item.id)) return shots;
+      const children = (item.substreams || []).flatMap(galleryShots).filter(shot => validShot(shot.preview));
+      const unique = new Map([...shots, ...children].map(shot => [shot.src, shot]));
+      return [...unique.values()].sort((a, b) => (a.caption || "").localeCompare(b.caption || "", "en", { numeric: true }));
+    }
+
     function renderGallery(parent, shots, color) {
       if (!Array.isArray(shots) || !shots.length) return;
       const section = el("section", "section");
       section.style.setProperty("--c", color);
       section.append(el("h2", "", "Screenshots"));
       const gallery = el("div", "gallery");
+      if (shots.length >= 12 && shots.some(shot => validShot(shot.preview))) {
+        const row = el("div", "edit-row");
+        row.style.cssText = "align-items:center;margin-bottom:16px";
+        const search = el("input", "edit-input");
+        search.style.minWidth = "0";
+        search.type = "search";
+        search.placeholder = "Search by officer, game or costume number";
+        search.setAttribute("aria-label", search.placeholder);
+        const count = el("output", "pct", String(shots.length));
+        count.setAttribute("aria-live", "polite");
+        const normalise = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        search.addEventListener("input", () => {
+          const query = normalise(search.value.trim()).replace(/\s+/g, " ");
+          let matches = 0;
+          for (const figure of gallery.children) {
+            const caption = normalise(figure.querySelector("figcaption").textContent);
+            figure.hidden = !caption.includes(query);
+            if (!figure.hidden) matches++;
+          }
+          count.textContent = matches ? matches + " / " + gallery.children.length : "No matches";
+        });
+        row.append(search, count);
+        section.append(row);
+      }
       shots.forEach((shot) => {
         if (!shot || !validShot(shot.src)) return;
         const figure = el("figure");
@@ -96,9 +128,19 @@
           media.setAttribute("aria-label", shot.alt || "");
         } else {
           media = el("img");
-          media.src = shot.src;
           media.alt = shot.alt || "";
           media.loading = "lazy";
+          if (validShot(shot.preview)) media.srcset = shot.preview + " 1x";
+          media.src = shot.src;
+        }
+        if (media.tagName === "IMG" && validShot(shot.preview)) {
+          media.width = 640;
+          media.height = 352;
+          const link = el("a");
+          link.href = shot.src;
+          link.title = "Open full-resolution screenshot";
+          link.append(media);
+          media = link;
         }
         figure.append(media, el("figcaption", "", shot.caption || ""));
         gallery.append(figure);
@@ -148,7 +190,7 @@
       content.append(makeRichText("detail-text", item.description || item.summary), makeNow(item, "detail-now"));
 
       renderStations(content, item.substreams, color);
-      renderGallery(content, item.screenshots, color);
+      renderGallery(content, galleryShots(item), color);
       renderWishlist(content, item.plannedGroups);
       content.append(el("p", "fine", "Progress figures are rough estimates, not release dates."));
       if (window.startEditMode) window.startEditMode(content, item.id, item);
