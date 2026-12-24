@@ -167,7 +167,16 @@ Known problems in this layer, all stock:
 | 14718-14749 | 003 | Spoken lines (KOVS) |
 | 21729-21748 (0x54E1-0x54F4) | absent | No populated record in the eight checked indexes. Icon contents unverified |
 
-File 43 has no entry in archive 000; each language archive has its own copy (ENG 0x98C bytes, plain). It is a mode-0 offset table with 2 items. Item 0 has a u32 count followed by that many string offsets. ENG, CHS and CHT have 49 rows each. JPN has 51. Item 1 has the same number of flag bytes as the corresponding item 0 count. In ENG these are the battle notices ("%s has defeated %s!", unit wiped out, morale, high alert, treasure, the Gauntlet Dragon Portal, miasma and escape point notices), with two-digit codes on nonempty rows. English row 46 is empty and rows 47 and 48 contain the dummy label. Other languages differ. The start-up station (0x2E1F30) allocates the message object at global 0xBC80B0, and Boot_LoadFile43 binds the pack at +0x00, the string list at +0x18 (count +0x20) and the flag bytes at +0x30. The string getter 0x2E85A0 (called from 0x189FE0, 0x18A2C0, 0x18A500, 0x18C150 and 0x235E50) returns notices 0-48 from the file, 49-68 from strings built into the exe (table 0xA7EE20, pointer array at 0xA7EBA0), and an empty string above 68. The built-in ID check at 0x2E85D0 precedes the file count check at 0x2E85E1, so even Japanese rows 49 and 50 are shadowed. The pointer array starts at 0xA7EBA0, indexed by 20 × language + id − 49. Flag byte k is read at 0x18C150.
+File 43 has no entry in archive 000; each language archive has its own copy (ENG 0x98C bytes, plain). It is a mode-0 offset table with 2 items. Item 0 has a u32 count followed by that many string offsets. ENG, CHS and CHT have 49 rows each. JPN has 51. Item 1 has the same number of flag bytes as the corresponding item 0 count. In ENG these are the battle notices ("%s has defeated %s!", unit wiped out, morale, high alert, treasure, the Gauntlet Dragon Portal, miasma and escape point notices), with two-digit codes on nonempty rows. English row 46 is empty and rows 47 and 48 contain the dummy label. Other languages differ. The start-up station (0x2E1F30) allocates the message object at global 0xBC80B0, and Boot_LoadFile43 binds the pack at +0x00, the string list at +0x18 (count +0x20) and the flag bytes at +0x30. The string getter 0x2E85A0 (called from 0x189FE0, 0x18A2C0, 0x18A500, 0x18C150 and 0x235E50) returns notices 0-48 from the file, 49-68 from strings built into the exe (table 0xA7EE20, pointer array at 0xA7EBA0), and an empty string above 68. The built-in ID check at 0x2E85D0 precedes the file count check at 0x2E85E1, so even Japanese rows 49 and 50 are shadowed. The pointer array starts at 0xA7EBA0, indexed by 20 × language + id − 49. The caller at 0x18C150 loads the flag array pointer at 0x18C301. Every language has exactly 20 flag bytes set to 1 and all other flags zero.
+
+Isolated execution of 0x2E85A0 for ids 0..71 in each language confirmed 288 lookups. A built-in id can resolve to an empty string even when it is in range. The last column refers to the executable's built-in entries only.
+
+| Language | File 43 bytes | File rows | Empty built-in ids |
+|---|---|---|---|
+| JPN | 1,736 | 51 | 49, 63..68 |
+| ENG | 2,444 | 49 | 49, 55, 60, 63..68 |
+| CHT | 1,548 | 49 | 49, 55, 60, 63..68 |
+| CHS | 1,552 | 49 | 49, 63..68 |
 
 ## Loaders that trust file contents
 
