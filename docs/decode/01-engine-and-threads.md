@@ -98,21 +98,21 @@ The GPU timer at 0x5429A0 also spins on `Sleep(0)`, but only when the GPU is a f
 
 ## Threads
 
-The engine starts its threads through ktgl_CreateThread (0x566BA0). Thread names are set by the thread entry trampoline (0x568290) with the debugger name exception 0x406D1388, under an `__except` filter at 0x77FB20.
+Several workers use ktgl_CreateThread (0x566BA0), which calls the CRT thread routine at 0x758060 with creation flag 4 at 0x566C69 and calls ResumeThread at 0x566D0D. The movie clock calls 0x758060 directly at 0x6A8B20. For the ktgl path, thread names are set by the thread entry trampoline (0x568290) with the debugger name exception 0x406D1388, under an `__except` filter at 0x77FB20.
 
 | Thread | Created or run by | Job |
 |---|---|---|
-| FileReader, FileWriter | File_MountAll 0x2DDF30, 0x8000-byte stack each | Archive reads and writes |
-| BackRead | File_MountAll 0x2DDF30 | Runs the 8-slot job table at 0xC07040: unit models, weapon packs, event-scene motions (02-archives-and-files.md) |
+| FileReader, FileWriter | File_MountAll calls 0x566BA0 at 0x2DE148 and 0x2DE1AE, requesting 0x8000 bytes each | Archive reads and writes |
+| BackRead | File_MountAll at 0x2DE36C, requested stack 0x8000 | Runs the 8-slot job table at 0xC07040: unit models, weapon packs, event-scene motions (02-archives-and-files.md) |
 | ktgl file system worker | 0x561290 | Queued async file requests and the disk read cache |
 | Save workers | Three save-data objects at 0xBD4808, 0xBD4888, 0xBD4908 | SAVEDATA.BIN load, save and check |
-| ATStreamEngine | 0x4958C0 | Streamed sound and BGM |
+| ATStreamEngine | 0x4958C0 at 0x495B4A, requested stack 0x10000 | Streamed sound and BGM |
 | KtslImsUpdate | 0x6CD800 | Sound stream player for BGM, voice lines and event-scene sound (1 to 4 tracks) |
 | KTSL2_Render | sound renderer code near 0x6BC530 | Mixes the sound graph into a PCM ring for the WASAPI output (XAudio2 only supplies reverb) |
 | WASAPI output | 0x6EBBE0 | Audio output, 2 / 4 / 6 / 8 channels |
-| Priority 15 (time critical) | Started by 0x6A8A80, body 0x6A8D30, stack 0x10000 | The movie player's 30 ms clock: a waitable timer ticks every 30 ms, storing QPC at +0x60 and counting ticks at +0x68. Reader 0x6A84D0 returns ticks x 300000 + min(elapsed, 299999) in 100 ns units. Started from 0x6A43E0, 0x6A5C00 and 0x6A6130 |
+| Priority 15 (time critical) | Started by 0x6A8A80, body 0x6A8D30, stack 0x10000 | The movie player's 30 ms clock: a waitable timer ticks every 30 ms, storing QPC at +0x60 and counting ticks at +0x68. Reader 0x6A84D0 returns zero while byte +0x71 is clear. Otherwise it returns `ticks × 300000 + min(elapsed, 299999)` in 100 ns units. It computes elapsed by multiplying the counter difference by 10,000,000 and dividing by the frequency at +0x58 with signed integer division. Isolated tests with a controlled counter covered 210 cases, including the 30 ms boundary. Started from 0x6A43E0, 0x6A5C00 and 0x6A6130 |
 | Movie decode | Media Foundation / DXVA2 player | Movie frames |
-| bCheckDLC | 0x45B7F0 | DLC check at start-up; fills the DLC content registry |
+| bCheckDLC | 0x45B7F0 at 0x45B98D, requested stack 0x8000 | DLC check at start-up; fills the DLC content registry |
 | CheckBundle | 0x273710 | Resets the DLC content registry and loads file 6733 into it |
 | ThreadUpdate, ThreadRegister | Created on worker body 0x4E3160 by every main routine that runs a battle (0x1BEBF0, 0x2D3C10, 0x457330) | Battle workers. ThreadUpdate (stack 0x10000, priority 3) runs the world, unit and action-manager update; ThreadRegister (0x8000, priority 2) runs camera, draw-list and effect registration |
 | Render thread | set up by 0x548EE0, body 0x549B50 | Runs the render command ring (see below) |
