@@ -17,11 +17,11 @@ Units: Positions are game units (a stage is 0..128000 on x and z), times are fra
 
 A story battle `s` loads its script and data from archive file **5101 + s** (0x13ED + s) and its text from **5502 + s** (0x157E + s, one per language). `Battle_SetupScenarioMap` (0x223080) does the load. Scenarios 351-357 are first remapped through a table at 0xAC3648 to 302, 311, 312, 313, 314, 315 and 321. Accepted ids are below 0x4A, 0x50-0x5B, 100-153, 300-357 except 328 (0x148), and 380-399. Scenarios 400-409 use files 0x8BA6 / 0x8BB0 + s; other DLC ids use 0x7C3D / 0x7D05 + s. For both DLC blocks, 0x273F90 returns a content registry row or -1. The comparisons at 0x223154 and 0x22317D check the row index (0..0x17F0). The lookup requires bits 30 and 31 of the row flags at +0x20 to be set. Gauntlet (mode 4) loads 0x365E + s for scenarios 380-399 and replaces the trigger list through 0x238A20.
 
-The pack starts with u32 7, then 7 pairs of (u32 offset, u32 length). The text file is a pack of 5 string tables.
+The pack starts with u32 7, then 7 pairs of (u32 offset, u32 length). The [text pack](19-text-and-fonts.md) has five items, including flags and voice IDs.
 
 | Section | Size | Read by | Content |
 |---|---|---|---|
-| 0 | 0x60 | `Scn_LoadLayout` 0x237E40 | battle header, 12 x u64, copied to BD+0x98510 |
+| 0 | 0x60 | `Scn_LoadLayout` 0x237E40 | battle header, three 0x20-byte army records, copied to BD+0x98510 |
 | 1 | 0x3DE0 | `Scn_LoadLayout` | 120 officer placements of 0x84 bytes: x and z stored divided by 100 (clamped 0..0x1F3FF after the x100), facing in 45-degree steps |
 | 2 | 0x3C0 | `Scn_LoadLayout` | 80 map-event links of 12 bytes at BD+0x9C710 |
 | 3 | 0x510 | `Scn_LoadLayout` | 24 base owners (0x60) and 300 voice ids (0x4B0) at BD+0x9CAD0 |
@@ -29,7 +29,7 @@ The pack starts with u32 7, then 7 pairs of (u32 offset, u32 length). The text f
 | 5 | varies | `ScnEvents_Load` 0x19D010 | battle trigger list |
 | 6 | varies | `ShortEv_Start` 0x1A3320 | short in-battle camera scenes |
 
-All 188 stock story packs have the same sizes for sections 0-4.
+The fixed sizes for sections 0..4 match all 218 seven-item packs checked. The 208 at 5101 + s cover s = 0..73, 80..89, 100..153, 300..327, 329..350 and 380..399. Ten more are at 0x8BA6 + s for s = 400..409. These are archive counts. Scenario remapping and mode-specific loading can select other data at runtime.
 
 ### Sections 0 and 1: sides and officer placements
 
@@ -72,7 +72,7 @@ The bytes at BD+0x9CFE0, where section 4 would land after section 3, are not sec
 |---|---|---|
 | +0 | u32 | used marker: the code takes the record when it is below 24. Stock packs hold only 0 (used) or -1 (empty) |
 | +4 | u32 | map event id, the same ids as trigger action 1340. Stock packs use 0-30 |
-| +8 | u8, 3 pad | state flag 0 / 1; empty records hold 1 |
+| +8 | u8, 3 pad | state flag tested as zero or nonzero at 0x2D418D and 0x2D41D1. Record 10 of scenarios 19 and 340 has byte 0xFF. Empty records have 1 except scenario 45 record 22 and scenario 82 records 10, 11 and 15, which have 0 |
 
 On normal maps every used record with flag 0 fires its map event. On map kind 0x4F every used record with flag not 0 and id not 0x1B fires. Map kind 9 fires none. Mode 0x13D clears the flag of record 20 at load.
 
@@ -85,7 +85,7 @@ In Gauntlet, `Gauntlet_ShuffleOfficers` (0x2372C0) replaces the placeholder offi
 
 ## Trigger list (section 5)
 
-Section 5 is a u32 count, then one u32 offset per trigger from the section start. Scenario 0 holds 109 triggers. Parsing the 208 stock story packs (5101 + s) with the record sizes below lands all 26,151 triggers exactly on their end offset.
+Section 5 is a u32 count, then one u32 offset per trigger from the section start. Scenario 0 holds 109 triggers. The 208 packs at 5101 + s contain 26,151 triggers and 100,706 actions. Including scenarios 400..409 gives 26,571 triggers and 103,245 actions. In every record, advancing from header field 8 for the number of actions in field 7 lands at field 10, which matches the next trigger offset or section end. All field offsets here are relative to section 5.
 
 Each trigger starts with an 11 x u32 header. `ScnEvents_Copy` (0x19D290) copies it into a 0x48-byte runtime record.
 
@@ -100,7 +100,7 @@ Each trigger starts with an 11 x u32 header. `ScnEvents_Copy` (0x19D290) copies 
 
 ### Queues and the frame step
 
-`ScnEvents_AddById` (0x19DD60) sorts each trigger into one of five lists by id: 9000 and up, 8000-8999, 7000-7999, 6000-6999 and all others. Each list is a pool of 256 nodes of 0x18 bytes (`ScnTrigPool_Init`, 0x198840).
+`ScnEvents_AddById` (0x19DD60) reads the group at record +4 (field 1, 0x19DD60) and selects one of five lists: 9000 and up, 8000-8999, 7000-7999, 6000-6999 and all others. Each list is a pool of 256 nodes of 0x18 bytes (`ScnTrigPool_Init`, 0x198840).
 
 `ScnTrig_FrameStep` runs once per battle frame and does nothing while mode bit 3 is set. Each frame it:
 1. handles a pending swap to one of up to 6 alternative trigger packs held at BD+0x161330 (only with mode bit 29);
@@ -156,20 +156,38 @@ Ops 120, 190, 290, 420, 440, 480, 530, 550, 570, 610, 660-710 and 730 test singl
 
 ### Actions
 
-Every action opcode is a multiple of 10 and has a fixed size: every case in `Trig_MakeAction` advances by a constant, and an unknown opcode returns the same pointer. The opcode alone tells `Trig_MakeAction` how many bytes to take, so a wrong size desynchronises the rest of the list. About 130 opcodes exist.
+Use the original opcode to determine record size. Some codes, including 50007, are not multiples of ten. In the dispatcher, every case in `Trig_MakeAction` advances by a constant, and an unknown opcode returns the same pointer. The opcode alone tells `Trig_MakeAction` how many bytes to take, so a wrong size desynchronises the rest of the list. For example, both 10 and 1500 can leave 10 in memory, but the former advances 12 bytes (0x19168C → 0x19324B) and the latter advances 16 (0x192E7F). The shared 12-byte advance at 0x19324B also handles 120, 130, 140, 290, 1340 and 1360.
+
+The following byte counts cover **all 76 opcodes present in the 218 archive packs**. They agree with the pointer advances in 0x1915F0 and the stored trigger boundaries. An opcode absent from this sample can still be implemented by the engine, as with action 280.
+
+| Bytes | On-disk opcodes |
+|---|---|
+| 4 | 920, 930 |
+| 8 | 0, 60, 70, 150, 160, 170, 200, 240, 410, 540, 550, 570, 860, 880, 890, 1100, 1270, 1320, 1430, 1490, 3050 |
+| 12 | 40, 80, 120, 130, 140, 250, 270, 290, 450, 460, 480, 510, 590, 600, 730, 910, 940, 950, 1080, 1190, 1210, 1300, 1340, 1360, 1440, 1470 |
+| 16 | 210, 230, 260, 310, 330, 340, 390, 720, 770, 870, 1070, 1370, 1380, 1420, 1500 |
+| 20 | 300, 780, 1050, 1390, 1510 |
+| 24 | 20 |
+| 28 | 1310 |
+| 36 | 320 |
+| 40 | 960 |
+| 44 | 700, 710 |
+| 48 | 220 |
+
+The table below also covers actions outside the archive sample. Multiple byte counts follow the opcode order.
 
 | Op | Bytes | Meaning |
 |---|---|---|
 | 0 | 8 | show a message line (text id) |
-| 10, 1500 | | officer voice / dialogue line; 1500 is rewritten to 10 when built |
+| 10, 1500 | 12 / 16 | officer voice / dialogue line; 1500 is rewritten to 10 when built |
 | 20 | 24 | voiced dialogue line: line index < 300 picks the voice id from section 3, plus subtitle text |
-| 30 / 40 / 50 | | map ping at an officer slot / a 4000-unit grid cell / base k; the last 8 pings are kept |
-| 60, 1480 | | play in-battle event scene k (0-41): pauses the battle; skipped when already seen and the skip option is on. 1480 is rewritten to 60 |
+| 30 / 40 / 50 | 12 / 12 / 8 | map ping at an officer slot / a 4000-unit grid cell / base k; the last 8 pings are kept |
+| 60, 1480 | 8 / 4 | 60 plays an in-battle event scene. The 1480 branch writes 60 and advances four bytes without calling the scene handler (0x192C8A..0x192CA4) |
 | 70 | 8 | change BGM to track k |
-| 80 | | play this scenario's event scene in slot N (from the event-scene table, below) |
-| 90 / 100 / 110 | | timer k start / stop / clear |
-| 120 / 130 | 8 | scenario variable k = N / += N (bit 31 picks the second bank) |
-| 140 | 8 | set / clear objective flag bits |
+| 80 | 12 | play this scenario's event scene in slot N (from the event-scene table, below) |
+| 90 / 100 / 110 | 8 | timer k start / stop / clear |
+| 120 / 130 | 12 | scenario variable k = N / += N (bit 31 picks the second bank) |
+| 140 | 12 | set / clear objective flag bits |
 | 150 | 8 | queue trigger id to run |
 | 160 | 8 | end the battle, result 2 (arg 0) or 3 |
 | 170 | 8 | end the battle with result = arg and stop triggers |
@@ -181,42 +199,42 @@ Every action opcode is a multiple of 10 and has a fixed size: every case in `Tri
 | 250 | 12 | officer switches army |
 | 260 | 16 | base / gate object k: sub-command on / off |
 | 270 | 12 | officer power tier 0-3; tiers 1-3 use the strongest player's attack / defence x 1.1 / 2 / 4 |
-| 280 | | recast officer slot k with unit u |
-| 290 | 20 | minimap ping at grid x, z (x1000 + 500 units) |
+| 280 | 12 | recast officer slot k with unit u |
+| 290 | 12 | minimap ping at grid x, z (x1000 + 500 units) |
 | 300 | 20 | morale step: slot value += delta, clamped 0-4 (1-3 in mode 1) |
 | 310 | 16 | army (0-2) value += delta, clamped 0-999, optional announcement |
-| 330 | | map area k: neutral, or held by army a |
-| 340 / 350 | | act on every unit inside map area k (350 also runs the KO rewards) |
-| 380 | | start map event object k |
-| 390 | | army a hostility toward army b on / off |
-| 430 | | officer slot start position (x, z x100) and facing |
-| 510 | | scenario variable k = random 0..N-1 |
+| 330 | 16 | map area k: neutral, or held by army a |
+| 340 / 350 | 16 / 12 | act on every unit inside map area k (350 also runs the KO rewards) |
+| 380 | 8 | start map event object k |
+| 390 | 16 | army a hostility toward army b on / off |
+| 430 | 20 | officer slot start position (x, z x100) and facing |
+| 510 | 12 | scenario variable k = random 0..N-1 |
 | 520, 1440 | 12 | base k changes owner; its officers leave and are re-placed |
-| 540 | | set the battle time limit to k minutes (k x 3600 frames) |
+| 540 | 8 | set the battle time limit to k minutes (k x 3600 frames) |
 | 570 | 8 | set scenario flag (same as short-event op 28) |
 | 600 | 12 | apply battle pickup item k (0-9) to the officer, as if picked up |
 | 700, 710 | 44 | add an info-map marker |
 | 720 | 16 | warp officer slot to grid x, z |
 | 730 | 12 | officer speech line with portrait (text id, slot) |
-| 740, 1140, 1470 | | longer officer dialogue forms; 1470 can be replaced by a player-edited custom message from the save |
-| 790 | | play BGM id k (< 0x11D) with fade |
-| 890 | 12 | flash officer on the minimap (60 frames) |
+| 740, 1140, 1470 | 16 / 20 / 12 | longer officer dialogue forms; 1470 can be replaced by a player-edited custom message from the save |
+| 790 | 28 | play BGM id k (< 0x11D) with fade |
+| 890 | 8 | flash officer on the minimap (60 frames) |
 | 910 / 1100 / 930 | 12 / 8 / 4 | minimap marker at x, z / on an officer / clear all |
 | 940 | 12 | allow / forbid unit id k (< 0x60E) to speak its automatic lines |
-| 960 | | start a short event between officer slots a and b |
-| 1090, 1510 | | defeat units inside a grid cell / rectangle |
+| 960 | 40 | start a short event between officer slots a and b |
+| 1090, 1510 | 16 / 20 | defeat units inside a grid cell / rectangle |
 | 1190 | 12 | set officer value 0-100 (probably health %) |
-| 1230 | | screen fade out / in, stop triggers this frame |
-| 1300 | | (n, on): suppress the automatic announcements for officer n. Sets or clears bit n at BD+0x1610E2; the announcement builder 0x199990 skips the officer when it is set (0x199D20). 146 stock uses, all (officer, 1) |
+| 1230 | 8 | screen fade out / in, stop triggers this frame |
+| 1300 | 12 | (n, on): suppress the automatic announcements for officer n. Sets or clears bit n at BD+0x1610E2; the announcement builder 0x199990 skips the officer when it is set (0x199D20). 146 stock uses, all (officer, 1) |
 | 1310 | 28 | officer dialogue line only if slot k is (or is not) cast with its scenario-default unit |
-| 1320 | | mark character k (< 150) in the battle's met list |
-| 1330 | | stop trigger processing for this frame |
-| 1340 | 16 | fire map event (same as short-event op 31) |
-| 1360 | 16 | timer k: 0 start, 1 stop, 2 clear |
+| 1320 | 8 | mark character k (< 150) in the battle's met list |
+| 1330 | 8 | stop trigger processing for this frame |
+| 1340 | 12 | fire map event (same as short-event op 31) |
+| 1360 | 12 | timer k: 0 start, 1 stop, 2 clear |
 | 1370 | 16 | officer behaviour switch on / off |
 | 1390 | 20 | officer dialogue line: speaker = officer slot (0x78 = player, swapped to the partner in 2P) |
 | 1420 | 16 | minimap ping at an officer slot's position |
-| 1430 | | clear officer slot k's unit (-1) |
+| 1430 | 8 | clear officer slot k's unit (-1) |
 | 3000-3050 | | only with mode bit 29: phase, camera and player fields |
 | 50000-50007 | | built by the game, never in files: text message, dialogue, pickup item, unit dialogue line |
 
@@ -289,7 +307,7 @@ The scene script is archive file **9714 + scene** (0x25F2 + scene). `EventScene_
 | 10 | cue list, 0x2D0-byte records ended by u16 >= 0xFF |
 | 0xB-0x14 | ten lists in two groups of five (records 0x14 / 0x18 / 0x18 / 0x14 / 0x24 bytes) |
 
-Three more files belong to each part id k. 0x05C9D0 loads them on the BackRead thread, through the hub's event-scene request ring (02-archives-and-files.md): 0x1E1C + k is the part's motion cart (`MotionCart_Load` 0x0C54D0, a 6-entry pack), and 0x2649 + k and 0x26A0 + k are packs (u32 n, sizes, float key data) whose n entries are registered as motion ids 1000 + i and 2000 + i of the scene actor (0x26A0 + k only when request flag +0x10 is set). `EventScene_PreloadScenario` reads only their sizes, to size the playback buffers. Above the stock part ids these ranges run into unrelated files (0x1E1C + 87 is a G1M). Two stock scenes are patched in code at load: part 0x4F (one actor field forced) and part 0x44 (cues of type 0x0C moved earlier).
+Three more files belong to each part id k. 0x05C9D0 loads them on the BackRead thread, through the hub's event-scene request ring (02-archives-and-files.md): 0x1E1C + k is the part's motion cart (`MotionCart_Load` 0x0C54D0, a 6-entry pack), and 0x2649 + k and 0x26A0 + k are packs (u32 n, sizes, float key data) whose n entries are registered as motion ids 1000 + i and 2000 + i of the scene actor (0x26A0 + k only when request flag +0x10 is set). `EventScene_PreloadScenario` reads only their sizes, to size the playback buffers. Parts 51 and 52 have two-byte placeholders in all three ranges. The optional third range also has absent IDs. Above the stock part ids these ranges run into unrelated files (0x1E1C + 87 is a G1M). Two stock scenes are patched in code at load: part 0x4F (one actor field forced) and part 0x44 (cues of type 0x0C moved earlier).
 
 `EventScene_Tick` (0x2CC2F0) plays the scene. It forces 30 fps while it runs (frame step 1 becomes 2) and advances frame += speed x step x 0.5. Each tick runs flag cues (Scn_SetFlag or fire a map event), BGM cues, subtitles (35 entries, 16 bytes each), actor motion and placement cues, then camera and render-parameter tracks. Tracks that leave a channel blank start from the values the battle had when the scene began. Scenes 55-86 are authored relative to a movable origin and close with an automatic 120-frame letterbox.
 
@@ -387,7 +405,7 @@ The camp tables are XL tables loaded on first use:
 
 - **Settled:** trigger header field 9 (record +0x38 in the trigger list at [[0xBC2CB0] +0x13AB8]) has no reader. It is written only by its loader and copiers, and a 120-second battle read watch saw none.
 
-- **Partly settled:** 440 = spawn AI kind; 450 and 490 only matter before battle setup; 470 has no reader; 560 = starting morale; 590 = silence unit dialogue (the same bitset as 940); 950 = army name (text 0x1A60 + v, 0x50 or more = none); 980 (0x18F620) and 1370 kind 0 (0x1900E0) set officer record +0x64 bit 15, which hides that officer's condition marker on the info map (CInfoMap): its only reader is the sprite builder 0x15DDA0 (0x15DEC9), which skips officers with +0x64 & 0xC000 or +0x60 & 5, while the condition window 0x15E830 still shows the name (other 1370 kinds: 1-3 set +0x64 bits 7-9, 4 / 5 slot bits 29 / 30, 6-8 +0x60 bits 16-18; the condition lists come from ops 700 / 710 into battle data +0x160D48 and are rebuilt each update by CInfoMap vf1 0x162510); 1170 and 1370 kind 1 = hide from the info map and briefing. 830, 1060, 1160, 1220, 1250, 1260 and 1290 are unused in stock. 830 (4 bytes, 0x18C890): with mode bit 1 clear and bit 16 set, it requests mode bit 25 (applied by 0x1BFA90) and sets [0xBC2CB0] +0x12768 = 1, stopping triggers for the frame; bit 25 makes 0x1C96E0 set bit 24, and then 0x1D1290 / 0x1D2FA0 / 0x1D3570 skip their work. 1060 (8 bytes, 0x18C840) sets the event-scene table index [0xBC8078] +0x1BC = max(v - 1, 0), read by 0x2CD560, 0x2CF920, 0x2D14F0, 0x2D1750, 0x2D1E20 and 0x1C9830. 1160 and 1250 have no case: the switch default (0x193253) returns the pointer unchanged, so one in a trigger list would stall the walk. 1220 (12 bytes, 0x18FE50) sets or clears bit 29 of AI manager slot k +0x90 when the slot state is below 3, and 0x1D3FE0 skips flagged slots. 1260 (8 bytes, 0x190600) sets mode bit 14 for v != 0 and clears it for 0 (read by 0x1262A0, 0x12F040 and 0x1C8200). 1290 (12 bytes, 0x190350) sets or clears AI slot bit 31 when slot bit 0 is set; 0x12D0D0 returns state 0x1F for a unit of kind 0x14 whose leader slot has bit 31. The mode and slot bits are described in 12-units-and-ai.md. Officer record +0x64 bit 14 is set only at 0x1B9219 in the officer-slot set-up 0x1B8A20, when the lead unit type (officer +0x50, up to 0x89D) has unit-table f17 (GD + 0x19DC0 + type x 0x30 + 0x26) of 8 or 0x17: stock types 1592 'Phantom Soldier' (8) and 1595 (0x17, no name, moveset 0). It is cleared by the record init (0x228046), restored on resume (0x2283BB in 0x228380, from GD + 0xED87C + k x 0x6C + 0x24), and read by the info map (0x15CFD9 / 0x15D290 / 0x15DEC9), the minimap (0x16A622 / 0x16AC32) and 0x1D303B, where the spawn queue skips the unit so it gets no actor. Op 1370 is in 947 records in 93 of 218 packs; kind 4 (slot bit 29) in 26 (scenarios 5, 33, 40, 43, 44, 56, 57, 61, 318) and kind 5 (slot bit 30) in 38 (5, 33, 43, 44, 56, 57, 61, 70, 335, 340).
+- **Partly settled:** 440 = spawn AI kind; 450 and 490 only matter before battle setup; 470 has no reader; 560 = starting morale; 590 = silence unit dialogue (the same bitset as 940); 950 = army name (text 0x1A60 + v, 0x50 or more = none); 980 (0x18F620) and 1370 kind 0 (0x1900E0) set officer record +0x64 bit 15, which hides that officer's condition marker on the info map (CInfoMap): its only reader is the sprite builder 0x15DDA0 (0x15DEC9), which skips officers with +0x64 & 0xC000 or +0x60 & 5, while the condition window 0x15E830 still shows the name (other 1370 kinds: 1-3 set +0x64 bits 7-9, 4 / 5 slot bits 29 / 30, 6-8 +0x60 bits 16-18; the condition lists come from ops 700 / 710 into battle data +0x160D48 and are rebuilt each update by CInfoMap vf1 0x162510); 1170 and 1370 kind 1 = hide from the info map and briefing. 830, 1060, 1160, 1220, 1250, 1260 and 1290 are unused in stock. 830 (4 bytes, 0x18C890): with mode bit 1 clear and bit 16 set, it requests mode bit 25 (applied by 0x1BFA90) and sets [0xBC2CB0] +0x12768 = 1, stopping triggers for the frame; bit 25 makes 0x1C96E0 set bit 24, and then 0x1D1290 / 0x1D2FA0 / 0x1D3570 skip their work. 1060 (8 bytes, 0x18C840) sets the event-scene table index [0xBC8078] +0x1BC = max(v - 1, 0), read by 0x2CD560, 0x2CF920, 0x2D14F0, 0x2D1750, 0x2D1E20 and 0x1C9830. 1160 and 1250 have no case: the switch default (0x193253) returns the pointer unchanged, so one in a trigger list would stall the walk. 1220 (12 bytes, 0x18FE50) sets or clears bit 29 of AI manager slot k +0x90 when the slot state is below 3, and 0x1D3FE0 skips flagged slots. 1260 (8 bytes, 0x190600) sets mode bit 14 for v != 0 and clears it for 0 (read by 0x1262A0, 0x12F040 and 0x1C8200). 1290 (12 bytes, 0x190350) sets or clears AI slot bit 31 when slot bit 0 is set; 0x12D0D0 returns state 0x1F for a unit of kind 0x14 whose leader slot has bit 31. The mode and slot bits are described in 12-units-and-ai.md. Officer record +0x64 bit 14 is set only at 0x1B9219 in the officer-slot set-up 0x1B8A20, when the lead unit type (officer +0x50, up to 0x89D) has unit-table f17 (GD + 0x19DC0 + type x 0x30 + 0x26) of 8 or 0x17: stock types 1592 'Phantom Soldier' (8) and 1595 (0x17, no name, moveset 0). It is cleared by the record init (0x228046), restored on resume (0x2283BB in 0x228380, from GD + 0xED87C + k x 0x6C + 0x24), and read by the info map (0x15CFD9 / 0x15D290 / 0x15DEC9), the minimap (0x16A622 / 0x16AC32) and 0x1D303B, where the spawn queue skips the unit so it gets no actor. Counting each occurrence in the action lists, op 1370 appears 973 times in 310 triggers across 93 of 218 packs. Kind 4 (slot bit 29) occurs 34 times (scenarios 5, 33, 40, 43, 44, 56, 57, 61, 318) and kind 5 (slot bit 30) occurs 46 times (5, 33, 43, 44, 56, 57, 61, 70, 335, 340).
 
 Condition ops 30, 50 and 80 (16-byte tokens):
 
