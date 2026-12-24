@@ -2,15 +2,19 @@
 
 This file covers the layout of the WO3U executable, what runs from process start to the first menu, the main loop and its frame timing, the threads the engine starts, its heaps and fixed arenas, and the C runtime behaviour that decides how the game dies. Reference version: WO3U PC (Steam, 11 December 2026 capture, app id 1879330).
 
-Every address here is an RVA (offset from the start of the loaded exe). Add the module base the game was loaded at; with the usual image base that is 0x140000000 + RVA, but ASLR (Windows loading the exe at a random base) moves it. On disk the code section is encrypted by SteamStub (see 03-copy-protection.md), so all of this was read from a memory image of the running game, taken after the stub had decrypted the code. The `.data` section of such an image holds live values from the moment it was taken, never the file's initial values.
+Every address here is an RVA (offset from the start of the loaded exe). Add the module base the game was loaded at; with the usual image base that is 0x140000000 + RVA, but ASLR (Windows loading the exe at a random base) moves it. On disk the code section is encrypted by SteamStub (see 03-copy-protection.md), so all of this was read from a memory image of the running game, taken after the stub had decrypted the code. The `.data` section records the state at capture. In the first 0x34400 bytes at RVA 0xB8B000, 195,016 bytes match the disk section and 19,000 differ. A difference can reflect relocation or initialization as well as gameplay.
 
 ## The executable
 
-The game is a 64-bit MSVC build on Koei Tecmo's own engine library, ktgl (Koei Tecmo Game Library), drawing through Direct3D 11. The clean image contains 1,136 virtual tables associated with 1,129 distinct MSVC run-time type descriptors. The count uses self-referencing x64 complete object locators and aligned pointers to them immediately before the tables. Walking consecutive pointers into `.text` gives 3,664 distinct target addresses. Shared implementations count once and separate adjustment thunks can count separately from the methods they call. Libraries linked in statically: the MSVC 2017 C runtime (UCRT and vcruntime), zlib 1.2.3, Tremor (integer Ogg Vorbis decoder), the KTSL2 sound system on XAudio2 and WASAPI, and Media Foundation / DirectShow for movies.
+The game is a 64-bit MSVC build on Koei Tecmo's own engine library, ktgl (Koei Tecmo Game Library), drawing through Direct3D 11. The clean image contains 1,136 virtual tables associated with 1,129 distinct MSVC run-time type descriptors. The count uses self-referencing x64 complete object locators and aligned pointers to them immediately before the tables. Walking consecutive pointers into `.text` gives 3,664 distinct target addresses. Shared implementations count once and separate adjustment thunks can count separately from the methods they call.
+
+The PE header reports linker version 14.16. The executable contains C runtime startup code and an inflate 1.2.3 identification string (version at 0xA4F1D9). The sound chapter covers the integer Vorbis decoder and KTSL2.
+
+The PE imports D3D11CreateDevice through 0x7826E8 and Media Foundation functions from MF.dll, MFPlat.dll and MFReadWrite.dll. XAudio uses a runtime load. At 0x6C01A8 the code takes the address of the UTF-16 name `XAudio2_7.DLL` at 0xA3D9A8 and calls LoadLibraryExW through 0x7822C8.
 
 | Region | RVA | Notes |
 |---|---|---|
-| `.text` (code) | 0x1000, virtual size 0x7803D8, on-disk raw size 0x780400 | Encrypted on disk. The last bytes, 0x780740..0x7813CA, are the compiler's exit-time destructor stubs |
+| `.text` (code) | 0x1000, virtual size 0x7803D8, on-disk raw size 0x780400 | Encrypted on disk. Exit callbacks include 0x780740 (registered at 0x4C70F) and 0x7813CC (registration tail jump at 0xB0E7). The latter ends at the final byte of the section, 0x7813D7 |
 | Import address table | 0x782000, directory size 0x7E8 | e.g. GetModuleHandleA 0x782140, GetProcAddress 0x782228, LoadLibraryA 0x782230, GetModuleHandleW 0x7822E0 |
 | C initializers | 8 pointers at 0x782AD0..0x782B08 | 0x741CCE calls 0x75B2A0 first. A nonzero result stops the walk and the startup path returns 255. |
 | C++ initializers | 88 pointers at 0x782800..0x782AB8 | 0x741CEF calls 0x75B228 after the C initializers succeed. The walker skips null entries and ignores callback results. |
