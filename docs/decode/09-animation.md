@@ -8,7 +8,7 @@ How to carry motions over from another game (keeping joint rotations, rescaling 
 
 ### Motion packs
 
-A character's moveset lives in motion packs. A pack starts with a u32 item count and u32 item sizes, padded to 16 bytes, then the items:
+A character's moveset lives in motion packs. All 580 stock packs in 6792..7081 and 7115..7404 begin with a u32 count of six, six u32 byte sizes and four padding bytes. Item 0 starts at 0x20 and occupies 0x5000 bytes. Item 1 starts at 0x5020 and occupies 0x4800 bytes. In every pack the six sizes sum to the file length minus 0x20, and each size is a multiple of 16. Compute later offsets by adding the preceding sizes.
 
 | Item | Content |
 |---|---|

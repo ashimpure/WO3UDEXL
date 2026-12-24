@@ -111,9 +111,13 @@ Many files are packs of items addressed through a table at the start. OffTable_B
 | 1, 4 | 1 | 1 | Count, then offsets only |
 | 2, 5 | 0 | 2 | (offset, size) pairs, no count |
 
-Modes 3-5 read the table byte-swapped (big-endian). Item k's offset is data[header + stride x k]; its size, when present, is the next word. OffTable_LoadById (0x2DE5A0) loads a file by id, binds it and marks it owned. OffList_Bind (0x2E72E0) turns a u32 count + offsets block into a heap array of pointers.
+Modes 3..5 read big-endian table words. OffTable_Bind writes the data pointer at +0, header word count at +8, stride at +0xC and endian flag at +0x11. It leaves the ownership byte at +0x10 unchanged. OffTable_LoadById (0x2DE5A0) sets that byte after a successful load at 0x2DE602.
 
-The main game-data pack is file 32 in archive 000. GameData_LoadEntry32 (0x247000) unpacks its 22 items into the game-data block at 0xBC4D48; table-format items go through a separate reader (0x2703D0) first.
+For item k, 0x2DE660 adds the offset in word `header + stride × k` to the data pointer. The size accessor at 0x2DE610 reads the following word. Use it only with offset/size pairs. Isolated tests checked 72 offsets and 48 sizes across the six modes, then all 47 pairs in file 32, file 14293 and its nested tree table. Motion packs use a different [size-list layout](09-animation.md).
+
+OffList_Bind (0x2E72E0) takes a count followed by offsets. It stores the data pointer at +0, count at +8 and a separately allocated array of eight-byte pointers at +0x10. Passing null clears the count and releases the pointer array. The old data address remains at +0, so use the count to distinguish an empty list.
+
+The main game-data pack is file 32 in archive 000. GameData_LoadEntry32 (0x247000) unpacks its 22 items into the game-data block pointed to by 0xBC4D48; table-format items go through a separate reader (0x2703D0) first.
 
 ## File system threads and caches
 
