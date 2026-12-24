@@ -1,8 +1,8 @@
 # WO3U decode reference
 
-This is a reference to how the Warriors Orochi 3 Ultimate PC engine works, written for modders. It comes from a full read of the game executable: every function the disassembler recognises (about 17,650), plus a sweep of the code it missed. Each page describes one system: what the engine does, the functions and data layouts involved, the file formats it reads, the limits that crash or corrupt the game when content goes past them, and what is still unknown.
+This is a reference to how the Warriors Orochi 3 Ultimate PC engine works, written for modders. It draws on disassembly of the PC executable, archive inspection and runtime observations. Each page describes one system: what the engine does, the functions and data layouts involved, the file formats it reads, the limits that crash or corrupt the game when content goes past them, and what is still unknown.
 
-Everything here was checked in WO3U PC (the Steam release, current build). Where a page uses data from another Koei Tecmo game, such as Samurai Warriors 4, it says so next to the claim.
+The reference build is the Steam PC version captured on 11 December 2026. Check addresses against your own build. A code trace describes what a path does when reached. It does not establish that stock content reaches that path. Where a page uses data from another Koei Tecmo game, such as Samurai Warriors 4, it says so next to the claim.
 
 ## How to read the addresses
 
@@ -35,7 +35,7 @@ Items marked **Unproven** are readings that a full trace has not settled yet. Ea
 | [17-save-data.md](17-save-data.md) | SAVEDATA.BIN layout, serializer, commit and rollback, suspend data, old-format import |
 | [18-game-data-tables.md](18-game-data-tables.md) | The game-data pack, unit table, character and weapon tables, tactics, growth, recipes, bonds |
 | [19-text-and-fonts.md](19-text-and-fonts.md) | XL text tables in the language archive, text readers and their row caps, font glyph lookup |
-| [LIMITS.md](LIMITS.md) | Every hard limit from the pages above in one table, with addresses |
+| [LIMITS.md](LIMITS.md) | Hard limits from the chapters in one table, with addresses |
 
 ## Rules that save the most crashes
 

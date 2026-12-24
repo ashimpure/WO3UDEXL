@@ -1,6 +1,6 @@
 # Sound: KTSL2, KWB2 banks, voices and streams
 
-This file covers sound in Warriors Orochi 3 Ultimate: the KTSL2 sound library, KWB2 wave banks, voice pools, voice lines, music and other streams (Ogg, KOVS, RIFF, KTAC), the codecs, the mixer, submixes and reverb, and the format rules for replacement or new audio. Checked in WO3U PC (Steam, current build).
+This file covers sound in Warriors Orochi 3 Ultimate: the KTSL2 sound library, KWB2 wave banks, voice pools, voice lines, music and other streams (Ogg, KOVS, RIFF, KTAC), the codecs, the mixer, submixes and reverb, and the format rules for replacement or new audio. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
 Addresses are RVAs (offsets from the start of the loaded exe). Function names are descriptive labels given during the decode; the exe carries no symbols for them.
 
@@ -162,7 +162,7 @@ Format code 0x1000 is MS-ADPCM. SndAdpcm_DecodeBlock 0x72BC60, SndAdpcm_DecodeNi
 |------|-----|
 | at most 2 channels | the per-channel decode state is sized for 2; 3 to 8 channels overwrite the stack cookie |
 | 2 to 512 samples per block | SndVoice_Render 0x6E7A30 does not bound wSamplesPerBlock; one block overflows the heap scratch, and with 2 or more tracks the 512-sample stack buffer in 0x72C180; 1 sample per block makes the nibble loop run about 2^31 times |
-| at most 15 coefficients | the voice parameter block (SndVoice_SetParams 0x6E9CC0, test at 0x6EA5EB) refuses 16 or more; 16, which the RIFF parser allows, gives a silent voice |
+| at most 15 coefficients | the voice parameter block (SndSrc_Configure 0x6E9CC0, test at 0x6EA5EB) refuses 16 or more; 16, which the RIFF parser allows, gives a silent voice |
 | predictor byte below 7 | in-memory voices use the built-in 7-coefficient table, indexed unchecked (wrong audio only) |
 
 The RIFF stream parser SndHdr_ParseB 0x709780 refuses more than 16 coefficients (0x709A31) and writes its fields only on success. Only the RIFF MS-ADPCM stream class (vtable 0xA404A8) returns coefficients from its getter (0x7095B0, and only in state 2, which follows a successful ParseB); the PCM, Ogg and KTAC classes return 0. So the three 16-entry copies (SndSrc_StateStep 0x6CF8F0, SndMix_UpdateVoiceParams 0x6D1A10, SndStream_ThreadLoop 0x6D4FE0) cannot overflow.

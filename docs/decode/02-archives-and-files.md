@@ -1,6 +1,6 @@
 # Archives and file loading
 
-This file covers how WO3U stores its data files (the LINKFILE / LINKIDX archive pairs), how the engine finds a file by id, the compressed entry format, the threads and caches behind file reads, the known id ranges, and the loaders that trust the sizes and counts inside a file. Checked in WO3U PC (Steam, current build).
+This file covers how WO3U stores its data files (the LINKFILE / LINKIDX archive pairs), how the engine finds a file by id, the compressed entry format, the threads and caches behind file reads, the known id ranges, and the loaders that trust the sizes and counts inside a file. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
 Addresses are RVAs (offsets from the start of the loaded exe). They were read from a memory image of the running game, because the code section is encrypted on disk (03-copy-protection.md).
 

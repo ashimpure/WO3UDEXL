@@ -1,6 +1,6 @@
 # Cloth and soft-body physics: NUNO1-5, NUNV, NUNS
 
-This file covers the cloth chunks inside a G1M model (NUNO1 to NUNO5, NUNV, NUNS, plus HAIR and SOFT), what the engine builds from each one, how the solvers step, and the limits that hang or crash them. Checked in WO3U PC (Steam, current build). Addresses are RVAs (offsets from the start of the loaded exe), read from the unpacked image.
+This file covers the cloth chunks inside a G1M model (NUNO1 to NUNO5, NUNV, NUNS, plus HAIR and SOFT), what the engine builds from each one, how the solvers step, and the limits that hang or crash them. Reference version: WO3U PC (Steam, 11 December 2026 capture). Addresses are RVAs (offsets from the start of the loaded exe), read from the unpacked image.
 
 For what to do when porting a costume with cloth (cloth shader names, keeping Samurai Warriors 4 cloth as it is), see [CHARACTER_PORTING.md](../../CHARACTER_PORTING.md). The G1M loader and the parse arena that every chunk below writes into are in [07-models-g1m.md](07-models-g1m.md).
 
@@ -83,7 +83,7 @@ The NUNV creator copies the record's bytes +0x14 to +0x73 into the sim's paramet
 | +0x62 (byte) | constraint iterations |
 | +0x64 | inherited frame motion: when 0 < f <= 1 the frame's velocity is scaled by (1 - f) |
 
-When either limit strength is above 0, ClothAngle_Limit (0x59CA10) projects each bone direction into the root frame (sim +0x240..+0x268) and clamps two atan2 angles, as NUNS does, so Samurai Warriors 4 angle limits carry over directly. The rest of the block (sim +0x280..+0x288, +0x2B4, +0x2C4..+0x2C8, +0x2D4..+0x2DC) has no NUNV reader; whether it is unused is not proven.
+When either limit strength is above 0, the solver projects each bone direction into the root frame (sim +0x240..+0x268). It passes each of the two atan2 angles to ClothAngle_Limit (0x58CA10), the same helper used by NUNS. The rest of the block (sim +0x280..+0x288, +0x2B4, +0x2C4..+0x2C8, +0x2D4..+0x2DC) has no NUNV reader; whether it is unused is not proven.
 
 ### NUNS (sheet cloth with angle limits)
 
@@ -91,7 +91,7 @@ Groups are zero-filled, then get a 0xC0-byte header. Arrays: [3] x 0x10 from the
 
 In memory (reader 0x4FA970, every read length-checked) a group is 0x100 bytes with the 0xC0-byte header at +8. Its counts are N (+0xC), R (+0x10), A (+0x14), B (+0x18), C (+0x1C), D in bytes (+0x20) and E (+0x24). The arrays are N x 0x10 from the tail (+0xC8), N x 0x20 (+0xD0), N x 4 (+0xD8), A x 4 (+0xE0), B x 0x30 (+0xE8), C x 0x10 (+0xF0), D raw bytes from the tail (+0xF8) and E x 8 ranges (+0x100). When E is 0 the reader stores one default range {0, R - 1} (0x4FAC67).
 
-Parameters (creator 0x598270; the sim sits at the header record + 0x230): +0x30 gravity scale (x -980), +0x34 / +0x38 drag across and along the sheet (x 30, sim +0x184 / +0x188), +0x40 / +0x44 / +0x48 stiffness k1 / k2 / k3, +0x4C..+0x54 angle limit 1 and +0x58..+0x60 angle limit 2 (lower, upper, strength; 0x596CD0, then ClothAngle_Limit 0x59CA10), +0x64 collision thickness, +0x68 substeps, +0x6C / +0x70 warm-up, +0x74 wind strength (clamped 0..1), +0x78 turbulence (x 0.01), +0x7C constraint mode, +0x7E iterations and +0x80 inherited frame motion. The solver is the NUNV scheme with the block at a different offset.
+Parameters (creator 0x598270; the sim sits at the header record + 0x230): +0x30 gravity scale (x -980), +0x34 / +0x38 drag across and along the sheet (x 30, sim +0x184 / +0x188), +0x40 / +0x44 / +0x48 stiffness k1 / k2 / k3, +0x4C..+0x54 angle limit 1 and +0x58..+0x60 angle limit 2 (lower, upper, strength; 0x596CD0, then ClothAngle_Limit 0x58CA10), +0x64 collision thickness, +0x68 substeps, +0x6C / +0x70 warm-up, +0x74 wind strength (clamped 0..1), +0x78 turbulence (x 0.01), +0x7C constraint mode, +0x7E iterations and +0x80 inherited frame motion. The solver is the NUNV scheme with the block at a different offset.
 
 ### NUNO2 (bone chain)
 

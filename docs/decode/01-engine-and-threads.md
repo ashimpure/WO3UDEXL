@@ -1,6 +1,6 @@
 # Engine, boot order, threads and memory
 
-This file covers the layout of the WO3U executable, what runs from process start to the first menu, the main loop and its frame timing, the threads the engine starts, its heaps and fixed arenas, and the C runtime behaviour that decides how the game dies. Checked in WO3U PC (Steam, current build, app id 1879330).
+This file covers the layout of the WO3U executable, what runs from process start to the first menu, the main loop and its frame timing, the threads the engine starts, its heaps and fixed arenas, and the C runtime behaviour that decides how the game dies. Reference version: WO3U PC (Steam, 11 December 2026 capture, app id 1879330).
 
 Every address here is an RVA (offset from the start of the loaded exe). Add the module base the game was loaded at; with the usual image base that is 0x140000000 + RVA, but ASLR (Windows loading the exe at a random base) moves it. On disk the code section is encrypted by SteamStub (see 03-copy-protection.md), so all of this was read from a memory image of the running game, taken after the stub had decrypted the code. The `.data` section of such an image holds live values from the moment it was taken, never the file's initial values.
 

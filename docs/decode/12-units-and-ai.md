@@ -1,6 +1,6 @@
 # Units and AI
 
-This file covers how the battle engine stores units: actor slots and pools, unit types and character sections (officer ids), squads and Gauntlet tactics, the two AI systems and their orders, the AI's spatial grids, spawning, mounts, and the per-unit status and visual pools. Checked in WO3U PC (Steam, current build). Every address is an RVA (offset from the start of the loaded exe, base 0x140000000-style), read from the unpacked image.
+This file covers how the battle engine stores units: actor slots and pools, unit types and character sections (officer ids), squads and Gauntlet tactics, the two AI systems and their orders, the AI's spatial grids, spawning, mounts, and the per-unit status and visual pools. Reference version: WO3U PC (Steam, 11 December 2026 capture). Every address is an RVA (offset from the start of the loaded exe, base 0x140000000-style), read from the unpacked image.
 
 Globals are named here by what they hold, with their RVA:
 

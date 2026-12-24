@@ -1,6 +1,6 @@
 # Stages and collision
 
-This file covers stage (map) files and how the engine loads them, the map header with its regions and area grid, collision (the stage collision grid, the physics shapes, BVH meshes and queries), terrain and the height map, grass, sky and environment, area hazards, the minimap, and object and gimmick placement. Checked in WO3U PC (Steam, current build). Every address is an RVA (offset from the start of the loaded exe), read from the unpacked image. "m" is the map id; archive ids are LINKIDX ids. Global names (battle data, game data, AI manager) are the same as in file 12.
+This file covers stage (map) files and how the engine loads them, the map header with its regions and area grid, collision (the stage collision grid, the physics shapes, BVH meshes and queries), terrain and the height map, grass, sky and environment, area hazards, the minimap, and object and gimmick placement. Reference version: WO3U PC (Steam, 11 December 2026 capture). Every address is an RVA (offset from the start of the loaded exe), read from the unpacked image. "m" is the map id; archive ids are LINKIDX ids. Global names (battle data, game data, AI manager) are the same as in file 12.
 
 | Global | RVA | What it is |
 |---|---|---|

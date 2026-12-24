@@ -1,6 +1,6 @@
 # Engine limits
 
-Every hard limit documented in the system pages, in one table. Addresses are RVAs (offsets from the start of the loaded exe). All values were checked in WO3U PC (Steam, current build). The system page for each row explains the limit in context.
+This table collects hard limits from the system pages. Addresses are RVAs (offsets from the start of the loaded exe). Reference version: WO3U PC (Steam, 11 December 2026 capture). The system page for each row explains the limit in context.
 
 | System | Limit | Value | Address (RVA) | What breaks past it |
 |---|---|---|---|---|
@@ -216,6 +216,7 @@ Every hard limit documented in the system pages, in one table. Addresses are RVA
 | units | battle speech queue | 2 entries of 0x23C (text 0x220 bytes) | [0xBC2CB0] +0x121C8; producer 0x1863F0; consumer 0x19DF60 | a new line is refused while the current entry is busy |
 | units | speech voice set | unit row +8 in 0..0x91, 0xA7..0xB3 or 0xB4..0xC4 | line lookup 0x2E74B0 (0x2E7533..0x2E754E) | line -1: speech box with face and name, no text, no voice |
 | units | speech line id | 0x84C9 or below | voice 0x19DFE9; text 0x26BDB0 | no voice; text is the empty string at 0xAC03B8 |
+| units | action 280 placement and unit | placement 0..119, unit 0..2205 | 0x188D00, 0x188D18 | no placement bounds check, invalid unit fails before either store |
 | units | speaker type in action 50007 | 0x89D or below | TrigA50007_UnitDialogue 0x18C3F0 (0x18C49A) | reads address 4 |
 | units | 1000-KO comment ally search | officer slots 0..99, 2000.0 units | 0x19AE00 (loop 0x19B020, float 0xAE0774) | slots 100..143 are never considered |
 | units | KO count per character | 999,999 | team member +0x118; 0x23EEE0 (0x23EF6C..0x23EF91) | capped |

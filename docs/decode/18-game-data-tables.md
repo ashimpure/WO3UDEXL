@@ -1,6 +1,6 @@
 # Game data tables
 
-This file covers the main data tables the engine loads at boot: the game-data pack (archive file 32, 22 items) with the unit table, character master table and weapon table, plus the Gauntlet tactic tables, growth and EXP tables, alchemy recipes (file 14119), bonds, the camp tables and the move-list text. Checked in WO3U PC (Steam, current build).
+This file covers the main data tables the engine loads at boot: the game-data pack (archive file 32, 22 items) with the unit table, character master table and weapon table, plus the Gauntlet tactic tables, growth and EXP tables, alchemy recipes (file 14119), bonds, the camp tables and the move-list text. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
 Addresses are RVAs (offsets from the start of the loaded exe); they match a dumped image only, since SteamStub encrypts the code section on disk. GD is the game-data block (pointer at RVA 0xBC4D48). A "section" is a playable character's row number: 0-144 stock, with 150-row tables whose rows 145-149 are blank templates.
 

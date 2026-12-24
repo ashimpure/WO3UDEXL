@@ -1,6 +1,6 @@
 # Copy protection (SteamStub)
 
-This file describes the SteamStub copy protection on the WO3U exe: where it sits, what it does before any game code runs, why the code section on disk is encrypted, and what makes it kill the process. It is here so modders know which bytes never to touch and when their own patches may run. It gives no way around the protection. Checked in WO3U PC (Steam, current build, app id 1879330).
+This file describes the SteamStub copy protection on the WO3U exe: where it sits, what it does before any game code runs, why the code section on disk is encrypted, and what makes it kill the process. It is here so modders know which bytes never to touch and when their own patches may run. It gives no way around the protection. Reference version: WO3U PC (Steam, 11 December 2026 capture, app id 1879330).
 
 Addresses are RVAs (offsets from the start of the loaded exe).
 

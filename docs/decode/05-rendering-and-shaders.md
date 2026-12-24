@@ -1,6 +1,6 @@
 # Rendering and shaders
 
-This file covers the Direct3D 11 device, the render command buffer, draw lists and culling, the shader registry and shader binding, character shader inputs, post effects, shadows, sky and grass, the movie player's own Direct3D 9Ex device, and how the game handles resolution and aspect ratio. Checked in WO3U PC (Steam, current build).
+This file covers the Direct3D 11 device, the render command buffer, draw lists and culling, the shader registry and shader binding, character shader inputs, post effects, shadows, sky and grass, the movie player's own Direct3D 9Ex device, and how the game handles resolution and aspect ratio. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
 Addresses are RVAs (offsets from the start of the loaded exe). Read them in an unpacked image: SteamStub encrypts `.text` on disk. Offsets written as `dev+0x...` are fields of the render device object, a singleton at RVA 0xBBF7B8.
 

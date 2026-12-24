@@ -1,6 +1,6 @@
 # Battle and hits
 
-This file covers what happens when units fight: melee hit detection, damage, bullets (projectiles), hit reactions, grabs and paired attacks, musou costs, kill rewards and EXP, item and weapon drops, and the battle camera. Checked in WO3U PC (Steam, current build). Every address is an RVA (offset from the start of the loaded exe), read from the unpacked image. Global names (world, battle data, game data, team block, AI manager) are the same as in file 12.
+This file covers what happens when units fight: melee hit detection, damage, bullets (projectiles), hit reactions, grabs and paired attacks, musou costs, kill rewards and EXP, item and weapon drops, and the battle camera. Reference version: WO3U PC (Steam, 11 December 2026 capture). Every address is an RVA (offset from the start of the loaded exe), read from the unpacked image. Global names (world, battle data, game data, team block, AI manager) are the same as in file 12.
 
 ## How it works
 

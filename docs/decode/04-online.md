@@ -1,6 +1,6 @@
 # Online layers
 
-This file describes the online code in WO3U: the Steam glue, Koei Tecmo's online library (ktol) with its Steam back end, the TUS storage built on Steam leaderboards and user-generated content (UGC), the leaderboards themselves, and the peer-to-peer packet code. Checked in WO3U PC (Steam, current build).
+This file describes the online code in WO3U: the Steam glue, Koei Tecmo's online library (ktol) with its Steam back end, the TUS storage built on Steam leaderboards and user-generated content (UGC), the leaderboards themselves, and the peer-to-peer packet code. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
 Everything here was decoded by reading code only. None of it was run. Do not exercise these paths with modified data. An online feature uploads what is in your save and game data to other players and to Steam, and the packet code trusts what other players send. A modded game should stay offline, or block the online menus while modded content is present.
 

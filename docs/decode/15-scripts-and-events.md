@@ -1,6 +1,6 @@
 # Scripts, events and story flow
 
-This file covers the battle trigger scripts (conditions and actions), the short in-battle camera scenes, the scenario pack that holds them, the full event scenes and movies, and the story-mode state machine. Checked in WO3U PC (Steam, current build).
+This file covers the battle trigger scripts (conditions and actions), the short in-battle camera scenes, the scenario pack that holds them, the full event scenes and movies, and the story-mode state machine. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
 Addresses are RVAs (offsets from the start of the loaded exe). The exe's code section is encrypted on disk by SteamStub, so the addresses only line up with a dumped (decrypted) image. Short names used below:
 
@@ -15,7 +15,7 @@ Units: Positions are game units (a stage is 0..128000 on x and z), times are fra
 
 ## Scenario packs
 
-A story battle `s` loads its script and data from archive file **5101 + s** (0x13ED + s) and its text from **5502 + s** (0x157E + s, one per language). `Battle_SetupScenarioMap` (0x223080) does the load. Scenarios 351-357 are first remapped through a table at 0xAC3648 to 302, 311, 312, 313, 314, 315 and 321. Accepted ids are below 0x4A, 0x50-0x5B, 100-153, 300-357 except 328 (0x148), and 380-399. Scenarios 400-409 use files 0x8BA6 / 0x8BB0 + s; other DLC ids use 0x7C3D / 0x7D05 + s. Both DLC blocks are checked against a size cap of 0x17F0. Gauntlet (mode 4) loads 0x365E + s for scenarios 380-399 and replaces the trigger list through 0x238A20.
+A story battle `s` loads its script and data from archive file **5101 + s** (0x13ED + s) and its text from **5502 + s** (0x157E + s, one per language). `Battle_SetupScenarioMap` (0x223080) does the load. Scenarios 351-357 are first remapped through a table at 0xAC3648 to 302, 311, 312, 313, 314, 315 and 321. Accepted ids are below 0x4A, 0x50-0x5B, 100-153, 300-357 except 328 (0x148), and 380-399. Scenarios 400-409 use files 0x8BA6 / 0x8BB0 + s; other DLC ids use 0x7C3D / 0x7D05 + s. For both DLC blocks, 0x273F90 returns a content registry row or -1. The comparisons at 0x223154 and 0x22317D check the row index (0..0x17F0). The lookup requires bits 30 and 31 of the row flags at +0x20 to be set. Gauntlet (mode 4) loads 0x365E + s for scenarios 380-399 and replaces the trigger list through 0x238A20.
 
 The pack starts with u32 7, then 7 pairs of (u32 offset, u32 length). The text file is a pack of 5 string tables.
 
@@ -33,7 +33,7 @@ All 188 stock story packs have the same sizes for sections 0-4.
 
 ### Sections 0 and 1: sides and officer placements
 
-`Scn_LoadLayout` 0x237E40 copies section 0 (3 side entries of 0x20 bytes) to BD+0x98510 and the 120 placements of 0x84 bytes to BD+0x98570 + n x 0x8C (0x237EE0..0x23805B). `Battle_SetupScenarioMap` reads them back at 0x223B2E..0x223B69.
+`Scn_LoadLayout` 0x237E40 copies section 0 (3 side entries of 0x20 bytes) to BD+0x98510 and the 120 placements of 0x84 bytes to BD+0x98570 + n x 0x8C (0x237EE0..0x23807D). `Battle_SetupScenarioMap` reads them back at 0x223B2E..0x223B69.
 
 | Battle offset | File offset | Field |
 |---|---|---|
@@ -46,9 +46,15 @@ All 188 stock story packs have the same sizes for sections 0-4.
 | +0x1C | same | set drop item |
 | +0x20 / +0x24 | same | x, z divided by 100 |
 | +0x28 | same | facing in 45-degree steps |
-| +0x2C | same | alternate unit, used when the officer's character is in a player's team |
-| +0x30 | +0x80 | |
+| +0x2C | same | alternate unit for an eligible allied placement (see below) |
+| +0x30 | +0x80 | final dword of the file record, copied at 0x237FDA..0x237FDD |
 | +0x34..+0x83 | +0x30..+0x7F | 10 {unit, class} pairs, -1 ends the list; pair 0 is the officer |
+| +0x84 | +0x30 | original officer unit ID, copied again at 0x23805E..0x238068 |
+| +0x88 | none | initialised to 2 at 0x23806B |
+
+For example, scenario 31 placement 10 has unit 82 (Ina) at file +0x30 and alternate 899 at +0x2C. After loading, read battle +0x34 for the current unit and +0x84 for the original. Using the file stride on the battle array puts the reader eight bytes further behind with each record.
+
+The alternate pass in 0x238CB0 runs for battle progress modes 0 and 1. For an active army 0 placement with a stock playable unit (0..149), it tests party membership at 0x238DA4. A result of 0 or 1 allows substitution. An alternate of -1 leaves the placement alone. A positive alternate above 0x89D is capped at 0x89D (2205). The stores at 0x238DEA and 0x238DED replace the name and current unit, leaving the original ID intact.
 
 A side entry holds +0 the army id, then +4 / +8 / +0xC = hostile to army 0 / 1 / 2. 0x221C10 turns those into the army record's hostility bits at +0xC (0x221D6A..0x221DCA). Army records start at 0xBCAA60, 0x138 bytes each: +4 is the colour index (0 for the player's army, written near 0x21DEB0 from team +0x5AC; 1 and 2 for the others) and +0xC the hostility bits.
 
@@ -221,6 +227,8 @@ Some "flag only" actions have known readers. Actions 1040 (TM+0x12773) and 1490 
 Action 220 runs in 0x189D20. Its record holds +4 slot, +8 order kind, +0xC parameter, +0x10 / +0x14 a target-slot flag and the slot (0x78 = the player, resolved to team +0x5B0), +0x18 / +0x1C region, and +0x20 / +0x24 / +0x28 grid x, z. Kinds 0..8 go to order bank n + 0x14, and 0xF0990 applies them as AI +0x78 = kind and +0x6C = target slot (the kinds are listed under Orders in [12-units-and-ai.md](12-units-and-ai.md)). Kind 9 goes to a second bank n + 0x78 as a tactic, with parameter 3, 5, 7, 13, 15, 18 or 19; its consumer is not traced. In scenario 338, trigger 2 gives slots 2, 3 and 4 `220 kind 9 param 7 target slot 0`, and in play those three officers stay next to the player, so parameter 7 probably means guard or follow.
 
 Action 250 is 12 bytes: 0x18A810 reads the slot at +4 and the new army at +8. Scenarios use it to bring officers into the player's army; scenario 151 moves five rescued officers into army 0 this way.
+
+Action 280 handles unit IDs differently from the alternate pass. Its stock lookup at 0x188D18..0x188D3F requires a unit ID in 0..2205. It reads the signed name code from GD+0x19DC4 + 0x30 × unit and stores -1 for a name outside 0..1899. An out-of-range unit ID fails before the placement writes.
 
 Action 280 (0x188D00) writes only placement record n: +0 at 0x188D4F and +0x34 at 0x188D5A, with no bound on n. Its only caller is case 0x118 of `Trig_MakeAction` 0x1915F0. It does not touch the officer slot, unit records or roster, so a recast reaches the field only when the officer is deployed again through 0x1B8A20 -> 0x1D9600, which rewrites unit record +0x30 from placement +0x34.
 

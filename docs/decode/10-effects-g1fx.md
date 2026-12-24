@@ -1,6 +1,6 @@
 # Effects: G1FX packs, emitters and the effect manager
 
-This file covers visual effects in Warriors Orochi 3 Ultimate: effect packs and ids, the G1FX file, emitters, particle operators, curves, loop modes, emission shapes, force fields, trails, mesh effects (G1EM / ME1G), the effect manager and its pools, and the limits a converter must respect. Checked in WO3U PC (Steam, current build) unless a line says otherwise.
+This file covers visual effects in Warriors Orochi 3 Ultimate: effect packs and ids, the G1FX file, emitters, particle operators, curves, loop modes, emission shapes, force fields, trails, mesh effects (G1EM / ME1G), the effect manager and its pools, and the limits a converter must respect. Reference version: WO3U PC (Steam, 11 December 2026 capture) unless a line says otherwise.
 
 Addresses are RVAs (offsets from the start of the loaded exe). Function and table names are descriptive labels given during the decode; the exe carries no symbols for them. "Self-relative offset" means a field whose value is added to the field's own address to reach the target.
 

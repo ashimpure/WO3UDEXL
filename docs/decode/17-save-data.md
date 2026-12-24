@@ -1,6 +1,6 @@
 # Save data
 
-This file covers SAVEDATA.BIN and its companion files: where they live, the byte layout, the serializer and its stream modes, the working / committed copy pair with commit and rollback, the suspend snapshot, the importers for older saves, and which saved data is keyed by character section, by Gauntlet tactic or by weapon row. Checked in WO3U PC (Steam, current build). The layout was confirmed by running the stock serializer in load mode over a real 2,169,290-byte save: the cursor ended exactly at the file size.
+This file covers SAVEDATA.BIN and its companion files: where they live, the byte layout, the serializer and its stream modes, the working / committed copy pair with commit and rollback, the suspend snapshot, the importers for older saves, and which saved data is keyed by character section, by Gauntlet tactic or by weapon row. Reference version: WO3U PC (Steam, 11 December 2026 capture). The layout was confirmed by running the stock serializer in load mode over a real 2,169,290-byte save: the cursor ended exactly at the file size.
 
 Addresses are RVAs (offsets from the start of the loaded exe); they match a dumped image only, since SteamStub encrypts the code section on disk. GD is the game-data block (pointer at RVA 0xBC4D48). A "section" is a playable character's row number.
 
@@ -166,6 +166,8 @@ Game data keeps two copies of the save state: a working copy that play changes, 
 Save_Serialize reads and writes only the committed copies (the progress block at GD+0x42760, the Gauntlet block at GD+0x370626 and so on). A load reads the file into the committed copies and then rolls back, so the working copy starts equal to the file.
 
 Inside each 0x40-byte weapon store entry, +0x00..+0x1F is the working half and +0x20..+0x3F the committed half. Commit and rollback copy an entry with 0x26C830, which moves bytes +0x08..+0x1F of one half to +0x08..+0x1F of the other (working +0x08 to committed +0x28 on commit), 16 entries per officer. The first 8 bytes of each half are never copied. After a load, committed +0x20..+0x27 hold whatever the file held there (a pointer value left by the game run that wrote the file); no reader of those 8 bytes was found. Character blocks are copied per section by 0x25B040 (commit) and 0x25B0E0 (rollback).
+
+**When a colour edit persists.** The Gallery path checks for scene 5 at 0x36860C and calls 0x25B040 at 0x368630. That routine copies the working data at character record +0xB0 to the committed area at +0x370. The record starts at GD+0x51740 + section × 0x628. Outside the Gallery, Change Costume leaves the edit in working data until a commit. A pause-menu save captures working data for 145 stock records (0x2E45A9 → 0x26A390). Resume restores that data to the working area at 0x425760..0x425802. Seeing a colour after Resume therefore does not prove that it was committed.
 
 `Progress_Commit` (0x248C60) copies working to committed and writes the version word. It runs after every accepted battle result (story, free, Gauntlet), in the Duel and Musou Battlefields menus, after a failed load, and when a new mode starts over a suspend save. `Progress_Rollback` (0x248D70) copies committed back to working. It runs when a mode starts fresh, at the title and on quit to title.
 

@@ -1,6 +1,6 @@
 # Textures and the G1T format
 
-This file covers the G1T texture container as the engine reads it (header, per-texture records, formats, mips, size limits), how the loader turns it into Direct3D 11 textures, and how textures are bound to shaders. Checked in WO3U PC (Steam, current build).
+This file covers the G1T texture container as the engine reads it (header, per-texture records, formats, mips, size limits), how the loader turns it into Direct3D 11 textures, and how textures are bound to shaders. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
 Addresses are RVAs (offsets from the start of the loaded exe). Read them in an unpacked image: SteamStub encrypts `.text` on disk. `dev` is the render device singleton at RVA 0xBBF7B8.
 

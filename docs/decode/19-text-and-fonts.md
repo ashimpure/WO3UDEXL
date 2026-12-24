@@ -1,6 +1,6 @@
 # Text tables and fonts
 
-This file covers where the game's text comes from: the XL text tables in the language archive, the readers that fetch rows from them, the row caps (all of which sit in the callers, not in the tables), and how the font maps a character code to a glyph. Checked in WO3U PC (Steam, current build).
+This file covers where the game's text comes from: the XL text tables in the language archive, the readers that fetch rows from them, the row caps (all of which sit in the callers, not in the tables), and how the font maps a character code to a glyph. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
 Addresses are RVAs (offsets from the start of the loaded exe); they match a dumped image only, since SteamStub encrypts the code section on disk.
 
