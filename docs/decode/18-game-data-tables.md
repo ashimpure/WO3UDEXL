@@ -171,7 +171,7 @@ Not a pack item. Each of 145 officers has a 0x6C0-byte store at GD+0x1DAD90 + of
 ## Gauntlet tactics (file 14283)
 
 `GauntletTactics_Load` (0x2643A0) loads archive file 14283 and memcpys its two parts using the file's own sizes, with no cap:
-- part 0 to GD+0x35B700: 256 tactic records of 0xA6. Row index = tactic id = s16 +0. Rows 0-79 are used; 80-255 are placeholders. Names are text 0x37C1 + id.
+- part 0 to GD+0x35B700: 256 tactic records of 0xA6. Row index = tactic id = s16 +0. Rows 0..79 have kind 0, 1 or 2 at +0x98 (30, 30 and 20 rows respectively). Rows 80..255 have kind −1. Names are text 0x37C1 + id.
 - part 1 to GD+0x365D00: 128 per-slot ability records of 0x22, s16 +0 = row id. A tactic points to one through +0x86 (getters 0x2ACF0, 0x90E50). Each row holds an s16 scale at +4 and up to three (kind, value, value) effects of 8 bytes from +6, plus an s16 at +0x1E; the effects apply to units in Gauntlet only (details in 12-units-and-ai.md).
 
 | Tactic record offset | Meaning |
@@ -183,9 +183,15 @@ Not a pack item. Each of 145 officers has a 0x6C0-byte store at GD+0x1DAD90 + of
 | +0x98 | s16 kind 0-2 (-1 unused); picks one of 3 functions in 0x182E50 |
 | +0x9A | 3 x (kind, value) s16 bonus pairs |
 
-The tactic level is 0-9 from tactic EXP (256 x u16 in the Gauntlet save block, 0x265420). `CharBonus_Value` (0x265480) returns (value - 1) x (level + 1) / 10 for a bonus kind. Ids 0xFD-0xFF are user tactics. A Gauntlet unit group's first word is always a tactic id.
+The level getter at 0x265420 reads one of 256 u16 EXP values from its argument +0xEC + 2 × tactic id. It selects the highest reached threshold at 0xA633A8. Isolated tests checked 20 EXP inputs per id, including both sides of every level increase.
 
-An enlarged file 14283 overflows part 0 into part 1 and then the memory after GD+0x35B700 + 0xB700. The 176 placeholder rows are free for new tactics without growing the file.
+| Level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Minimum EXP | 0 | 1,100 | 3,300 | 7,700 | 14,300 | 22,000 | 30,800 | 40,700 | 51,700 | 63,800 |
+
+`CharBonus_Value` (0x265480) searches three bonus pairs from +0x9A. It returns −1 for an absent kind. For the first matching stock pair it returns `floor((value − 1) × (level + 1) / 10)`. Tests covered 922 lookups at levels 0 and 9. Ids 0xFD-0xFF are user tactics. A Gauntlet unit group's first word is always a tactic id.
+
+An enlarged file 14283 overflows part 0 into part 1 and then the memory after GD+0x35B700 + 0xB700. A kind of −1 does not prove a row is free to reuse. All 176 such rows have five −1 ability indices, but their other fields vary. Rows 80..99 still contain bonus pairs (0, 20) and (1, 20). The getter returned 1 at level 0 and 19 at level 9 for both kinds. This tests the lookup only. It does not establish whether a stock menu offers those rows.
 
 ### Other Gauntlet tables
 
@@ -194,8 +200,8 @@ An enlarged file 14283 overflows part 0 into part 1 and then the memory after GD
 | File | Rows x size | GD offset | Role |
 |---|---|---|---|
 | 14284 | 160 x 0x14 | +0x366E00 | stage rows (+6 / +8 pick the start area level) |
-| 14291 | 200 x 0x0E | +0x367A80 | pool records; the first 100 fill 96 cell lists |
-| 14285 | 100 x 0x22 | +0x368570 | Gauntlet quests (side objectives, not the missions): +0 index, +2 type (1 KO N of a unit type, 2, 3 capture points), +4 target, +6 target count; all 100 rows in use in stock. Active quests sit in a 5-slot table from GD+0x3705AE (4 bytes each: s16 quest id, u16 progress), with a 100-byte per-quest state array at GD+0x3705C2 (0xFF locked, 0 available). The call at 0x42FBA0 reaches 0x256500. It clears EBP at 0x256520 and writes BPL to indexed state bytes at 0x256695, 0x256792, 0x256802 and 0x2568FD on conditional paths. Progress also counts in team block +0x1950. Readers: Mission_CheckKillTarget 0x23FF26 (+2 == 1, +4 target), Mission_CheckType2 0x2400A6, ScnPoint_Capture 0x1AC1B1, 0x256728 (item-unlock requirement words), QuestEntry_Build 0x432D48, QuestInfoWin_Layout 0x3552E3 and CUnlimitedQuestInfoWindow vf11 0x43064E |
+| 14291 | 200 x 0x0E | +0x367A80 | pool records with consecutive first words 2006..2205. The first 100 fill 96 cell lists |
+| 14285 | 100 x 0x22 | +0x368570 | Gauntlet quests (side objectives, not the missions): +0 index, +2 type (1 KO N of a unit type, 2, 3 capture points), +4 target, +6 target count; stock has 80 type-1 and 20 type-2 records, with ids 0..99. No stock row uses type 3. Active quests sit in a 5-slot table from GD+0x3705AE (4 bytes each: s16 quest id, u16 progress), with a 100-byte per-quest state array at GD+0x3705C2 (0xFF locked, 0 available). The call at 0x42FBA0 reaches 0x256500. It clears EBP at 0x256520 and writes BPL to indexed state bytes at 0x256695, 0x256792, 0x256802 and 0x2568FD on conditional paths. Progress also counts in team block +0x1950. Readers: Mission_CheckKillTarget 0x23FF26 (+2 == 1, +4 target), Mission_CheckType2 0x2400A6, ScnPoint_Capture 0x1AC1B1, 0x256728 (item-unlock requirement words), QuestEntry_Build 0x432D48, QuestInfoWin_Layout 0x3552E3 and CUnlimitedQuestInfoWindow vf11 0x43064E |
 
 For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO of the unit type at +4 when the row type is 1, `ScnPoint_Capture` 0x1AC140 raises it on a point capture for type 3, and the battle-end check 0x42FB90 handles type 2 by sub-kind (row +4): 0 team counter +0x1950 (raised by 0x240080 from 0x1DDA30), 1 playable officers defeated (0x23EE20), 2 generic officers defeated (0x23EE80), 3 troop KOs, 4 troop KOs / 100; progress at or above row +6 sets state 2. For sub-kind 0, a KO whose killer record (world +0x97160 + slot x 0x1C) has byte +0x19 bit 6 set is credited through 0x2433D0 to member slot (active +0x5A0 + 1 + k) mod 3 or 5 (0x23F400), so value 2 credits member slot 2 while another member is controlled. Bit 6 means "deployed team partner": its only setter is officer spawn 0x1D1290 (0x1D182D), for a spawned officer found in a team's off-field roster list +0x1614 (partners are deployed by Team_DeployToggle 0x79AB0), so sub-kind 0 counts KOs scored by deployed partners. Live, 0x1D182D and 0x240080 did not run after a deploy press, so the deploy path is not yet seen in play.
 
