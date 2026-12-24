@@ -45,7 +45,16 @@ At exit, App_Main calls App_Shutdown (0x2E1D40) at 0x277DB5. It runs 0x2118F0, t
 
 ## Main loop and frame timing
 
-Every menu and mode screen is a CFrame object (0x15630 to 0x16FC8 bytes each). Scene_RunLoop (0x2E0EE0) takes a scene manager and a frame, clears the frame's result field (frame +8), calls the frame's enter method (vtable +0x60) and then runs the frame once per tick until the result changes.
+Scene_RunLoop (0x2E0EE0) takes a scene manager and a frame. Frame size varies by scene. Four examples exceed 0x16FC8 bytes.
+
+| Scene | Allocation size | Allocator call | Scene_RunLoop call |
+|---|---|---|---|
+| Battle | 0x2D538 | 0x36D41A | 0x36D47C |
+| Character select | 0x9CE78 | 0x36C8C4 | 0x36C909 |
+| Battle result | 0x80950 | 0x36C9FA | 0x36CA42 |
+| To camp | 0x212AF0 | 0x416A60 | 0x416AD6 |
+
+If manager +0x21 is already nonzero, the routine writes 5 to frame +8 and returns 5 before registration or entry. Isolated emulation confirmed this for all 255 nonzero byte values. With the flag clear it stores the frame pointer at manager +0x18, clears frame +8 and calls the enter method at 0x2E0F9C (vtable +0x60). It checks the flag again immediately after the call. The tick loop continues while the frame result remains zero.
 
 | Result (frame +8) | Meaning |
 |---|---|
