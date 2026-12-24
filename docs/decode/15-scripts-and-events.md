@@ -371,9 +371,22 @@ The camp tables are XL tables loaded on first use:
 | 14107, 14108 | | companion sheets of the conversation table |
 | 14102 | 145 | one 4-byte entry per character |
 
-`Camp_BuildList` (0x3E3AC0) offers at most 5 entries per visit. A camp event row is tested by up to 4 conditions (character unlocked, stage cleared or not, story bit, event seen or not, bond rank, every pair's bond above a value, stage clear value 4) joined by and / or operators. Its pick chance is 100 %, 85 %, 70 %, 60 % or 50 % by column 1. A bond conversation needs the partner unlocked. The [camp conversation table](18-game-data-tables.md#camp-conversation-rows) also includes two pairs absent from the special relations lists.
+`Camp_BuildList` (0x3E3AC0) offers at most 5 entries per visit. A camp event row is tested by up to 4 conditions (character unlocked, stage cleared or not, story bit, event seen or not, bond rank, every pair's bond above a value, stage clear value 4) joined by and / or operators. The ordinary event picker at 0x3E4EF0..0x3E50DF uses the second i32 (column 1) of file 14103. These are per-candidate roll thresholds, before any later filtering or competition for slots.
 
-At 0x3E4A60, tier 0 requires its own row unseen. Tier 1 requires tier 0 seen, tier 1 unseen and rank 1 or higher. Tier 2 requires both previous rows seen, rank 2 and a zero cooldown byte at GD+0x4177A + row. It can repeat regardless of its own seen bit.
+| Column 1 | Stock rows | Accepted rolls |
+|---|---:|---|
+| 0 | 129 | 0..99 |
+| 1 | 10 | 0..84 |
+| 2 | 17 | 0..69 |
+| 3 | 46 | 0..59 |
+| 4 | 19 | 0..49 |
+| −1 | 1 (row 63) | None |
+
+Isolated tests marked each row eligible in turn and checked all 100 rolls for each of the 222 rows. Row 63 never entered the list through this branch.
+
+A bond conversation needs the partner unlocked. The [camp conversation table](18-game-data-tables.md#camp-conversation-rows) also includes two pairs absent from the special relations lists.
+
+At 0x3E4A60, tier 0 requires its own row unseen. Tier 1 requires tier 0 seen, tier 1 unseen and rank 1 or higher. Tier 2 requires both previous rows seen, rank 2 and a zero cooldown byte at GD+0x4177A + row. It can repeat regardless of its own seen bit. For rows 693..695 and 711..713, 2,304 isolated eligibility tests covered both directions, every combination of the three seen bits, locked and unlocked visitors, cooldowns 0 and 1, and scores 0, 332, 333, 665, 666 and 999.
 
 When 0x3E59D0 adds a conversation to the list, before playback, it sets that row’s cooldown byte to 1 on rolls 40..99 (0x3E5D17..0x3E5D54). Rolls 0..39 skip the write. This applies to all three tiers. Only tier 2 uses the byte for eligibility. In 1,000 isolated list builds for rows 693..695 with initially clear cooldowns, the final byte matched the roll in every case and all 100 roll values occurred.
 
