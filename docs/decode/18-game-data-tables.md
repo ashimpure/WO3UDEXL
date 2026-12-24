@@ -236,7 +236,7 @@ The game takes the upper 16 bits of the updated random state modulo 100 and sele
 | +0x0E | u16 gold (XL type 02), 20,000 in every loaded weapon recipe |
 | +0x10, +0x11 | two u8 fields (XL type 03), both 2 in rows 0..144 |
 
-An offline run of the loader loops at 0x25749B..0x2575EC with stock file 14119 reproduced all 3,078 output bytes. The first 2,610 match sheet 0 rows 0..144 and the remaining 468 match sheet 1 rows 0..25. The eleven trailing rows across the two sheets stay on disk.
+An offline run of the loader loops at 0x25749B..0x2575EC with stock file 14119 reproduced all 3,078 output bytes. The first 2,610 match sheet 0 rows 0..144 and the remaining 468 match sheet 1 rows 0..25. The eleven trailing rows across the two sheets are absent from the decoded recipe table.
 
 Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x90. A weapon row with no recipe row is never listed.
 
@@ -245,10 +245,13 @@ Two alchemy screens look the recipe up from a listed weapon row with no null che
 ## Bonds
 
 - Partner lists: item 8, 145 rows x 9 u16 at GD+0x1450C8 (stride 0x134). The Bonds Info special relations list reads the first 9 of a row.
-- Bond matrix: 145 x 145 u16 at GD+0x36880 (index a x 0x91 + b), committed copy GD+0x45480. Rank 0 up to 332, rank 1 333-665, rank 2 above 665 (`Team_PairBond`, `Bond_Rank` 0x25F5E0). No data seeds it: a new game zeroes the whole working progress block (memset GD+0x33B60, 0xEBF8 bytes) and copies it to the committed copy, so every pair starts at 0. The only writer is `Bond_Add` 0x252BB0 (clamped to 0-999, writes both a,b and b,a), called from battle and camp code (0x3029B0, 0x307AC0, 0x315820, 0x3EFA80, 0x3F01C0).
+- Treat the stock partner lists as directional. Excluding 0xFFFF, the 145 rows contain 627 distinct ordered pairs, including 183 with no reverse entry. For example, row 0 lists 11 and row 11 omits 0.
+- Bond matrix: 145 x 145 u16 at GD+0x36880 (index a x 0x91 + b), committed copy GD+0x45480. Rank 0 up to 332, rank 1 333-665, rank 2 above 665 (`Team_PairBond`, `Bond_Rank` 0x25F5E0). No data seeds it: a new game zeroes the whole working progress block (memset GD+0x33B60, 0xEBF8 bytes) and copies it to the committed copy, so every pair starts at 0. The incremental writer is `Bond_Add` 0x252BB0 (clamped to 0-999, writes both a,b and b,a), called from battle and camp code (0x3029B0, 0x307AC0, 0x315820, 0x3EFA80, 0x3F01C0).
+- Before adding a bond delta, 0x252BB0 calls 0x259D40 for both characters. Outside mode 9 each character needs a nonzero byte at GD+0x51740 + id × 0x628 + 0xCA. In mode 9 the check uses the section ID at character +0x368 (0..149) and its bit in the u16 array at GD+0x3692B8. If either check fails, both scores stay unchanged.
+- Isolated tests covered all 1,000 bond scores and 56 updates for IDs 0 and 144. With the mode getter stubbed to return a mode record for 0 or 9, only the cases with both characters eligible applied the delta, clamped the result to 0..999 and wrote both directions.
 - A 150-byte bond-item table at GD+0x369308 lies inside the Gauntlet block, one byte per section. The Gauntlet result (0x42F98B) adds each section's sworn-ally token count from the battle into it (sections 0..0x90; see 12-units-and-ai.md). Five UI builders read it (Bonds Info grid, below). Two of them index it by the section in a list entry, each behind a stock `<= 0x95` test that substitutes 0xFF, and both only when the gate 0x33C800 returns 1: the favourites grid 0x3F2450 (read 0x3F26CA, test 0x3F26C3, result into cell byte +0xA1F2), whose list holds -1 or the counter 0..0x90, and the Bonds Info partner pages 0x3F2930 (read 0x3F2C1A, test 0x3F2C12, result at +0x98E2), whose list 0x3EEB90 fills in mode 9 from the partner-list row (entries kept when below 0x96) and in mode 10 from the counter 0..0x90. A mod that puts sections past 0x95 into either list must keep the test or give those sections their own value: a byte read at GD+0x369308 + 0x89F lands in the Gauntlet block. **Unproven:** how the cell bytes +0xA1F2 / +0x98E2 are shown on screen; their readers were not traced.
 - Camp tables: 14103 (222 camp events), 14106 (1,221 bond conversations), companions 14104 / 14105 and 14107 / 14108, and 14102 (145 four-byte entries, one per character). See file 15 for how the camp reads them.
-- File 14102 gives each character's camp idle motion. 0x45FB60 loads it into camp event data +0x14E0 (145 x {u16, s8, s8}); 0x462590 plays motion u16 + 700 on a camp actor in state 3 (rows below 0x91; -1 = none). Stock values are 35, 41, 47 and 53; both s8 are 0 or 1.
+- File 14102 gives each character's camp idle motion. 0x45FB60 loads it into camp event data +0x14E0 (145 x {u16, s8, s8}); 0x462590 plays motion u16 + 700 on a camp actor in state 3 (rows below 0x91; -1 = none). Stock motion values are 35 (62 rows), 41 (25), 47 (22) and 53 (36). The trailing bytes are (0,0) in 83 rows, (0,1) in 59 and (1,1) in three.
 
 ### Bonds Info grid
 
