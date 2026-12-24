@@ -45,9 +45,9 @@ Every block is serialized one element at a time through a stream object: +0x10 c
 
 Fixed loop counts set the record counts: 150 character records and 145 x 16 weapons. New characters cannot fit in SAVEDATA.BIN without changing the file layout.
 
-The character loop stops at the first record it rejects (for example a costume value of 25 or more) and leaves every later record zeroed. One bad record therefore wipes the rest of the character data silently.
+The character serializer (0x258CA0) rejects a costume word above 24 at 0x259C5E. On failure, the loop branches at 0x24898D and returns false before processing later records. This path alone does not establish whether the caller clears memory or changes the file on disk.
 
-The Duel block serializer (0x2629C0) checks preset section ids against 0x95; a failing check cuts the save short at that point.
+The Duel serializer (0x2629C0) checks five groups of three preset section ids against the unsigned maximum 0x95 at 0x2630F5. Failure propagates to the outer serializer at 0x248AE5.
 
 ### Progress block (file 0x4, GD+0x42760)
 
@@ -141,9 +141,9 @@ Seven sites set bits, each behind a stock `<= 0x95` compare:
 |---|---|---|
 | 0x251EC6 | unlock routine 0x251E00 | 0x251E9B |
 | 0x42CF2C, 0x42CFA9, 0x42D029, 0x42D0A7, 0x42D122 | party setup 0x42CAC0 (one per member) | 0x42CEF8, 0x42CF75, 0x42CFF5, 0x42D073, 0x42D0EE |
-| 0x433D21 | Unlimited Summon 0x433C80 | 0x433CEC (`cmovbe` to -1) and 0x433CF9 (`cmp eax,0x96`) |
+| 0x433D21 | Unlimited Summon 0x433C80 | 0x433CEC (0x433CF2 selects the id with `cmovbe`, otherwise keeps -1) and 0x433CF9 (`cmp eax,0x96`) |
 
-Party setup 0x42CAC0 also sets bits with `bts` at 0x42CC15, in a loop whose counter runs 0..0x95 (compare 0x42CBE5), so it writes only stock bits.
+Party setup 0x42CAC0 also sets bits with `bts` at 0x42CC11 and a store at 0x42CC15, in a loop whose counter runs 0..0x95 (compare 0x42CBE5), so it writes only stock bits.
 
 The bitset uses 0x96 bits (sections 0..0x95) of its 160, in the 10 words GD+0x3692B8..+0x3692CB. Of the guarded reads, 14 take their index from a value that is not a stock counter and could hold any section: three picks at object +0x68 (0x26370E in 0x263650, 0x2638E7 in 0x263890), a short at GD+0x34A908 (0x2FFDBB in 0x2FFB70), a 3-int party array (0x3010EB in 0x300F70), int lists (0x3026CC in 0x302570, 20 entries; 0x302AAE and 0x302FDC in 0x3029B0), a function argument (0x3AADE4 in 0x3AAD00), a local int[4] (0x3E425D and 0x3E45EA in 0x3E3DD0), the party at +0x42324 + i x 4 (0x3FACB3, CBFPlanningMemberWin vf11), +0x368 of a record the window holds (0x3FC098 in 0x3FBE80, 0x3FD388 in CBFLeaderSelectWindow vf11) and a list getter 0x4009F0 (0x3FE946 in 0x3FE8D0). The rest take a stock loop counter, a fixed id or +0x368 of a block picked by a stock counter: for example 0x1AE820 (counter below 0x91 at 0x1AE869), 0x3F2565 and 0x3F2A05 / 0x3F2A50 (counters below 0x91), 0x2637BB (a roll modulo 0x91), 0x3D9D22 (the 12 ids at 0xAAE9B0) and 0x433B28 (0x4339D0, already capped at 0x90 by 0x433B1C; it guards both a byte read of the bond-item table GD+0x369308 at 0x433B34 and the bitset read at 0x433B54).
 
@@ -188,7 +188,7 @@ The commit-and-save routine (0x2E4550) either captures the suspend snapshot or c
 
 The suspend blob is GD+0xA50C0, 0xA0000 bytes. `Suspend_Capture` (0x26A390) fills it with the character blocks (0x2B8 bytes each), the weapon stores packed to 0x20 per entry, and `Suspend_CaptureBattle` (0x1C5D00): the mode struct, both trigger lists and trigger state, unit, area, base and region records, team blocks, HUD panel lists, two fields of each of the 120 placement records, sound state, and battle data +0x1611F4..+0x161328, which holds the speech-muted bitset (12-units-and-ai.md). A battle can resume only what this list copies.
 
-The save object (`CSuspendData`) is GD+0xA50B0: a vtable, then the 0xA0000-byte blob at +0x10. The constructor memsets the blob, and the serializer 0x2488F0 streams it raw, byte for byte, in both directions at file offset 0x28008, so its size in SAVEDATA.BIN is fixed. The commit-and-save routine 0x2E4550 calls `Suspend_Capture` 0x26A390 with the save object. 0x26A390 first zeroes the blob (memset of 0x9FFFF bytes from object +0x11) and then fills it. Offsets below are from the save object.
+The save object (`CSuspendData`) is GD+0xA50B0: a vtable, then the 0xA0000-byte blob at +0x10. The constructor memsets the blob, and the serializer 0x2488F0 streams it raw, byte for byte, in both directions at file offset 0x2800C (0x248A48..0x248A87). The four bytes at 0x28008 come from GD+0xA50B0 on write and are skipped on read, so its size in SAVEDATA.BIN is fixed. The commit-and-save routine 0x2E4550 calls `Suspend_Capture` 0x26A390 with the save object. 0x26A390 first zeroes the blob (memset of 0x9FFFF bytes from object +0x11) and then fills it. Offsets below are from the save object.
 
 | Offset | Size | Content | Writer |
 |---|---|---|---|
@@ -258,7 +258,7 @@ Neither importer applies anything. Both parse into a temporary heap object (0xDB
 | Limit | Value | What breaks past it |
 |---|---|---|
 | Character records in the file | 150 | no room; the loop is a fixed count |
-| Rejected character record | first one | every later record is left zeroed |
+| Rejected character record | first one | serializer stops and returns false |
 | Weapons in the file | 145 officers x 16 | no room |
 | Customize slots | 20 + 30 | index refused |
 | Play time | 3,599,999 | capped |
@@ -266,7 +266,7 @@ Neither importer applies anything. Both parse into a temporary heap object (0xDB
 | Level-99 mark list | sections 0..0x90 (0x91 stack bytes) | a higher section writes one byte up the stack |
 | Suspend unit records | units 0..179 | higher units are not saved |
 | Weapon store copy | bytes +0x08..+0x1F of each half | the first 8 bytes of each half are never committed or rolled back |
-| Duel preset section check | 0x95 | save cut short |
+| Duel preset section check | 0x95 | serializer returns false |
 | Shorter rewrite | | old tail stays in the file |
 | inputmap files | 0xC0 bytes | other sizes reset to defaults |
 
