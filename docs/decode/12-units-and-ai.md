@@ -443,9 +443,17 @@ BT_LoadTrees 0x134830 loads archive entry 14293 (trees), 14296 (AI type table) a
 
 - Entry 14293: a 30-byte link remap at +0x14, then at +0x34 a count (23) and (offset, size) per tree. A tree is an array of 0x2C-byte nodes: +0 index, +1 category, +2 parent, +3 first child, +4 next sibling (0xFF = none), +5 subtype, +8 s32 parameter, +0xC 32-byte Shift-JIS name.
 - Entry 14296: 128 rows of 5 s8 (type id, interrupt, search, non-combat, combat link); -1 = unused.
-- Entry 14297: 5 x 9 s8 overrides; a value above 29 means "use the type row".
+- Entry 14297: 5 x 9 bytes of overrides; a value above 29 means "use the type row".
 
-BT_AssignUnitTrees 0x1080B0 reads the unit type's +0x27 byte and stores the four tree indices in the AI entry. Node return codes are 0 fail, 1 success, 2 running, 3 abort, 4 success-stop, 5 running-stop. BT_CreateNode 0x134C20 maps category and subtype to one of 194 CAlgBT* classes; an unknown category (5, 6, 0x12, 0x16, above 0x17) or subtype returns null and the loader writes to address 0xC. Child and sibling bytes are not checked, so a loop in the file overflows the stack. The tree count (23), the type table (128 rows) and the overrides (5 rows) are hard-coded.
+BT_AssignUnitTrees 0x1080B0 reads the unit type's +0x27 byte and stores the four tree indices in the AI entry. Node return codes are 0 fail, 1 success, 2 running, 3 abort, 4 success-stop, 5 running-stop.
+
+The loader fixes the tree count at 23 (0x1349FD), the type count at 128 (0x134A4F) and the override count at five (0x134ADD). File 14296 has type ids 0..127 in order. The four override comparisons at 0x1082C0, 0x1082EF, 0x108310 and 0x10833B use an unsigned maximum of 29.
+
+**Factory and stock usage.** The executable contains 193 distinct RTTI names beginning with `CAlgBT`, including base classes. BT_CreateNode (0x134C20) and its 13 category helpers reference 188 distinct `CAlgBT` types through their virtual tables. This count does not establish that all 188 occur in stock play.
+
+File 14293 contains 673 nodes across 23 trees, ranging from 2 to 65 nodes per tree. The 30 remap bytes cover all 23 tree indices. Each node index equals its position in the tree. The three link bytes are either 0xFF or local indices. Validate links and reject cycles before loading edited trees.
+
+In isolated x64 emulation with a substitute allocator, the factory constructed all 673 stock records. The 172 distinct (category, byte +5) combinations produced **115 distinct classes**. For example, all 117 category-2 nodes yielded `CAlgBTSequenceNoResume`. Every constructed node received the source dword at +8 in its object field +0xC. Use known combinations when editing, since a failed construction can leave the loader without a valid node.
 
 ### Orders
 
