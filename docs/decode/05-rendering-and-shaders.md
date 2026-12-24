@@ -62,11 +62,12 @@ Only draw writers decrement the countdown dev+0x2B68, and 39 functions do so inl
 
 This device stream (cursor dev+0x2B58) is a different buffer from the render manager's draw-list command buffer at manager +0x50.
 
-The consumer, RenderThread_DispatcherMain (RVA 0x549B50), walks each block through a 106-entry handler table at RVA 0x78AAD0, indexed by the raw 16-bit opcode with no bound check, and trusts the block's start and end. It ends with FinishCommandList.
+The consumer, RenderThread_DispatcherMain (RVA 0x549B50), walks each block through a 106-entry handler table at RVA 0x78AAD0, indexed by the raw 16-bit opcode with no bound check, and trusts the block's start and end. It ends with FinishCommandList. The table has 105 distinct handler addresses. Opcodes 0x60 and 0x61 share 0x5468D0, which combines two 32-bit words at +4 and +8 and advances by 12 bytes.
 
 What fills the buffer between submits:
 - Fixed writers are small. The largest seen are the binding reset (about 950 bytes) and a pass begin with its SRV unbinds (up to about 17 KiB). An SRV (shader resource view) is the object a shader samples a texture through.
-- Shader-constant uploads (ops 0x38..0x43) carry their data inline: a 12-byte header plus count x element size. One command can reach about 64 KiB, the D3D11 constant-buffer limit.
+- Shader-constant uploads carry inline data in two formats. For **0x38..0x3D**, the high half of the first dword counts four-byte words. Data starts at +8. For example, 0x545C70 advances by `8 + 4 × words`.
+- For **0x3E..0x43**, the high half of the first dword gives the element size in bytes. The dword at +8 holds the starting element in the low half and the element count in the high half. Data starts at +12. The common helper at 0x547CF0 reads consecutive source elements. For sizes below 16 it spaces the destination elements 16 bytes apart. For sizes of 16 and above it copies the whole block at once. With word-aligned payloads the next command starts at `12 + count × size`. Isolated tests checked the output bytes and next-command pointers for 120 uploads across the twelve handlers.
 - Op 0x34 (user-pointer draw) puts its vertices inline, so its size grows with the vertex count.
 
 The bytes written by 32 draws plus any non-draw commands must stay under 256 KiB. A 0x6000-byte bone palette (24 KiB) uploaded per draw would allow only about 10 such draws between submits.
