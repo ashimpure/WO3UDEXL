@@ -367,7 +367,7 @@ This table collects hard limits from the system pages. Addresses are RVAs (offse
 | input | inputmap file size | 0xC0 | 0x282970 | other sizes reset to defaults |
 | LOD | model LOD switch distance | 1500 / 2400 / 3000 units | 0xC3160 (Lod_IsBeyondDistance) | by graphics setting +0x28 |
 | LOD | terrain LOD scale height | 10000.0 (11000.0 on map 0x14) | 0x659B90 (Terrain_LodScale) | fixed constant, independent of resolution |
-| main heap | growth | none (fixed region, first-fit) | Heap_Alloc 0x4E16F0 | allocation returns 0; callers skip construction or crash later on a null pointer |
+| main heap | growth | none (forward scan from cursor, split only if remainder exceeds 0x28) | Heap_Alloc 0x4E16F0 | allocation returns 0; callers skip construction or crash later on a null pointer |
 | main heap | sub-allocator size | 40 MB (0x2800000) | Heap_InitSub 0x4E1900 | allocation returns NULL |
 | mesh | vertex streams | 8 | 0x50C640 (Shader_CommitStreamLayout) | 32-byte stack array overrun |
 | mesh | input-layout elements | 32 | 0x540A80 (InputLayout_FindOrCreate) | returns NULL |

@@ -176,9 +176,11 @@ Only the producer (0x5487E0) checks capacity. The consumer indexes a 106-entry h
 
 ## Heaps and arenas
 
-The main game heap is a static object at 0xEFD7F0 (0x88 bytes), returned by Heap_Get (0x4E1860). Every game `new` calls Heap_Alloc(Heap_Get() + 0x28, align, size) and every `delete` calls Heap_Free(Heap_Get() + 0x28, ptr).
+The main game heap is a static object at 0xEFD7F0 (0x88 bytes), returned by Heap_Get (0x4E1860). The main allocation path calls Heap_Alloc(Heap_Get() + 0x28, align, size) and Heap_Free(Heap_Get() + 0x28, ptr). The offsets below are relative to the allocator argument unless marked as block fields.
 
-Heap_Alloc (0x4E16F0) is first-fit over a doubly linked block list. It rounds the request to (size + align + 0x36) & ~0xF and splits a free block when it is larger than the request + 0x28. It returns 0 when the request is larger than the free total or no block fits; there is no growth and no fallback. Heap_Free (0x4E17A0) searches the list from the head for the matching user pointer, adds the size back and merges free neighbours on both sides.
+Heap_Alloc (0x4E16F0) returns zero for a zero-size request. Otherwise it computes `rounded = (size + align + 0x36) & ~0xF` and checks the free total. It scans forward from the cursor at +0x18. A block qualifies only if it is free and its size **exceeds** rounded + 0x28. Equality is skipped. On success the allocator splits the block, advances the cursor to the remainder and returns the address at or after block +0x28 aligned to the requested boundary. There is no wraparound in the scan.
+
+Heap_Free (0x4E17A0) starts with the predecessor of the block referenced by +0x20. It walks **backwards** through the previous links until it finds the user pointer. It restores the block size to the free total, merges with a free predecessor and then a free successor, and can move the cursor back. Isolated tests checked 150 size and alignment cases and all 120 orders of freeing five allocations. All release orders restored the initial single free block.
 
 | Block header | Field |
 |---|---|
@@ -189,8 +191,8 @@ Heap_Alloc (0x4E16F0) is first-fit over a doubly linked block list. It rounds th
 
 | Heap field (from heap + 0x28) | Meaning |
 |---|---|
-| +0x18 | Search start (lowest block that may be free) |
-| +0x20 | Highest block seen |
+| +0x18 | Forward scan cursor. A smaller free block can remain before it. |
+| +0x20 | Upper search boundary for the reverse walk. Can move down on free. |
 | +0x28 | Free bytes left |
 
 Callers mostly null-check and skip construction, so an exhausted heap shows up as missing objects or a null dereference later, away from the allocation.
