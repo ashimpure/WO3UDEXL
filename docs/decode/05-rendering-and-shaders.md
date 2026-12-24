@@ -163,11 +163,11 @@ A new shader can ship as a stock-format `_S2G` holding compiled DXBC. No custom 
 
 ### The shader library and the registry
 
-The battle loading sequence (RVA 0x2D2AE0) fills the shader library with 157 (0x9D) slot names from the pointer table at RVA 0xAB53D0, through ShaderLib_SetSlotName (RVA 0x4FF730). Each name is stored as a hash:
+The battle loading sequence (RVA 0x2D2AE0) fills the shader library with 157 (0x9D) slot entries representing 57 distinct names from the pointer table at RVA 0xAB53D0, through ShaderLib_SetSlotName (RVA 0x4FF730). Each name is stored as a hash:
 
 - h = c0; then, per 3-character step: h += c0 x m x 0x1F, h += c1 x m x 0x3C1, m *= 0x745F, h += c2 x m (names up to 33 characters).
 
-The slot names follow families. The 8 character families have 9 variants each (STD, STD-N, STD-NRi, STD-CNRi (cloth), STD-EfNRi, FSKN-N (skin), EYE-P (eyes), STD-EmNRi). Then come 2-variant STD-* / TR* / SM* stage families, SHADOW, SDCTH, SWATER, CNS and G1E. Name parts: N normal map, Ri rim, C cloth, Ef / Em effect / emission, Lm lightmap, T0 / Tn / Te extra textures, B0 / B1 blend layers, TRBR / TRFR / TRLC / TRCP terrain, SM shadow map.
+The slot names follow families. The 8 character families have 9 variants each (STD, STD-N, STD-NRi, STD-CNRi (cloth), STD-EfNRi, FSKN-N (skin), EYE-P (eyes), STD-EmNRi). Another 36 names occur twice each and 13 occur once each. For example, SHADOW and SDCTH occur twice, while SWATER, CNS and G1E occur once. Name parts: N normal map, Ri rim, C cloth, Ef / Em effect / emission, Lm lightmap, T0 / Tn / Te extra textures, B0 / B1 blend layers, TRBR / TRFR / TRLC / TRCP terrain, SM shadow map.
 
 ShaderLib_BindSlot (RVA 0x500F30) puts a reference-counted shader object in the library's slot array at `lib+0x830 + slot x 8`. The library object is the same object as the view's model-view block. Slot 0x200 at lib+0x1830 is a per-pass override shader.
 
@@ -222,19 +222,20 @@ The stage shader classes and their builders:
 
 ## Character shader inputs
 
-CharShaders_Load (RVA 0xB7710) loads one shader pack: archive id 0x2C0D for battle, 0x2C0E for battle in split screen, 0x2C0F for the Gallery. A pack is a u32 count plus (offset, size) entries, each a compiled `_S2G` version 4000 shader. Each entry has a 24-byte descriptor row (slot-handle out, shader out, slot key, type) at RVA 0xAB75F0 (battle) or RVA 0xAB74B0 (Gallery). The slot key is an index into the 157 slot names. The type picks the class: 0 CStandardShader, 1 CCurvatureSkinShader, 2 CCurvatureSkinAddRimShader, 3 CActOcShader, 4 CTwinkleEyeShader. CharShaders_Free (RVA 0xB7BF0) releases them.
+CharShaders_Load (RVA 0xB7710) loads one shader pack: archive id 0x2C0D for battle, 0x2C0E for battle in split screen, 0x2C0F for the Gallery. A pack is a u32 count plus (offset, size) entries, each a compiled `_S2G` version 4000 shader. The two battle packs each have 67 entries and the Gallery pack has 13. Each descriptor spans 24 bytes. The cursor selected at 0xB780D..0xB781E points to the slot key at RVA 0xAB75F0 (battle) or 0xAB74B0 (Gallery). Relative to that cursor, the handle output pointer is at −0x10, the shader output pointer at −8 and the type at +4 (0xB7899..0xB78B6). The first complete rows therefore begin at 0xAB75E0 and 0xAB74A0. The slot key is an index into the 157 slot names. The type picks the class: 0 CStandardShader, 1 CCurvatureSkinShader, 2 CCurvatureSkinAddRimShader, 3 CActOcShader, 4 CTwinkleEyeShader. CharShaders_Free (RVA 0xB7BF0) releases them.
 
-Reading the resource tables and sample instructions of the stock character pixel shaders gives the texture inputs below. "Read" means a sample instruction fetches the channel.
+The three packs contain 147 vertex and 294 pixel shader blobs. The resource declarations in the DXBC RDEF chunks show that register numbers vary by permutation. The channels below come from 2,832 sample instructions, applying each destination mask to the texture swizzle. A shader can sample the same resource more than once.
 
 | Slot | Name | Channels read | Contents |
 |---|---|---|---|
 | t0 | `sStage0` | rgba | Albedo; alpha is the specular mask and opacity, through the material constant `vSAMap` |
 | t1 | `sShadow` | r | Shadow map |
-| t2 | `sNMap` | rgb | Normal map |
-| t3 | `sLit` | rgb | Shared lighting lookup, the same for every costume |
-| extra | `sEmi`, `sEnv`, `sLUT`, `sTwinkle` | rgb | Per-material emission, environment, lookup and eye-twinkle maps |
+| t1, t2 or t3 | `sNMap` | rgb | Normal map |
+| t1..t4 | `sLit` | rgb | Lighting lookup |
+| t1 or t2 | `sEmi`, `sEnv`, `sTwinkle` | rgb | Emission, environment and eye-twinkle maps |
+| t2 or t3 | `sLUT` | rgb | Lookup map |
 
-No character shader reads `sNMap` alpha. Stock character normal maps are BC1, so their alpha samples as 1.0.
+All 242 observed `sNMap` samples select RGB. For example, the Gallery has 14 pixel shaders binding this map at t1 and eight at t2. None of its 26 pixel shaders declares `sShadow` or `sLit`. An RGB-only sample does not establish what the alpha channel contains.
 
 Engine-side constants on the character shaders:
 
