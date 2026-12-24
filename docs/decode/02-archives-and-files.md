@@ -149,21 +149,21 @@ Known problems in this layer, all stock:
 | 32 | 000 | Main game-data pack (22 items: units, characters, weapons, bonds, items, Duel cards and more) |
 | 43 | Language archives only | Battle notice templates (see below) |
 | 3132 + weapon row | 000 | Weapon cards, 256x256 DXT1 |
-| 6036, 6048 | | Front-end art (G1T) |
-| 6041, 6043 | | Front-end backgrounds (MP4 in an SV1G wrapper) |
-| 6051-6053 | | Character select art, portraits, Gauntlet art |
+| 6036, 6048 | Language archives | Front-end art (G1T) |
+| 6041, 6043 | 000 | Front-end backgrounds (MP4 in an SV1G wrapper) |
+| 6051-6053 | 6051 in language archives, 6052 and 6053 in 000 | Character select art, portraits, Gauntlet art |
 | 6075-6368 | 000 | Sparse range with 210 populated IDs. 209 have a KWB2 signature within the first 60 decoded bytes. ID 6355 has an invalid chunk header |
 | 7708 (0x1E1C) + part ID | 000 | Event motion carts for parts 0..86. Parts 51 and 52 are two-byte CRLF placeholders in all three event ranges. File 7795 is a G1M |
 | 10059 | 000 | 13-item pack including G1T in item 2 and G1A signatures in items 4, 6 and 12 |
-| 10100 | | Costume table |
-| 10102 | | Motion-pack table |
-| 10106, 10107, 10108 | | Weapon parts, weapon type to bone map, part records |
-| 12411 | | Grass field |
+| 10100 | 000 | Costume table |
+| 10102 | 000 | Motion-pack table |
+| 10106, 10107, 10108 | 000 | Weapon parts, weapon type to bone map, part records |
+| 12411 | 002 | Grass field |
 | 14099 | 002 | Story intermission table. XL version 0x14, 12 columns, 0x777 rows of 0x30 bytes starting at +0x20 |
-| 14283 | | Duel character records |
-| 14284, 14291, 14285 | | Gauntlet stage rows (160), second table (200), quest table (100 rows, all used) |
-| 14293, 14296, 14297 | | Gauntlet behaviour trees, unit type table (128 rows), 5 override rows |
-| 14518 (0x38B6) + map | | Stage point files (50 rows at most) |
+| 14283 | 002 | Gauntlet tactics (256 × 0xA6) and slot abilities (128 × 0x22). See chapter 18. |
+| 14284, 14291, 14285 | 002 | Gauntlet stage rows (160), second table (200), quest table (100 rows, all used) |
+| 14293, 14296, 14297 | 002 | AI behaviour trees (23 trees), unit type table (128 rows), 5 override rows |
+| 14518 (0x38B6) + map | 002 | Stage points. Across map offsets 0..67 there are 56 XL and two LX tables of 50 rows each. See chapter 14 for the load ranges. |
 | 14718-14749 | 003 | Spoken lines (KOVS) |
 | 21729-21748 (0x54E1-0x54F4) | absent | No populated record in the eight checked indexes. Icon contents unverified |
 
@@ -187,7 +187,7 @@ These loaders take sizes and counts from the file and check little or nothing. T
 | Weapon-pack loader | 0x5B410 | Merged index sizes | Reads them with no bound; its id helper 0x5C110 returns -1 for an unknown row, which reaches File_LoadById as -1 |
 | GameData_LoadEntry32 | 0x247000 | Row counts | Fixed loop counts: units 0x89E, characters 0x96, weapons 0x578, weapon types 0x78, mounts 0x10, skills 0x49, bonds 0x91 x 9, BGM 0x11D. Extra rows are ignored |
 | Gauntlet_LoadTables | 0x266540 | Row counts | Fixed 160 / 200 / 100 rows, no stream length check: a short file is over-read |
-| DuelCharRecs_Load | 0x2643A0 | Part sizes of file 14283 | Uncapped copy into rooms of 0xA600 and 0x1100 bytes |
+| GauntletTactics_Load | 0x2643A0 | Part sizes of file 14283 | Uncapped copy into rooms of 0xA600 and 0x1100 bytes |
 | BT_LoadTrees | 0x134830 | Tree file 14293 | 23 trees hard-coded; an unknown node category makes node creation return NULL and the loader writes to address 0xC; child and sibling bytes are unchecked |
 | Intermission table | 0x3EB720 | File 14099 | Assumes 0x777 rows |
 | G1T texture loader | 0x53FE80 | Per-texture extended header size | Copied to the stack without a check; keep it between 0xC and 0x14 |

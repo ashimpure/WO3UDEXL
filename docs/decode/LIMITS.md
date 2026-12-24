@@ -6,7 +6,7 @@ This table collects hard limits from the system pages. Addresses are RVAs (offse
 |---|---|---|---|---|
 | engine heaps | double free | not detected | inner free 0x568BC0 | freeing a block twice corrupts the free list |
 | engine memory | engine globals block | 0x18100000 bytes | 0x278100 | allocation returns NULL; failure notifier at 0xBBF7F0 is ignored |
-| Duel files | parts of file 14283 | 0xA600 and 0x1100 bytes | DuelCharRecs_Load 0x2643A0 | larger part overflows game data |
+| Gauntlet tactics | parts of file 14283 | 0xA600 and 0x1100 bytes | GauntletTactics_Load 0x2643A0 | larger part overflows game data |
 | file system | open files / requests | 64 / 64 | config 0xAE1870 | 65th open returns an error |
 | file system | path length | 0x400 characters (roots 1023) | file system 0x55F2F0..0x563640 | longer roots copied unchecked |
 | Gauntlet files | rows in 14284 / 14291 / 14285 | 160 / 200 / 100 | Gauntlet_LoadTables 0x266540 | short file over-read; extra rows ignored |
