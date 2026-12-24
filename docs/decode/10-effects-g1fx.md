@@ -23,18 +23,35 @@ Global effect ids run from 0 to 0x7BD (1,982 ids). The per-id instance arrays at
 | 0x74A to 0x793 | 74 | Fx_LoadPack11891 0x299610 | archive 11891 |
 | 0x796 to 0x7BD | 40 | Fx_LoadActorPack 0x298780 | archive 11504 + p |
 
-Every pack file is a plain list: u32 item count n, then n pairs of (u32 offset, u32 size), then the items back to back.
+The numbered archive scan found 2,548 G1FX items in 368 entries. There are 2,280 distinct byte sequences after decompression. Counts below include repeated items and describe file contents independently of what a given battle loads.
+
+| Archive IDs | Entries containing G1FX | G1FX items |
+|---|---:|---:|
+| 6737 | 1 | 22 |
+| 11280..11429 | 144 | 1,082 |
+| 11430..11503 | 68 | 620 |
+| 11504..11590 | 84 | 633 |
+| 11591..11880 | 70 | 117 |
+| 11891 | 1 | 74 |
+
+All 2,548 items have version 0025, a size at +8 equal to the item length and 9 at +0xC. The count at +0x10 is 1 in 2,270 items, 2 in 275 and 3 in three. The first offset at +0x14 equals 0x14 + 4 × count.
+
+The outer pack is a plain list: u32 item count n, then n pairs of (u32 offset, u32 size), then the items back to back.
 
 | Pack | When it loads | Layout |
 |------|---------------|--------|
-| 11280 (common), 11281 | battle setup (Fx_BattleSetupPacks 0x294450); 11280 stays resident | item 0 = u16 count + u16 1; item 1 = count x (u16 kind, u16 id), global id = kind x 512 + id; item 2 = G1T; items 3 onward = G1FX; last item ME1G if present |
+| 11280 (common), 11281 | battle setup (Fx_BattleSetupPacks 0x294450); 11280 stays resident | item 0 = u16 count + u16 1; item 1 begins with count × (u16 kind, u16 id), global id = kind x 512 + id; item 2 = G1T; items 3 onward = G1FX; last item ME1G if present |
 | 11280 + p, p 4 to 0x94 | on demand (characters and similar) | same as 11280. p 0x6E, 0x75 and 0x7C are skipped; p 2 and 3 load 11284; p 0x95 loads 11429 |
-| 11591 + q | battle setup, Duel mode only; q comes from the two 4-card decks; 9 slots, refcounted | same as 11280. In the PC files these are 16-byte stubs with one 4-byte item |
+| 11591 + q | battle setup, Duel mode only; q comes from the two 4-card decks; 9 slots, refcounted | same as 11280. The range check at 0x297F6F accepts q = 0..289. At 0x298015 the file ID is q + 11591. Of these files, 220 are 16-byte stubs and 70 contain effects. File 11598 has two effects and a mesh |
 | 11430 + s (s < 0x46), 11408 + s (s 0x5A to 0x5F), 21939 + s (s 0x46 to 0x59, DLC) | battle start, when the stage has an effect set | item 0 = G1T; items 1 to n-2 = G1FX for each id 0x680 to 0x733 whose byte is 1 in the stage's 180-byte mask; last item ME1G (empty in 11430 onward and 11498 to 11503) |
 | 6737 | battle setup | item 0 = G1T; item i (1 to n-1) = G1FX for id 0x733 + i (no id table) |
 | 11891 | some battle setups (not every battle; the condition is not yet traced) | item 0 = G1T; item 1 = ME1G; item i (2 to n-1) = G1FX for id 0x748 + i |
 | 11504 + p | on an actor request | item 0 = G1T; then G1FX for ids 0x796 + i, stopping at 0x7BD; last item may be a mesh |
 | 11883 | battle start, only when a size field in the system block is non-zero | G1T only; replaces 11281's textures |
+
+Use the declared count for the ID table. File 11280 declares 226 effects but has 232 four-byte rows in item 1. The six trailing pairs repeat kind 3 IDs 122..127. The 1,082 declared pairs across the range 11280..11429 match the reverse index in file 6734 part 1, including ordinals. They represent 1,010 distinct global IDs.
+
+Stage numbers 68 and 90 both select file 11498. Likewise 69 and 91 select 11499 (0x299AD4..0x299B05). File 6735 has empty masks for 68 and 69 but six set bytes each for 90 and 91. A populated pack therefore does not imply a populated mask for every stage that selects it.
 
 Stock pack 6737 holds 23 items, so it registers ids 0x734 to 0x749 (0x2993BF, item count test at 0x29947C). Stock pack 11891 holds 76 items and registers 0x74A to 0x793 (first item 2 at 0x299788, id at 0x2997BF). Stock data has no overlap. If 6737 is given 24 or more items, its last id collides with 11891's first: both battle setups load 6737 first (0x2946F3 / 0x294703 and 0x295025 / 0x295035), FxResSlot_FindFree hands out the lowest free slot, and the only id search (0x29DEC0) returns the first used and enabled slot in index order, so 6737's copy wins. Fx_LoadStagePack refuses stage numbers above 0x62. The pack loaders choose between two pack variants through Fx_HighQualityEnabled 0x19830, which reads a config byte.
 
@@ -42,7 +59,7 @@ Each loaded G1FX takes a resource slot record (+4 archive id, +0x10 global id, +
 
 ## The G1FX file
 
-G1FX_Read 0x5EA6F0 checks the magic `G1FX` and the version `0025`, reads a 0x14-byte header and copies the rest into a resource object. The payload size field in the header must be at least 0x14 and true. A smaller value underflows the read length and the copy runs about 4 GB into a 0x20-byte block.
+G1FX_Read 0x5EA6F0 checks the magic `G1FX` and the version `0025` (little-endian words 0x47314658 and 0x30303235 at 0x5EA734 and 0x5EA742), reads a 0x14-byte header and copies the rest into a resource object. The payload size field in the header must be at least 0x14 and true. A smaller value underflows the read length and the copy runs about 4 GB into a 0x20-byte block.
 
 The body holds sub-effects and four lists of records:
 
@@ -74,7 +91,7 @@ An emitter is a list C record. Its kind is the u32 at +4. The per-kind method ta
 | 10, 11 | controllers: no particles, they run an operator list on the emitter itself | - |
 | 12 to 14 | exist in the method table; fields not decoded | - |
 
-Counts come from 423 G1FX in 52 stock archives (1,612 drawing emitters, 4,256 operators).
+Counts come from a sample of 423 G1FX in 52 archive entries (1,612 drawing emitters, 4,256 operators).
 
 Method slots that are confirmed: slot 1 is the message handler (Fx_DispatchById path), slot 2 the init (Fx_EmitterInit 0x5FFC80, which dispatches on the kind without a range check), slot 3 the update and reap, and the next slot culls and sorts. Slot 0 of the group kinds 3 and 8 starts child emitters per particle. The message handler takes a code in the low byte: 0x10 loads the kind's fields from a data record, 0x11 writes them back, 6 sets one property by id (0xB to 0xE are the B, G, R, A colour bytes, 0xF the whole colour, 0x10 the vector at +0x40), 7 forwards to a child, 0x12 does nothing. Unknown codes fall to the shared handler at 0x60CA50. The low 4 bits of emitter +8 are the blend mode.
 
@@ -124,7 +141,7 @@ An operator record is: +0 size, +4 kind, +8 target field, +0xC flags (bit 0 writ
 | 29, 30 | - | curve of the distance along another object's axis |
 | 31 to 37 | - | value from the owner's value table x an owner field |
 
-The stock counts above come from 423 G1FX in 52 archives. A later walk of the 620 unique stock G1FX in the 46 effect entries (6736, 6737 and 11280-11891) found 722 particle-system objects and 13,159 operators, with kinds 0 (4), 2 (301), 3 (5,176), 4 (2,790), 5 (7), 7 (320), 8 (1,345), 11 (4), 12 (6), 13 (114), 14 (1,392), 16 (52), 21 (10), 22 (284), 23 (9) and 27 (1,345). Kinds 17 to 20 and 26 occur in no stock effect, so they are untested by stock data.
+The counts above describe one sample. A separate survey of 620 distinct G1FX records from 46 entries reported 722 particle-system objects and 13,159 operators, with kinds 0 (4), 2 (301), 3 (5,176), 4 (2,790), 5 (7), 7 (320), 8 (1,345), 11 (4), 12 (6), 13 (114), 14 (1,392), 16 (52), 21 (10), 22 (284), 23 (9) and 27 (1,345). Kinds 17..20 and 26 were absent from that sample. This does not establish absence across all 2,280 distinct records.
 
 The engine walks G1FX records in place through self-relative tables (for example 0x5ED4C0), so the file layout is the runtime layout. The operator lists sit at:
 
@@ -377,13 +394,13 @@ FxMgr_InitPools allocates 0x2769CC0 bytes (about 41.3 MB) for the effect heap: 2
 
 No loader checks for duplicate ids. FxResSlot_FindFree 0x29DE70 takes the lowest free slot, and FxMgr_SpawnById 0x29DEC0 returns the first used slot holding the id. A pack registered before the stock packs (11891 is registered by Fx_BattleSetupPacks 0x294450, then the actor packs) therefore shadows the stock effects with the same ids for the whole battle. Live, in a Free Mode battle on map 17, the registry held stage effects in slots 0-7, pack 0 (11280) in 8-233, the mod's own pack in 234-285, then pack 1, 6737 and four actor packs; the extra pack registered synchronously right after pack 0 (the async field +0x84EF4 stayed 0), and 11891 did not load at all.
 
-A census of every stock pack (11280-11429, 11504-11515, 6737, 11891, stage packs 1664-1843), the ids named in data (files 11882, 11885, 11887, 11889), the 211 constant spawn calls (58, 59, 1266, 1934-1936, 1939 and others) and the footstep and ground cue tables (183-380, 512-590, 1586-1610) leaves 522 free ids below 0x680. The largest runs are 591-637, 1555-1585, 773-802, 807-834 and 844-871. Above 0x680 only 1844, 1940, 1941 and 1963-1981 are free. Ids below 0x680 are also covered by file 6734 part 1, whose rows for free ids match no pack and carry a budget of 0, so a new pack must set its budgets. The musou-presentation records come from files 9977 + g (g below 0x52, loaded by 0x2BD630, copied by 0x2B3540) and are spawned as u16 + 0xE3 by 0x2B1C70; their 333 distinct ids (227-588, 638-772, 1391-1525) are all registered by stock packs and fall outside the free runs. Id 638 is used, so the 591-637 run ends there.
+An earlier survey of selected packs (11280-11429, 11504-11515, 6737, 11891, stage packs 1664-1843), the ids named in data (files 11882, 11885, 11887, 11889), the 211 constant spawn calls (58, 59, 1266, 1934-1936, 1939 and others) and the footstep and ground cue tables (183-380, 512-590, 1586-1610) reported 522 candidate IDs below 0x680. That survey did not cover all actor or Duel packs. An unused budget alone cannot prove that an ID is safe to assign. The largest runs are 591-637, 1555-1585, 773-802, 807-834 and 844-871. Above 0x680, treat 1844, 1940, 1941 and 1963..1981 as unconfirmed. Their file 6734 part 0 budget bytes are nonzero (30 for ID 1844 and 1 for the others). Ids below 0x680 are also covered by file 6734 part 1, whose rows in the five runs listed here match no pack. Their part 0 budgets are zero and none of the 108 distinct Duel IDs fall in these runs, so a new pack must set its budgets. The musou-presentation records come from files 9977 + g (g below 0x52, loaded by 0x2BD630, copied by 0x2B3540) and are spawned as u16 + 0xE3 by 0x2B1C70; their 333 distinct ids (227-588, 638-772, 1391-1525) are all registered by stock packs and fall outside the free runs. Id 638 is used, so the 591-637 run ends there.
 
 ## Converter rules
 
 These rules apply to anyone writing G1FX files, for example when converting effects from Samurai Warriors 4.
 
-1. Write the header as `G1FX` / `0025` with a true payload size of at least 0x14, and a body size dword that matches the body.
+1. Write the little-endian magic and version as bytes `XF1G` / `5200` with a true payload size of at least 0x14, and a body size dword that matches the body.
 2. Keep every kind field inside the table ranges above. None of the tables is range-checked.
 3. Never emit an emission shape of kind 13, 14 or 15, in an emitter spawn source, in list A (+0x80 / +0x84) or in list B. If one has to stay, write 0 into its 8-byte field at +0x68 and keep its u16 +0x5A and tables valid.
 4. Give every trail a ring length of 1 to 255 that fits the particle record, a time per segment above 0, and size group trail buffers (+0x242) for all child particles.
