@@ -4,7 +4,7 @@ This file covers what happens when units fight: melee hit detection, damage, bul
 
 ## How it works
 
-Motion_GetAttackRecord (0xD960) returns null outside actions 128..383. Actions 128..319 use the bank at +8 with index action − 128. Actions 320..383 use +0x10 with index action − 320. The bank count at +0x50 bounds the index into the u16 map at +0x38. An index past the count or a map entry of 0x1FF selects the shared default record. Otherwise the address is the pointer at +0x20 plus 96 times the mapped row.
+Motion_GetAttackRecord (0xD960) returns null outside actions 128..383. Actions 128..319 use the bank at +8 with index action − 128. Actions 320..383 use +0x10 with index action − 320. The bank count at +0x50 bounds the index into the u16 map at +0x38. An index past the count or a map entry of 0x1FF selects the shared default record at 0xBC9D20. An isolated x64 emulation of the lookup checked actions −1 through 512 with synthetic banks, including a 0x1FF entry in each. Otherwise the address is the pointer at +0x20 plus 96 times the mapped row.
 
 An attack record has two hit channels, k = 0 and k = 1. A channel either names a bullet id or holds 5999, which means "melee hitbox". Motion_FrameEvents 0xD2AF0 runs every frame for each unit's current motion. It fires the motion's self-effects at their event frame, runs the melee pass for melee channels, and tests weapon sweeps against map objects. Bullets run in their own pool and reach the same damage code through the bullet hit test.
 
@@ -104,7 +104,7 @@ HitList_AddVictim 0x64E30 records hit units in an owner's 60-entry list (owner +
 
 ## Bullets
 
-BulletData_Get (0x58580) reads 0xB0-byte records. The loader at 0x2E28E4 assigns files 6729, 6730 and 6731 to +0x778, +0x780 and +0x788 on the world +0x10 object. Their sizes are 352,000, 352,000 and 351,824 bytes, giving 2,000, 2,000 and **1,999** records for ids 0..1999, 2000..3999 and 4000..5998. Out-of-range lookup falls back to record 0. Callers use 5999 for "no bullet".
+BulletData_Get (0x58580) reads 0xB0-byte records. The loader at 0x2E28E4 assigns files 6729, 6730 and 6731 to +0x778, +0x780 and +0x788 on the world +0x10 object. Their sizes are 352,000, 352,000 and 351,824 bytes, giving 2,000, 2,000 and **1,999** records for ids 0..1999, 2000..3999 and 4000..5998. Out-of-range lookup falls back to record 0. With the three stock files mapped into an isolated emulator, the routine returned the expected address for every id from 0 through 65535 and for −1. Callers use 5999 for "no bullet".
 
 | Offset | Field |
 |---|---|
