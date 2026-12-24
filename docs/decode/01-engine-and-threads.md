@@ -22,18 +22,18 @@ The PE imports D3D11CreateDevice through 0x7826E8 and Media Foundation functions
 | `.pdata` (unwind table) | 0xEFE000, size 0x4F464 | 27,059 RUNTIME_FUNCTION entries |
 | `.bind` (SteamStub) | 0xFAC000, size 0x32718 | Copy protection stub. The PE entry point 0xFAC310 is here |
 
-`.pdata` holds one RUNTIME_FUNCTION entry (start, end, unwind info) per function or function part. Of the 27,059 entries, 12,297 have UNW_FLAG_CHAININFO set. Each chained record points to a triple present in the same runtime function table. A chain can represent a separate portion of a function, so the entry count is not a function count. Simple leaf functions can omit unwind entries, so a walk of `.pdata` can miss them. Thirteen entries cover switch jump tables and index bytes that MSVC placed inside a function's range.
+`.pdata` holds one RUNTIME_FUNCTION entry (start, end, unwind info) per function or function part. Of the 27,059 entries, 12,297 have UNW_FLAG_CHAININFO set. Each chained record points to a triple present in the same runtime function table. Following every chain to its end gives 14,762 distinct root entries. A chain can represent a separate portion of a function, so the entry count is not a function count. Simple leaf functions can omit unwind entries, so a walk of `.pdata` can miss them. Thirteen entries cover switch jump tables and index bytes that MSVC placed inside a function's range.
 
 The compiler also generates two kinds of tiny code that show up between functions:
 
-- Unwind funclets (small cleanup routines the compiler generates for C++ exceptions): about 1,350 of them, each `mov rcx,[rdx+X]; add rcx,Y; jmp destructor`. They run only when a C++ exception unwinds through their parent function.
-- Exit-time destructors (`??__F` stubs, registered with `atexit` when a static object is built). They sit at the end of `.text` (0x780740..0x7813CA) and run once, at process exit, in reverse order of registration.
+- Exception cleanup code varies. At 0x780260 the helper loads RCX from [RDX+0x40], adds 0x40 and jumps to 0x6E49F0. At 0x780250 it loads the pointer without an add, and at 0x7801E0 it takes the address of [RDX+0x50] instead. Within [0x770000, 0x780740), a byte scan for these three forms with an E9 jump finds 1,007, 686 and 261 matches respectively (8- or 32-bit displacements and add immediates). These are pattern counts. They cannot by themselves establish the number of unwind handlers.
+- Exit-time destructors registered with `atexit` include callbacks in the final part of `.text` (0x780740..0x7813D7 inclusive). Normal exit processes registrations in reverse order. The last stub begins at 0x7813CC.
 
 ## Boot order
 
 1. Windows maps the exe and runs the `DllMain` of every statically imported DLL. A DLL that the exe imports (or that a loader places in its import path) runs here, before any game code and while `.text` is still encrypted.
 2. The PE entry point 0xFAC310 calls the SteamStub thunk at 0xFAC315, which runs the unpacker at 0xFAC3D0. The unpacker decrypts `.text`, fills the import table and jumps to the original entry point. Details in 03-copy-protection.md.
-3. The original entry point is `mainCRTStartup` at 0x741DEC. It calls `__security_init_cookie` (0x74257C, which seeds the stack-guard value) and then `__scrt_common_main_seh` (0x741C78).
+3. The original entry point is `mainCRTStartup` at 0x741DEC. It calls `__security_init_cookie` (0x74257C, which seeds the stack-guard value) and then tail-jumps at 0x741DF9 to `__scrt_common_main_seh` (0x741C78).
 4. The C runtime runs the static initializers. The two walks use half-open ranges [0x782AC8, 0x782B10) and [0x7827F8, 0x782AC0), each beginning with a null slot. Many of them build a global object and register its destructor with `atexit` (0x741B38).
 5. `__scrt_common_main_seh` calls App_Main (0x277980).
 6. App_Boot (0x2DF210) seeds the game's random number generator at 0xC0746C from `GetSystemTime` (the low word of the FILETIME), gets the memory-block static (0x4E1670), sets up the 40 MB sub-allocator on the main heap (Heap_InitSub, 0x4E1900), creates the input globals (0x4E2F40: the 0x918-byte pad block, two pads x 0x3C entries) and then allocates the global managers from the main heap.
