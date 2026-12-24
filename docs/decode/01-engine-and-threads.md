@@ -125,17 +125,21 @@ Several workers use ktgl_CreateThread (0x566BA0), which calls the CRT thread rou
 
 The main thread runs the scene update. In battle the main routine hands the world, unit and action-manager update to ThreadUpdate and the camera and draw registration to ThreadRegister (in 0x457330: callbacks 0x458530 and 0x458990).
 
-Background jobs on the main thread go through an 8-slot job table at 0xC07040, guarded by the critical section at 0xC07020. Each slot is 0x20 bytes:
+Background jobs on the main thread go through an 8-slot job table at 0xC07040, guarded by the critical section at offset +0x10 of the object pointed to by 0xC07020. Each slot is 0x20 bytes:
 
 | Offset | Field |
 |---|---|
-| +0x00 | State: 0 empty, 1 queued, 2 running, 3 marked |
+| +0x00 | State: 0 empty, 1 queued, 2 running, 3 completed |
 | +0x08 | Job pointer |
 | +0x10 | Per-frame callback |
 | +0x18 | Priority (0x20 on add, 0x100 for empty; sort key) |
 | +0x1C | Time accumulated from the frame step while queued or running |
 
-Job_Add (0x2DC8F0) puts a job in the first empty slot and sorts the table. Job_Remove (0x2DC980) frees a slot unless it is running. Job_Sort (0x2DC3B0) orders queued, then running, then marked slots by priority. Job_Pump (0x2DCA00) starts slot 0 when it is queued and calls every slot's callback with (state, time). Voice playback, gallery models, DLC reads and battle set-up all use it. A ninth job is dropped without any error.
+Job_Add (0x2DC8F0) scans until it sees the same pointer or an empty slot, whichever comes first. It inserts only in the latter case. A completed entry beyond the first gap can therefore coexist with a new request for the same pointer. With all eight slots occupied, a ninth request leaves the existing jobs in place. Job_Remove (0x2DC980) leaves a running job alone and clears a matching queued or completed slot.
+
+Job_Sort (0x2DC3B0) places running jobs first, then queued jobs by ascending numeric priority, then empty slots and finally completed jobs. In 720 emulated permutations of a running job, two queued jobs, two completed jobs and a gap, the completed jobs kept their relative order.
+
+Job_Pump (0x2DCA00) calls 0x2DC260 for a non-null queued job in slot 0 and changes its state to 2. It checks both the job and callback pointers before calling the callback with (state, time) at 0x2DCB15. Only states 1 and 2 accrue time, and the increment at 0x2DCB11 is inside those pointer checks. Voice playback, gallery models, DLC reads and battle set-up use the queue.
 
 Worker threads use a small signal pair: Job_Signal (0x4E3280) clears a done flag under the job's critical section and sets its event, and Job_Wait (0x4E32C0) spins on `Sleep(0)` until the done flag is set. Worker_Stop (0x4E31E0) waits for the job, sets the quit byte +0x19, signals, joins the thread and clears the handles, so calling it twice is safe. The worker body is 0x4E3160.
 
