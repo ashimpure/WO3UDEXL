@@ -128,8 +128,8 @@ The archive layer runs on the FileReader, FileWriter and BackRead threads descri
 File_LoadById itself is synchronous: it reads in 1 MB pieces through the archive reader's vtable +0x18. BackRead runs the 8-slot job queue at 0xC07040 (0x20 bytes per slot; state 1 queued, 2 running, 3 done; kick 0x2DC260, cancel 0x2DC1B0, service 0x2DCA00). The sort at 0x2DC3B0 puts running jobs before queued jobs and leaves completed jobs after empty slots. See the job table in chapter 01 for callback timing. Unit models, weapon packs and event-scene motion files load on it:
 
 - The hub world (getter 0x4C6A0) queues back-read job 0x585E0. Through 0x5A240 it drains two request rings, 150 x 0x1D0 at hub +0x5491C (cursors +0x548C0 / +0x548C4) and 50 x 0x1C0 at hub +0x658FC (cursors +0x548D0 / +0x548D4), through 0x5A600 / 0x5A8C0. The model loader 0x54DC0 and the weapon-pack loader 0x5B410 call File_LoadById from there.
-- Job 0x59590 drains 3 event-scene requests (hub +0x6BBAC, 0x60 bytes each) through 0x5C9D0, which loads files 0x1E1C + k, 0x2649 + k and 0x26A0 + k (15-scripts-and-events.md).
-- The model file for each unit model comes from an s16 table at hub +0x4EBF6 (7 entries per model, 3 used per flag) and is refcounted in 122 slots at hub +0x6C4CC (0x55290). In Gauntlet (Mode bit 32) or Duel (mode byte +7 bit 0), 0x5C8F0 replaces slots 0 and 1 with files 0x27B + id and 0x30C + id.
+- Job 0x59590 drains 3 event-scene requests (hub +0x6BBAC, 0x60 bytes each) through 0x5C9D0, which handles motion file 0x1E1C + k, companion 0x2649 + k and optional companion 0x26A0 + k (15-scripts-and-events.md).
+- The motion pack selector at 0x5C8F0 reads signed 16-bit values from file 10102, beginning at hub +0x4EBF6 after the first flag word. Its result is a relative motion id. The loader at 0x55290 uses 122 slots at hub +0x6C4CC and adds 0x1A7F at 0x55364. See chapter 09 for the separate mode and section ranges.
 
 The ktgl path-based file system below is not on this path: FileSys_Read (0x55E3F0) has a single direct reference, a tail jump at 0x55C539 inside ktgl.
 

@@ -19,6 +19,16 @@ A character's moveset lives in motion packs. All 580 stock packs in 6792..7081 a
 | 4 | weapon motions (used by the action record's weapon motion slot) |
 | 5 | 2,048 bytes in nine stock cartridges, otherwise empty. Its purpose is unconfirmed. |
 
+**Gauntlet and Duel.** The selector at 0x5C8F0 normally uses words 1..3 of the seven-word row in file 10102 when its fourth argument is nonzero, otherwise words 4..6. If mode bit 32 or 56 is set, slots 0 and 1 use the overrides below. Slot 2 retains its table value. Add 6783 to the relative id to obtain the archive id.
+
+| Section s | Slot 0 relative id | Slot 1 relative id |
+|---|---|---|
+| 0..135 | 0x27B + s | 0x30C + s |
+| 200..208 | 0x23B + s | 0x2CC + s |
+| All other stock rows | Table value | Table value |
+
+Isolated execution checked 255 rows × 2 banks × 3 slots × 4 flag combinations. The overrides cover archive ids 7418..7562 and 7563..7707. All 290 files have six items, a 0x5000-byte action table and a 0x4800-byte attack table.
+
 Of 1,010 six-item cartridges, all have a 20,480-byte action table (320 records) and a body motion bundle. The attack table is present in 904 and holds 18,432 bytes (192 records). Item 2 is populated in 319, and item 4 in 305.
 
 The motion bundle holds a u32 slot count and a u32 G1A size per slot (0 = empty slot), padded to 16 bytes, then the G1A files in slot order. The pack loader is at 0xC54D0. An action record names its body motion by slot (u32 at +8) and its weapon motion by slot (u16 at +0x18). Slot 0x1FF (511) means none; for the weapon that leaves the weapon in its bind pose.
