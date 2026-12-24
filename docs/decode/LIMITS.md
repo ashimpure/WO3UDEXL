@@ -288,9 +288,9 @@ This table collects hard limits from the system pages. Addresses are RVAs (offse
 | UI | menu-button slots | 10 (x, y) slots shared by every table-driven menu | slot table 0xBA7200; CBriefingWin page builder 0x336CB0 | menus have no origin field of their own; editing a slot moves every menu that reads it |
 | UI | move-list section | below 0x96 (150) | 0x311700 (`cmp eax, 0x95`) | section clamped to -1: blank rows and another character's move text |
 | save | character records in SAVEDATA.BIN | 150 | Save_Serialize 0x2488F0 | no room |
-| save | rejected character record | first one | 0x258CA0 | every later record left zeroed |
+| save | rejected character record | first one | 0x258CA0 | serializer returns failure before processing later records |
 | save | weapons in SAVEDATA.BIN | 145 x 16 | 0x26C8C0 | no room |
-| save | Duel preset section check | 0x95 | 0x2629C0 | save cut short |
+| save | Duel preset section check | 0x95 | 0x2629C0 | serializer returns failure |
 | save | rewrite shorter than file | no truncate | SaveFile_OpenWrite 0x274E50 | old tail stays in the file |
 | save | commit / rollback coverage | 0x96 chars, 0x578 weapon rows, 0x91 x 16 stores | Progress_Commit 0x248C60 / Progress_Rollback 0x248D70 | data elsewhere never committed or rolled back |
 | save | Gauntlet unlock bits | s < 0x96 (160 bits) | GauntletUnlock_TestBit 0x265390; setters 0x251EC6, 0x42CF2C (+4 more), 0x433D21 | no bit; next bytes are the party shorts; an unguarded store writes into the saved head |
@@ -298,7 +298,7 @@ This table collects hard limits from the system pages. Addresses are RVAs (offse
 | save | suspended speech queue | 0x524 bytes | GD+0xE55A4; capture 0x1C60AF, restore 0x19CD92 | entries not in state 1 or 2 are reset |
 | save | level-99 mark list | sections 0..0x90 (0x91 stack bytes) | 0x42F30A, 0x3BA7E8, 0x4174F9, 0x36D6CA and siblings | a higher section writes one byte up the stack |
 | save | suspend unit records | units 0..179 | capture 0x64D20; resume respawn loop 0x1BEE26; restore 0xAAC60 | higher units are not saved and not respawned |
-| save | suspend blob | 0xA0000 bytes, fixed in the file; used up to blob +0x820FA | GD+0xA50C0; file offset 0x28008 | 0x1DF06 free bytes at the tail, zeroed at every capture |
+| save | suspend blob | 0xA0000 bytes, fixed in the file; used up to blob +0x820FA | GD+0xA50C0; file offset 0x2800C (four-byte prefix at 0x28008) | 0x1DF06 free bytes at the tail, zeroed at every capture |
 | save | weapon store commit copy | bytes +0x08..+0x1F of each 0x20-byte half | 0x26C830 | the first 8 bytes of each half are never copied |
 | save | suspend troop list | 30 words | Suspend_PackOfficerRec | overwrites the record's own fields, then the next record |
 | save | Customize slots | 20 + 30 | CustomData_CopySlot 0x2626E0 | index refused |
