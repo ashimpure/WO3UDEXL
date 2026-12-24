@@ -231,10 +231,12 @@ The game takes the upper 16 bits of the updated random state modulo 100 and sele
 | Sheet 0 offset | Meaning |
 |---|---|
 | +0x00 | u16 weapon id (XL type 02). Stock row i holds 1250 + i |
-| +0x02, +0x04, +0x06, +0x08 | material ids |
-| +0x0A..+0x0D | material counts |
-| +0x0E | u16 gold (XL type 02) |
+| +0x02, +0x04, +0x06, +0x08 | Four u16 material IDs. In rows 0..144 these are 256 + row index, an ID in 64..79, 0xFFFF and 0xFFFF |
+| +0x0A..+0x0D | Four u8 counts. Rows 0..144 store 2, 1, 0xFF, 0xFF |
+| +0x0E | u16 gold (XL type 02), 20,000 in every loaded weapon recipe |
 | +0x10, +0x11 | two u8 fields (XL type 03), both 2 in rows 0..144 |
+
+An offline run of the loader loops at 0x25749B..0x2575EC with stock file 14119 reproduced all 3,078 output bytes. The first 2,610 match sheet 0 rows 0..144 and the remaining 468 match sheet 1 rows 0..25. The eleven trailing rows across the two sheets stay on disk.
 
 Recipes are keyed by weapon row. The maker computes id - 1250 and accepts 0..0x90. A weapon row with no recipe row is never listed.
 
