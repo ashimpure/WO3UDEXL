@@ -25,7 +25,7 @@ The motion bundle holds a u32 slot count and a u32 G1A size per slot (0 = empty 
 
 ### Action and attack record fields
 
-The loader (0xC54D0 / 0xC38B0) converts each 64-byte file action record into a 0x50-byte record in memory; file bytes +0x2F and +0x34..+0x3F are never copied. 63 of the 64 action bytes have a known reader (only +0x11 has none), 92 of the 96 attack bytes, and all 16 bytes of the item 2 records. Of 1,010 six-item packs, 1,003 have distinct decoded contents. Counting only item 0 gives 331 distinct action tables. The 904 nonempty item 1 tables have 320 distinct contents. Entry 7112 has a little-endian pack header but its action fields show reversed byte order. For example, the weapon slot bytes 01 FF at +0x18 of the first record give 0xFF01 in little-endian order instead of 0x01FF.
+The loader (0xC54D0 / 0xC38B0) converts each 64-byte file action record into a 0x50-byte record in memory; file bytes +0x2F and +0x34..+0x3F are never copied. 63 of the 64 action bytes have a known reader (only +0x11 has none), 92 of the 96 attack bytes, and all 16 bytes of the item 2 records. Of 1,010 six-item packs, 1,003 have distinct decoded contents. Counting only item 0 gives 331 distinct action tables. The 904 nonempty item 1 tables have 320 distinct contents. Entry 7112 has a little-endian pack header but its action fields show reversed byte order. For example, the four bytes at +0x18 of the first action record are 00 00 01 FF in 7112 and FF 01 00 00 in both neighbouring packs. The low little-endian u16 at +0x18 therefore reads 0 in 7112 and 511 in 7111 and 7113.
 
 Action record:
 
