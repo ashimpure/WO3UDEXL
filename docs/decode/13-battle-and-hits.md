@@ -223,7 +223,7 @@ The musou gauge is actor +0x1A8 (max +0x1A4). Per-character cost getters are vf5
 
 Switch-in attacks are picked by Player_AttackSwitch (0x74B10). A quick switch needs the gauge at or above vf55 (vtable +0x1B8) and plays action 210. The heavy switch needs the outgoing character to be in an attack with the charge bit set (flag tester 0x1DE90 with bit 8) and the gauge at or above vf56 (vtable +0x1C0). Checked in game.
 
-The bond switch-in (0x35430, the 10105 case) has no gauge check, and it uses the bond row of the officer switching out (team +0x5A0 slot), not the incoming officer's. Checked in game.
+The bond switch-in (0x35430, file 10105) uses the outgoing officer's row. At 0x354D5 it reads the active slot from team +0x5A0, then copies the dword at team + slot × 0xF0 + 0xFC into team +0x1960 at 0x354EE. The call to 0x48F50 follows immediately. This path uses the +0xFC id even when the member's +0xF8 section differs. Prior gameplay testing reported no gauge requirement.
 
 Musou_Begin plays the musou motion and spends vf52 unless status 0x21 is on. For player sides it sets the true musou bit (+0x148 bit 20) when life is below 20 % of max or skill effect 0x35 is active. It releases the mount unless bit 54 is set.
 

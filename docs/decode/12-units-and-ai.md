@@ -95,11 +95,11 @@ Two different tests decide "is this an officer":
 
 ### Unit_CharacterId
 
-Unit_CharacterId (0x19AC0..0x19BC1) takes a unit pointer:
+Unit_CharacterId (0x19AC0..0x19BC1) takes a unit pointer. Offline emulation covered 17,656 fallback cases (types −1..2205 with eight battle and flag combinations) and 240 player cases using synthetic teams, both sides, five active slots and four player flag values. The player tests held the mode byte at 0xBED97C clear.
 
 | Case | Returns |
 |---|---|
-| In battle ([0xBC2BB0] non-zero) and player-controlled (+0x148 & 7), type 0x7C4..0x7C8 / 0x7C9..0x7CD | the section of team member type - 0x7C4 / type - 0x7C9 of side 0 / 1: team block 0xBC4D20 + side x 0x1968 + m x 0xF0 + 0xF8 |
+| In battle ([0xBC2BB0] non-zero) and player-controlled (+0x148 & 7), type 0x7C4..0x7C8 / 0x7C9..0x7CD | the section of team member type - 0x7C4 / type - 0x7C9 of side 0 / 1: pointer stored at [0xBC4D20] + side x 0x1968 + m x 0xF0 + 0xF8 |
 | Same, type 0x7C2 / 0x7C3 | the section of the side's active member (team +0x5A0) |
 | Same, but the online-play byte 0xBED97C is set and the section is a template 0x91..0x95 | the member's stand-in id at +0xFC |
 | Same, any other type | a read at side -1, before the team block. Stock player units are always 0x7C2..0x7CD, so stock never takes it |
