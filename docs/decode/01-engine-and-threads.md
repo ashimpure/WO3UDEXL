@@ -12,7 +12,8 @@ The game is a 64-bit MSVC build on Koei Tecmo's own engine library, ktgl (Koei T
 |---|---|---|
 | `.text` (code) | 0x1000, virtual size 0x7803D8, on-disk raw size 0x780400 | Encrypted on disk. The last bytes, 0x780740..0x7813CA, are the compiler's exit-time destructor stubs |
 | Import address table | 0x782000, directory size 0x7E8 | e.g. GetModuleHandleA 0x782140, GetProcAddress 0x782228, LoadLibraryA 0x782230, GetModuleHandleW 0x7822E0 |
-| Static initializer table (`.CRT$XCU`) | pointers at 0x7829D8.. | Run by the C runtime before `main` |
+| C initializers | 8 pointers at 0x782AD0..0x782B08 | 0x741CCE calls 0x75B2A0 first. A nonzero result stops the walk and the startup path returns 255. |
+| C++ initializers | 88 pointers at 0x782800..0x782AB8 | 0x741CEF calls 0x75B228 after the C initializers succeed. The walker skips null entries and ignores callback results. |
 | TLS directory | 0xAEDBB0 | The first pointer in the callback array at RVA 0x782B20 is null in the reference image |
 | `.pdata` (unwind table) | 0xEFE000, size 0x4F464 | 27,059 RUNTIME_FUNCTION entries |
 | `.bind` (SteamStub) | 0xFAC000, size 0x32718 | Copy protection stub. The PE entry point 0xFAC310 is here |
@@ -29,7 +30,7 @@ The compiler also generates two kinds of tiny code that show up between function
 1. Windows maps the exe and runs the `DllMain` of every statically imported DLL. A DLL that the exe imports (or that a loader places in its import path) runs here, before any game code and while `.text` is still encrypted.
 2. The PE entry point 0xFAC310 calls the SteamStub thunk at 0xFAC315, which runs the unpacker at 0xFAC3D0. The unpacker decrypts `.text`, fills the import table and jumps to the original entry point. Details in 03-copy-protection.md.
 3. The original entry point is `mainCRTStartup` at 0x741DEC. It calls `__security_init_cookie` (0x74257C, which seeds the stack-guard value) and then `__scrt_common_main_seh` (0x741C78).
-4. The C runtime runs the static initializers. Many of them build a global object and register its destructor with `atexit` (0x741B38).
+4. The C runtime runs the static initializers. The two walks use half-open ranges [0x782AC8, 0x782B10) and [0x7827F8, 0x782AC0), each beginning with a null slot. Many of them build a global object and register its destructor with `atexit` (0x741B38).
 5. `__scrt_common_main_seh` calls App_Main (0x277980).
 6. App_Boot (0x2DF210) seeds the game's random number generator at 0xC0746C from `GetSystemTime` (the low word of the FILETIME), gets the memory-block static (0x4E1670), sets up the 40 MB sub-allocator on the main heap (Heap_InitSub, 0x4E1900), creates the input globals (0x4E2F40: the 0x918-byte pad block, two pads x 0x3C entries) and then allocates the global managers from the main heap.
 7. File_MountAll (0x2DDF30) opens the archives, loads their indexes and starts the FileReader, FileWriter and BackRead threads (02-archives-and-files.md). It runs inside step 6: App_Boot calls it at 0x2DF2C4, after Heap_InitSub, the input globals and the copy of the language setting into scene manager +0x24, and before it allocates the global managers. If it returns false, App_Boot fails (0x2DF2CB).
