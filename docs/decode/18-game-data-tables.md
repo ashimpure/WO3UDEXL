@@ -207,10 +207,19 @@ For file 14285, `Mission_CheckKillTarget` 0x23FF00 raises team +0x1950 on a KO o
 
 ## Growth and EXP
 
-- EXP table: Item 15. Level 99 is the cap (GD+0x1DA3CC).
+- File 32 item 15 contains 100 u32 EXP thresholds starting at +0x11. The runtime table starts at GD+0x1DA240. Its final two values are 432,600 at index 98 and 437,600 at index 99 (GD+0x1DA3CC). The level cap is 99. Isolated camp tests covered one point below and exactly at each of the 99 increases for all four growth types.
 - Per-KO EXP base (table 0xAC6C58): 900 listed target officer, 600 playable officer (id < 150), 300 generic officer (150..0x60D), 100 other, 3 / 2 soldiers; times difficulty x1.0, x1.0, x1.5, x2.0; times the EXP-up skill and boosts.
 - `Battle_GiveExp` (0x240BE0) adds EXP to the member's battle record; `Battle_CheckLevelUp` (0x239250) levels up while EXP reaches the next table entry and rolls stat gains.
-- Level-up gains: each of 4 stats rolls one of 3 outcomes with weights chosen by growth type (block +0x64). Gains are +5/+6/+7 for three stats and +2/+3/+4 for one. Caps are block +0x10..+0x1C (each <= 999) plus bonus +0x100..+0x106. The camp Level Up preview uses the same tables (0x25B240).
+- Each stat uses three weights selected by the growth type at block +0x64. The camp calculation (0x25B240) and battle check (0x239250) read the same tables. Stat caps use the fields at +0x10 through +0x1C, limited to 999 before adding bonuses from +0x100 through +0x106.
+
+| Roll order | Gain choices | Weight table RVA | Type 0 | Type 1 | Type 2 | Type 3 |
+|---|---|---|---|---|---|---|
+| 1 | 5 / 6 / 7 | 0xAC6D30 | 40/50/10 | 70/30/0 | 80/20/0 | 60/40/0 |
+| 2 | 2 / 3 / 4 | 0xAC6D00 | 50/50/0 | 40/60/0 | 30/60/10 | 30/70/0 |
+| 3 | 5 / 6 / 7 | 0xAC6CC0 | 80/10/10 | 80/20/0 | 90/10/0 | 70/30/0 |
+| 4 | 5 / 6 / 7 | 0xAC6C70 | 80/20/0 | 80/10/10 | 70/30/0 | 90/10/0 |
+
+The game takes the upper 16 bits of the updated random state modulo 100 and selects the first cumulative weight **greater than or equal to** the roll. For the first stat at type 0, rolls 0..40 give 5, 41..90 give 6 and 91..99 give 7 before caps. The inclusive comparisons are at 0x2393D5, 0x239435, 0x239488 and 0x2394EA in battle. In isolated camp tests, an independent calculation matched all 8,000 rolled gains across 500 starting states per growth type.
 - Pooled EXP from the result screen goes to GD+0x34ED8 (cap 9,999,999) and is spent at camp (`Camp_LevelUp`, 0x32DFD0). Gold is GD+0x34EDC (cap 9,999,999); the second currency spent by alchemy is GD+0x4113C (cap 999).
 
 ## Alchemy recipes (file 14119)
