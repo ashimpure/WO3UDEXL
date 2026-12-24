@@ -7,9 +7,9 @@
       "area": "Character additions",
       "state": "in-progress",
       "progress": 2,
-      "summary": "I've now tried four new officers in battle, starting with Nobuyuki Sanada and Takamaru. Kojūrō Katakura and Lady Hayakawa are the latest additions to testing.",
-      "activity": "Trying out Nobuyuki and Kojūrō as officers you meet in battle, alongside work on Lady Hayakawa's moves and dialogue.",
-      "description": "I started with Nobuyuki Sanada from Samurai Warriors 4, followed by Takamaru from Samurai Warriors 3. Kojūrō Katakura and Lady Hayakawa have since joined them in separate tests. None of them replace anyone from the original cast.\n\nThe percentage here covers everyone I'd like to bring over eventually, so it'll stay fairly low for a while. You can follow each character's progress separately below.",
+      "summary": "I've tried four new officers in battle so far.",
+      "activity": "Testing Lady Hayakawa's moves and dialogue.",
+      "description": "Nobuyuki Sanada and Takamaru are in the private alpha. I'm testing Kojūrō Katakura and Lady Hayakawa separately.",
       "substreams": [
         {
           "id": "nobuyuki-sanada",
@@ -17,9 +17,9 @@
           "area": "Samurai Warriors 4",
           "state": "in-progress",
           "progress": 75,
-          "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3, right down to the three tornadoes he summons during a Triple Attack.",
-          "activity": "Checking how often Nobuyuki can hit the same enemy while they're in the air.",
-          "description": "You'll find Nobuyuki under Samurai 4 on the character select screen. He has his own slot now, so Kojirō is back where you'd expect to find him. I've brought over his original outfit, artwork, stats and all six weapons, each with its own card.\n\nI've also given Nobuyuki two recolours inspired by Ieyasu's armour. Standard costume 2 pairs navy blue with white ties, while Standard costume 3 has pearl-white coat panels and cobalt blue ties. His original red outfit is still the default.\n\nBoth blades leave trails when Nobuyuki swings them together, and the camera follows his leap at the end of a Triple Attack. I've also adjusted how often a single attack can catch the same enemy. I'm checking the damage and how far each hit sends enemies flying. I've also matched the reach of his attacks, his projectiles and the colours of his effects to Samurai Warriors 4. Fire and drain skills work on his weapons too.\n\nHis Musou used to restart a few frames in or occasionally crash the game. In the test build the tornadoes follow him as he moves, turning as they do in Samurai Warriors 4. His Musou and True Musou cameras follow the original sequence and ease out at the end. You'll also see his own close-up and Musou kanji.\n\nUsing Nobuyuki's original skeleton lets his arms and sleeves twist as they did in Samurai Warriors 4. His hair, cloth and shadow now match his model, and you'll see his own animations when he lands a jump, gets back up or fights on horseback, including his mounted Musou. Switching officers works again with Nobuyuki in the party, with each officer keeping their own entry attack.\n\nYou'll hear his original voice when you pick him and throughout battle, from individual attack shouts to subtitled dialogue. His move list reflects his Samurai Warriors 4 moveset as well. His True Triple Attack finale, galloping attacks and weapon parts now follow Samurai Warriors 4. His musou cut-in and triple-rush panels are framed on his face, he has a double-jump flip, and his small menu portrait is the same size as everyone else's. I've also fixed a crash when his weapon clashed with an enemy's.\n\nStandard costumes 4 to 6 use the older Nobuyuki from Samurai Warriors: Spirit of Sanada. You can keep his red armour or pick one of the two Tokugawa colour schemes.",
+          "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3.",
+          "activity": "Checking how often his attacks hit airborne enemies.",
+          "description": "You'll find Nobuyuki under Samurai 4 with all six weapons and his tornado Musou. Costumes 4 to 6 let you play as his older self from Spirit of Sanada.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -82,9 +82,9 @@
           "area": "Samurai Warriors 3",
           "state": "in-progress",
           "progress": 60,
-          "summary": "If you've played Takamaru in Samurai Warriors 3, you'll recognise the controls in the test build, including the combination for his invisibility skill.",
-          "activity": "Going through the rest of Takamaru's moves after finding more that don't play properly.",
-          "description": "Takamaru has his own place on the roster, with his original model, selection artwork and katanas under their Samurai Warriors 3 names. His attacks and Musou use the same inputs as before, and he can use his moves even when the computer is controlling him. I've checked the textures on all six weapons in the Gallery and adjusted the angle of the last two in his hand. I'm still comparing the shine on the blades and the trails they leave with Samurai Warriors 3.\n\nI've given him a separate voice set so he no longer shares Nobuyuki's. His selection line, battle dialogue and attack shouts all come from Samurai Warriors 3. You'll also see his portrait in battle messages, the Emotion Chart and the lottery. Weapon skills such as fire follow the timing of his original moves. He no longer freezes for a second when he lands from a jump, and his projectiles show up properly.",
+          "summary": "Takamaru keeps his Samurai Warriors 3 controls.",
+          "activity": "Fixing attacks that don't play properly.",
+          "description": "Takamaru fights with his twin katanas and can turn invisible using the same Special Skill as in Samurai Warriors 3.",
           "substreams": [],
           "screenshots": [
             {
@@ -105,9 +105,9 @@
           "area": "Samurai Warriors 4",
           "state": "in-progress",
           "progress": 40,
-          "summary": "Kojūrō is the third character I'm bringing over, with his model and moveset from Samurai Warriors 4.",
-          "activity": "Getting Kojūrō into the test build.",
-          "description": "Kojūrō has been through his first test battles without crashing. I compared the reach and timing of his attacks with Samurai Warriors 4 and they match.\n\nI've also converted the metal on his armour so the steel and gold shine as they should. Samurai Warriors 4 doesn't have every move Orochi 3 needs, so he borrows one of Masamune's jumping attacks.",
+          "summary": "I'm bringing Kojūrō over from Samurai Warriors 4.",
+          "activity": "Testing Kojūrō in battle.",
+          "description": "In his first test battles, Kojūrō's attacks matched the timing and reach they had in Samurai Warriors 4.",
           "screenshots": [
             {
               "src": "assets/screenshots/kojuro-gallery.png",
@@ -123,9 +123,9 @@
           "area": "Samurai Warriors 4",
           "state": "in-progress",
           "progress": 15,
-          "summary": "Lady Hayakawa has made it into her first test battles, with three outfits to try in the Gallery.",
-          "activity": "Checking her facial animations and matching her voice lines to her attacks.",
-          "description": "I've been trying out Lady Hayakawa in battle with her moves from Samurai Warriors: Spirit of Sanada. Her three outfits come from Samurai Warriors 4. The alternate costume names are temporary while I work on the port.\n\nThe screenshots below are from an early test. She isn't in the first private alpha.",
+          "summary": "Lady Hayakawa has had her first few battles in Orochi 3.",
+          "activity": "Matching her voice lines and expressions to her attacks.",
+          "description": "I'm trying out her Spirit of Sanada moveset with three outfits from Samurai Warriors 4.",
           "substreams": [],
           "screenshots": [
             {
@@ -217,9 +217,9 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "I've gathered 149 outfits for 64 officers here, from the Samurai Warriors costumes to the four DLC outfits originally exclusive to Asia.",
-      "activity": "Checking how the outfits move during attacks, particularly around the knees and sleeves.",
-      "description": "You can browse all 149 outfits below or open a section to see just the costumes from that series. Search by officer, game or costume number, then select a screenshot to see it at full size.\n\nMost of the outfits appear under Xtreme Costume alongside the originals. The four Asia DLC outfits keep their Downloaded costume numbers.\n\nI've added three views of Nobuyuki under Soft lighting on 24 December. The other screenshots are from 23 December. I've since made further adjustments to the way some of the fabrics move and how the armour catches the light.",
+      "summary": "Browse 149 outfits for 64 officers.",
+      "activity": "Checking sleeves and skirts during attacks.",
+      "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme Costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
       "substreams": [
         {
           "id": "dynasty-warriors-costumes",
@@ -227,9 +227,9 @@
           "area": "Dynasty Warriors series",
           "state": "in-progress",
           "progress": 5,
-          "summary": "You can see all 22 Overlords outfits in the Gallery below, including both of Guo Jia's. I'd like to bring over designs from Dynasty Warriors 8, 9 and Origins as well.",
-          "activity": "Checking how the Overlords costumes move in battle.",
-          "description": "I'd like to bring over outfits from Dynasty Warriors 8, 9 and Origins as well as Overlords. That covers characters from Wei, Wu, Shu and Jin, along with those under Other.",
+          "summary": "The first 22 outfits come from Dynasty Warriors: Overlords.",
+          "activity": "Checking how the fabric moves in battle.",
+          "description": "Both of Guo Jia's Overlords outfits are here. I'd also like to bring over designs from Dynasty Warriors 8, 9 and Origins.",
           "screenshots": [],
           "substreams": [
             {
@@ -238,9 +238,9 @@
               "area": "Dynasty Warriors 8",
               "state": "planning",
               "progress": 0,
-              "summary": "I'd like to include outfits from Dynasty Warriors 8 in the Xtreme Costume list.",
+              "summary": "Dynasty Warriors 8 outfits for the returning cast.",
               "activity": "Costumes from Dynasty Warriors 8.",
-              "description": "I'll list the characters here as I start bringing their Dynasty Warriors 8 outfits over to Orochi 3.",
+              "description": "I'd like to add these to the Xtreme Costume list.",
               "screenshots": []
             },
             {
@@ -249,9 +249,9 @@
               "area": "Dynasty Warriors 9",
               "state": "planning",
               "progress": 0,
-              "summary": "Dynasty Warriors 9 is one of the games I have in mind for the returning cast's extra outfits.",
+              "summary": "Outfits from Dynasty Warriors 9.",
               "activity": "Outfits for returning Dynasty Warriors characters.",
-              "description": "These costumes are still on the wishlist. You'll be able to follow each character's progress here once work begins.",
+              "description": "I'd like to bring back some of the cast's Dynasty Warriors 9 designs.",
               "screenshots": []
             },
             {
@@ -260,9 +260,9 @@
               "area": "Dynasty Warriors: Origins",
               "state": "planning",
               "progress": 0,
-              "summary": "I'm planning to bring some of the Dynasty Warriors: Origins designs to Orochi 3.",
+              "summary": "Costumes from Dynasty Warriors: Origins.",
               "activity": "Costumes from Origins.",
-              "description": "This is where I'll keep track of the Origins outfits as I start work on each character.",
+              "description": "I'd like to bring some of the Origins outfits over to Orochi 3.",
               "screenshots": []
             },
             {
@@ -271,9 +271,9 @@
               "area": "other Dynasty Warriors games",
               "state": "in-progress",
               "progress": 70,
-              "summary": "I'm testing 22 Dynasty Warriors: Overlords costumes with their original cloth physics, including two outfits for Guo Jia.",
-              "activity": "Checking the fit and movement of the revised Overlords outfits.",
-              "description": "Each outfit has its own Xtreme Costume slot. I've used the original Overlords physics for hair, capes, sashes and ribbons, so they follow the character's movements as they do in Overlords. The materials give each costume its colour and texture, from the weave of the fabric to the way metal catches the light.\n\nI've adjusted how the capes and panels hang on Guan Yu, Zhang Fei, Liu Bei, Lu Bu and Sima Shi. Zhuge Liang and Liu Bei's skirts sit closer to the originals when standing and running, with smoother movement between steps. During attacks there's less clipping around the legs on Zhuge Liang, Guan Ping, Cai Wenji and Sima Shi. I've also adjusted Sima Shi's robe.\n\nThe latest test build closes gaps along the clothing, including the last few on Cao Pi and Guan Ping. Cao Pi, Sun Shangxiang, Diaochan and Da Qiao have hands that match the rest of the cast, while Lu Xun and Cao Pi are closer to their original proportions. Hair has cleaner edges, with Guan Ping using the hair from his regular outfit.\n\nI've tidied up stray strips of fabric on Da Qiao, Ma Chao and Guan Yu, matched Da Qiao's skin to the game's lighting and fixed a freeze when loading a battle with Ma Chao's outfit equipped.",
+              "summary": "22 Overlords outfits, including two for Guo Jia.",
+              "activity": "Checking the fit in battle.",
+              "description": "I've kept the original Overlords physics so capes, sashes and ribbons follow each officer as they fight.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/wardrobe/cai-wenji-xtreme-costume-1.png",
@@ -417,9 +417,9 @@
           "area": "Samurai Warriors series",
           "state": "in-progress",
           "progress": 15,
-          "summary": "The Gallery covers 87 outfits from Samurai Warriors 4 and 31 from Samurai Warriors 3 Z Special. You can also see three outfits for the older Nobuyuki from Spirit of Sanada.",
-          "activity": "Checking for gaps in the fabric and clipping during attacks.",
-          "description": "Each outfit goes to the character who wore it in the original game. Once I've worked through the earlier costumes, I'd like to include some from Samurai Warriors 4-II and 5 as well.",
+          "summary": "The collection includes 87 Samurai Warriors 4 outfits and 31 from Samurai Warriors 3 Z Special.",
+          "activity": "Checking for gaps in the fabric during attacks.",
+          "description": "You'll also find three looks for the older Nobuyuki from Spirit of Sanada. I'd like to add outfits from 4-II and 5 as well.",
           "screenshots": [
             {
               "src": "assets/screenshots/wardrobe/nobuyuki-older-red-soft.png",
@@ -447,9 +447,9 @@
               "area": "Samurai Warriors 4",
               "state": "in-progress",
               "progress": 70,
-              "summary": "I've photographed the 87 Samurai Warriors 4 outfits currently available in the Gallery, including the DLC designs.",
-              "activity": "Tidying up seams and clipping after the hair and cape fixes.",
-              "description": "I'd like to include every Samurai Warriors 4 outfit for characters who appear in Orochi 3. Several characters already have a choice of Xtreme Costumes in the test build, marked with a separate icon beside their original outfits.\n\nI've kept the full detail of the original designs while adjusting their sheen to suit the lighting here. Glasses and other transparent pieces display properly, and there's less clipping where fabric meets the body.",
+              "summary": "87 outfits from Samurai Warriors 4, including DLC.",
+              "activity": "Tidying up seams and clipping.",
+              "description": "I'm aiming to include every Samurai Warriors 4 outfit for officers who appear in Orochi 3.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/wardrobe/aya-xtreme-costume-1.png",
@@ -981,9 +981,9 @@
               "area": "Samurai Warriors 4-II",
               "state": "planning",
               "progress": 0,
-              "summary": "I'd like to expand the Samurai Warriors 4 selection with outfits from 4-II.",
+              "summary": "Extra outfits from Samurai Warriors 4-II.",
               "activity": "Additional designs from Samurai Warriors 4-II.",
-              "description": "I'll keep the 4-II costumes separate here so you can see which designs come from each game as I bring them over.",
+              "description": "I'd like to expand the Samurai Warriors 4 selection with designs from 4-II.",
               "screenshots": []
             },
             {
@@ -992,9 +992,9 @@
               "area": "Samurai Warriors 5",
               "state": "planning",
               "progress": 0,
-              "summary": "The Samurai Warriors 5 designs are also on my costume wishlist.",
+              "summary": "Samurai Warriors 5 outfits are on my wishlist.",
               "activity": "Outfits from Samurai Warriors 5.",
-              "description": "I haven't started on this set yet. Once I do, I'll list the outfits here under the characters who wear them.",
+              "description": "I'd like to see how the Samurai Warriors 5 designs look on the returning cast.",
               "screenshots": []
             },
             {
@@ -1003,9 +1003,9 @@
               "area": "other Samurai Warriors games",
               "state": "complete",
               "progress": 100,
-              "summary": "I've brought over 31 of the Samurai Warriors 3 Z Special costumes that were missing from Orochi 3.",
+              "summary": "31 outfits from Samurai Warriors 3 Z Special.",
               "activity": "Any remaining adjustments are part of the wider costume work.",
-              "description": "You'll find the extra Samurai Warriors 3 Z Special outfits under Xtreme Costume, complete with their original physics. I'll handle any further fixes alongside the other costume sets.",
+              "description": "I've restored the missing outfits with their original cloth physics. You'll find them under Xtreme Costume.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-4.png",
@@ -1203,9 +1203,9 @@
           "area": "Other games",
           "state": "in-progress",
           "progress": 45,
-          "summary": "I've also looked outside the Warriors series for costumes, including Sophitia's from Soulcalibur and Okuni's from Nioh 2.",
+          "summary": "Sophitia and Okuni have outfits from outside the Warriors series.",
           "activity": "Checking Okuni's skirt and sleeves in battle.",
-          "description": "One of the outfits I've brought back for Sophitia is the one from the PlayStation 3 release that was missing on PC. I'll add other characters here as I start work on their costumes.",
+          "description": "I've brought over designs from Soulcalibur and Nioh 2, including a PS3 guest outfit that never made it to PC.",
           "screenshots": [],
           "substreams": [
             {
@@ -1214,9 +1214,9 @@
               "area": "Soulcalibur",
               "state": "in-progress",
               "progress": 35,
-              "summary": "Sophitia's Broken Destiny skirt moves as it should in battle, although her braid still needs some work.",
-              "activity": "Correcting how her braid moves outside the Gallery.",
-              "description": "Her braid hangs properly when you view the Soulcalibur: Broken Destiny outfit in the Gallery, but drops to the ground as soon as you take her into battle. I'd also like to bring over a few of her Soulcalibur 2 outfits later on.\n\nYou can find her blue and white costume in the separate PlayStation 3 guest pack section.",
+              "summary": "Sophitia's Broken Destiny outfit is in testing.",
+              "activity": "Fixing the braid in battle.",
+              "description": "Her skirt moves properly in battle, though her braid still drops to the ground outside the Gallery.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.png",
@@ -1232,9 +1232,9 @@
               "area": "Nioh 2",
               "state": "in-progress",
               "progress": 70,
-              "summary": "I'm testing Okuni's Nioh 2 costume with separate cloth movement for her skirt and sleeves.",
-              "activity": "Checking where Okuni's knee still shows through the skirt during attacks.",
-              "description": "I've corrected the way Okuni's hair appears in the Gallery and adjusted the fit of her Nioh 2 skirt. It sits better once she comes to a stop, though her knee can still poke through during an attack.",
+              "summary": "Okuni wears her Nioh 2 outfit in the test build.",
+              "activity": "Adjusting the fit of her skirt.",
+              "description": "Okuni's skirt and sleeves move independently now, though her knee still pokes through during some attacks.",
               "substreams": [],
               "screenshots": [
                 {
@@ -1251,9 +1251,9 @@
               "area": "Warriors Orochi 3 (PlayStation 3)",
               "state": "complete",
               "progress": 100,
-              "summary": "I've brought back the outfit Sophitia had in the PlayStation 3 guest pack.",
+              "summary": "Sophitia's PS3 guest costume returns on PC.",
               "activity": "Sophitia's extra costume is available under Xtreme Costume.",
-              "description": "This outfit was missing from the PC release. I've given it an Xtreme Costume slot of its own, complete with cloth physics and lighting to match Sophitia's regular outfit.",
+              "description": "You'll find the missing PlayStation 3 outfit under Xtreme Costume alongside Sophitia's usual designs.",
               "substreams": [],
               "screenshots": [
                 {
@@ -1277,7 +1277,7 @@
           "area": "Warriors Orochi 3 Ultimate (Asia)",
           "state": "complete",
           "progress": 100,
-          "summary": "Da Ji, Gracia and Lu Xun can wear the costumes originally released as DLC in Asia.",
+          "summary": "Four outfits originally released as DLC in Asia.",
           "activity": "All four costumes are available in the build.",
           "description": "I've brought over four outfits from the Asian release, one each for Da Ji and Gracia and two for Lu Xun.",
           "substreams": [],
@@ -1324,9 +1324,9 @@
       "area": "Weapons for existing characters",
       "state": "in-progress",
       "progress": 10,
-      "summary": "The first weapons I've added for the existing cast come from DLC originally exclusive to Asia.",
+      "summary": "The first 12 additions come from the Asian DLC.",
       "activity": "All 12 DLC weapons are in the build.",
-      "description": "I'd like to give some of the original cast a wider choice of weapons. I've started with the Asian DLC and haven't settled on which weapons to bring over from elsewhere in the series yet.",
+      "description": "I've started with the Asia-exclusive weapons while I decide what else to bring over from the series.",
       "substreams": [
         {
           "id": "asia-dlc-weapons",
@@ -1334,7 +1334,7 @@
           "area": "Warriors Orochi 3 Ultimate (Asia)",
           "state": "complete",
           "progress": 100,
-          "summary": "All 12 weapons from the Asia-exclusive DLC appear in their owners' weapon lists.",
+          "summary": "All 12 DLC weapons are available to equip.",
           "activity": "The full set is available to equip.",
           "description": "Among the 12 additions you'll find Zhao Yun's Martial Dragon Spear and Ma Chao's Echo of Justice, both listed alongside their usual weapons.",
           "substreams": [],
@@ -1360,9 +1360,9 @@
       "area": "Character and costume selection",
       "state": "in-progress",
       "progress": 65,
-      "summary": "There's room on the roster for new characters like Nobuyuki, while extra outfits appear alongside the originals as Xtreme Costumes.",
-      "activity": "Trying several Xtreme Costumes on the same character.",
-      "description": "Adding a character means finding room for them wherever you pick an officer, from the new Samurai 4 tab to the Duel menu. This section covers how the game handles those extra spaces. You can follow work on the characters and outfits themselves separately.",
+      "summary": "Extra slots for officers and costumes.",
+      "activity": "Trying several extra outfits on one officer.",
+      "description": "New officers get their own place on the roster, so you can still pick everyone from the original game.",
       "substreams": [
         {
           "id": "extra-character-slots",
@@ -1370,9 +1370,9 @@
           "area": "Character selection",
           "state": "in-progress",
           "progress": 75,
-          "summary": "Giving Nobuyuki a slot beyond the original roster limit means Kojirō can keep his usual place.",
-          "activity": "Checking Nobuyuki's new slot across the menus and game modes.",
-          "description": "I've made room for hundreds of extra officers. Nobuyuki was the first to move into a new slot, where he can equip his own weapons, fight and level up without losing progress when you save.\n\nThe extra slots work in the Gallery, Duel, Gauntlet and Musou Battlefields, including a fix for a crash when confirming your choice of officer. New characters can take part in Triple Attacks or fight under computer control with their own weapons and horses. Gauntlet parties with the new characters save and load. Their own alchemy recipes show up at the Gauntlet camp too.",
+          "summary": "Nobuyuki has his own slot, leaving Kojirō in place.",
+          "activity": "Checking the extra slots across game modes.",
+          "description": "Nobuyuki was the first officer I tried beyond the original roster limit. He keeps his weapons and levels when you save.",
           "screenshots": []
         },
         {
@@ -1381,9 +1381,9 @@
           "area": "Character selection",
           "state": "in-progress",
           "progress": 50,
-          "summary": "You'll find Nobuyuki under the new Samurai 4 tab in both Officer Select and Duel.",
-          "activity": "The Gallery is next in line for the Samurai 4 tab.",
-          "description": "I've left room under Samurai 4 for more characters from the same game. I'd like to use the same grouping in the Gallery before deciding which other tabs to add.",
+          "summary": "A new Samurai 4 tab for Officer Select and Duel.",
+          "activity": "Adding the tab to the Gallery.",
+          "description": "You'll find Nobuyuki under Samurai 4 in both menus. I'd like to add the same tab to the Gallery.",
           "screenshots": [
             {
               "src": "assets/screenshots/nobuyuki-charsel.jpg",
@@ -1398,9 +1398,9 @@
           "area": "Costume selection",
           "state": "in-progress",
           "progress": 60,
-          "summary": "Each character can have several Xtreme Costumes, even if they've already filled every original costume slot.",
-          "activity": "Checking how the game handles several extra outfits on one officer.",
-          "description": "I've extended the costume list so you can switch between the original outfits and the ones I've brought over. New characters like Nobuyuki get the same choice of slots. I've also fixed a problem where selecting certain Xtreme Costumes could reset your save progress. Ported outfits can now sit in the downloadable costume slots too, and a Gallery crash from two outfits sharing a file is fixed.",
+          "summary": "Officers can have several Xtreme Costumes.",
+          "activity": "Testing officers with several extra outfits.",
+          "description": "You can switch between new outfits and the originals even if every standard costume slot is full.",
           "screenshots": [
             {
               "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.png",
@@ -1419,9 +1419,9 @@
       "area": "Movesets",
       "state": "planning",
       "progress": 0,
-      "summary": "I'd like to give some of the existing cast their movesets from later Warriors games.",
+      "summary": "New attacks for familiar officers.",
       "activity": "Updated movesets for returning characters.",
-      "description": "This covers characters you can already play in Orochi 3. The idea is to bring over attacks they gained in later appearances, with work on entirely new characters tracked separately.",
+      "description": "I'd like to give some of the original cast moves they picked up in later Warriors games.",
       "substreams": [],
       "screenshots": []
     },
@@ -1431,9 +1431,9 @@
       "area": "Visual quality",
       "state": "in-progress",
       "progress": 75,
-      "summary": "I've been working on a slightly more filmic look for Orochi 3, with softer shadows on characters and reflections that pick up the scenery around them.",
-      "activity": "Reviewing how much memory the graphics add-on keeps between battles.",
-      "description": "You can choose between Performance, Balanced and Quality in the graphics add-on. I've smoothed out jagged edges and colour gradients, with sharper textures on distant soldiers and on surfaces viewed at an angle.\n\nScenery casts shadows across the stage, with softer edges and a little extra shading where surfaces meet. A second layer of fog adds depth in the distance, particularly where shafts of light come through. You'll also see reflections on water, softer shading on skin and a new sheen to hair.\n\nI'm testing reflections on armour that vary with the finish of the metal. Polished areas pick up a clearer picture of the surroundings than rougher ones. I've built HD textures for every stage and am trying out how light bounces off nearby surfaces. The glass-shattering effect from the PlayStation 3 version is back for True Musou finishers too.\n\nThe latest test build frees up more memory between battles by letting go of old shading and texture data. I still saw a severe slowdown after more than a hundred consecutive reloads of the same stage.\n\nHD textures now load in the background, which should mean fewer hitches. Recent fixes cover shadows appearing suddenly, flashes during camera pans and a brief darkening of the picture. I've also addressed slowdown on the Gauntlet DLC stage, a hang and two crashes while loading battles, and occasional crashes on startup, during play or when changing display settings.\n\nIn the test build, press Y on a controller or F8 on a keyboard in the Gallery to cycle through Soft, Daylight, Warm, Cool and Original lighting. The name of the current setting appears at the bottom of the screen.",
+      "summary": "Softer shadows, reflections and HD stage textures.",
+      "activity": "Checking memory use between battles.",
+      "description": "Choose Performance, Balanced or Quality in the graphics add-on. In the Gallery, press Y or F8 to cycle through five lighting options.",
       "substreams": [],
       "screenshots": [
         {
@@ -1468,9 +1468,9 @@
       "area": "Menus and accessibility",
       "state": "in-progress",
       "progress": 70,
-      "summary": "I've rescaled the menus for a wider range of screens and added button prompts for Xbox, PlayStation 5 and Switch 2 controllers.",
-      "activity": "Looking into why some officer cards sit too low on the Bonds screen in camp.",
-      "description": "The new scaling carries through to the Gallery and the rest of the menus. I've checked the layouts at 16:9, 16:10 and 21:9, with prompts for all three controller families.",
+      "summary": "Rescaled menus with Xbox, PS5 and Switch 2 prompts.",
+      "activity": "Realigning officer cards on the Bonds screen.",
+      "description": "I've checked the new layouts at 16:9, 16:10 and 21:9, including the Gallery.",
       "substreams": [],
       "screenshots": [
         {
@@ -1561,9 +1561,9 @@
       "area": "Display",
       "state": "ready-to-test",
       "progress": 85,
-      "summary": "Orochi 3 can fill a 21:9 or 32:9 screen in both borderless and fullscreen modes, with the battle HUD out at the edges.",
+      "summary": "21:9 and 32:9 support in fullscreen and borderless modes.",
       "activity": "A full playthrough on an ultrawide display.",
-      "description": "The game remembers your last ultrawide resolution and fills the screen by default. Menus and Officer Select stay centred while the artwork extends to the edges. Movies and loading screens keep their original proportions, so you may still see borders either side of those.\n\nIn battle, name tags keep their shape even at 32:9. I've also adjusted the Gauntlet HUD to fit the wider layout.",
+      "description": "The battle HUD moves out to the edges while menus stay centred. Movies and loading screens keep their original proportions.",
       "substreams": [],
       "screenshots": [
         {
@@ -1579,9 +1579,9 @@
       "area": "Battle size and performance",
       "state": "ready-to-test",
       "progress": 90,
-      "summary": "I've raised the battlefield limit from 180 characters to 1,000, with the busiest stage so far managing 999 armed characters without any noticeable slowdown.",
-      "activity": "Checking how quickly officers load as you ride through crowded stages.",
-      "description": "In the original game you can see soldiers disappear and reappear as fresh troops arrive. Raising the limit lets more of them stay on the battlefield at once, and you can see them from further away. Overhead health bars now cover up to 1,000 characters too.\n\nThe game can keep twice as many models in memory as before, up to 4,096, while the number of items a battle can hold has gone from 42 to 122. I'm testing a longer loading distance so officers have time to appear in the right outfits, even when you're approaching on horseback. You may still see temporary models just as a battle begins.\n\nI've fixed several crashes in crowded battles and at the Gauntlet camp, along with brief freezes when the drive is busy. Party weapons and Musou close-ups should stay visible even in a crowd, as should the officer you switch to. I've also addressed characters disappearing during longer battles. Distant soldiers should stay in view now too. I've fixed crashes caused by the cloth on Overlords outfits and by running out of room for character models.",
+      "summary": "Up to 1,000 characters can stay on the battlefield at once.",
+      "activity": "Checking how quickly officers appear as you ride past.",
+      "description": "With the old limit of 180 lifted, fewer soldiers disappear as reinforcements arrive. My busiest test reached 999 without any noticeable slowdown.",
       "substreams": [],
       "screenshots": [
         {
@@ -1602,9 +1602,9 @@
       "area": "Getting the mod",
       "state": "in-progress",
       "progress": 40,
-      "summary": "The installer comes with a launcher that backs up your saves automatically and lets you choose whether to install the 4K texture pack.",
-      "activity": "Checking the first private alpha installation and how the launcher displays the release notes.",
-      "description": "From the launcher you can adjust the graphics, download the optional 4K textures or switch back to the original menus if you prefer them. Your save backups stay on the PC even if you uninstall the mod. I've tested the download and installation for the first private alpha. The launcher also shows the notes for the version you're using.",
+      "summary": "The launcher backs up your saves automatically.",
+      "activity": "Checking the private alpha installer and release notes.",
+      "description": "You can change graphics settings, install the optional 4K textures or restore the original menus. Your save backups survive an uninstall.",
       "substreams": [],
       "screenshots": []
     },
@@ -1614,9 +1614,9 @@
       "area": "Battle content",
       "state": "in-progress",
       "progress": 5,
-      "summary": "I've been testing how Nobuyuki and Kojūrō appear when you meet them on existing stages in Free Mode.",
-      "activity": "Checking battles where the same officer is already in your party.",
-      "description": "Some stages already feature Nobuyuki or Kojūrō as a named officer. I'd like you to recognise them by their appearance and fighting style when you meet them.\n\nIn the first Free Mode tests, both appeared under computer control even when I'd picked their playable versions for my own team. I still need to check how this affects Story Mode progression.",
+      "summary": "Nobuyuki and Kojūrō can appear as officers you meet in battle.",
+      "activity": "Story Mode progression still needs testing.",
+      "description": "In Free Mode, both turned up under computer control even when I'd picked them for my team.",
       "substreams": [],
       "screenshots": []
     },
@@ -1626,9 +1626,9 @@
       "area": "Battle content",
       "state": "in-progress",
       "progress": 5,
-      "summary": "Now that I've worked out how to read and rebuild the game's stage files, I can start looking at which stages I'd like to bring over.",
-      "activity": "Exploring where extra stages could go on the Free Mode selection screen.",
-      "description": "I can recreate every original map exactly from its files. That gives me a starting point for building new stages as well as bringing back battlefields from other games, although I haven't picked any yet. I'd like to make them available in Free Mode, either alongside the DLC stages or under a separate tab.",
+      "summary": "I'm looking into adding stages to Free Mode.",
+      "activity": "Finding room on the stage select screen.",
+      "description": "I can now rebuild the original maps from their files, which gives me a starting point for bringing back other battlefields.",
       "substreams": [],
       "screenshots": []
     },
@@ -1638,9 +1638,9 @@
       "area": "Battle content",
       "state": "planning",
       "progress": 5,
-      "summary": "I'd like to introduce a few more enemy types to the game, although I haven't settled on which ones just yet.",
+      "summary": "More enemy types are on my wishlist.",
       "activity": "Choosing which enemy types to add.",
-      "description": "This is still an idea for future work. I'll list the enemies here once I've decided which ones I'd like to bring over.",
+      "description": "I haven't decided which enemies to bring over yet.",
       "substreams": [],
       "screenshots": []
     },
@@ -1650,9 +1650,9 @@
       "area": "Costume options",
       "state": "in-progress",
       "progress": 60,
-      "summary": "I'm testing an option that lets officers wear the outfits you've chosen for them even when you're fighting against them.",
-      "activity": "Checking remembered outfits in Gallery scenes and Musou Battlefields.",
-      "description": "In solo Story and Free Mode battles, the game can remember your costume choices for officers outside your party. That includes reinforcements, so you might see Da Ji arrive in the outfit you last picked for her. If a stage calls for a particular costume, I've left that choice alone.\n\nSo far I've confirmed that Gauntlet Mode loads the selected Xtreme Costumes for Nene and Muneshige Tachibana. I've also fixed the two costumes the game was skipping in spare DLC slots.\n\nIn the development build, your choice carries over to Gallery replays too. I've checked four scenes where Orochi used to revert to a different outfit. Musou Battlefields still needs a closer look.",
+      "summary": "Officers outside your party can wear your chosen outfits.",
+      "activity": "Checking Gallery scenes and Musou Battlefields.",
+      "description": "In solo Story and Free Mode, even reinforcements can arrive in the last outfit you picked for them.",
       "substreams": [],
       "screenshots": []
     }
