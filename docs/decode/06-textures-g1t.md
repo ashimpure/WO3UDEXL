@@ -8,7 +8,7 @@ G1T files sit inside other files: costume and weapon texture sets, shader packs,
 
 ## How the loader reads a G1T
 
-Every path starts with G1T_ReadHeader (RVA 0x543380) and ends in G1T_DecodeAndCreateTextures (RVA 0x53FE80).
+The four stream paths below start with G1T_ReadHeader (RVA 0x543380) and ends in G1T_DecodeAndCreateTextures (RVA 0x53FE80).
 
 | Entry point | Used by | What it does |
 |---|---|---|
@@ -33,9 +33,11 @@ G1T_ReadHeader reads 0x14 bytes and returns 0 on a bad magic, version or platfor
 
 From version 0x30303530 on, the header is 0x1C bytes. The version does nothing else in the header reader; in the decoder it also gates the extended texture header (version 0x30303630 or later, RVA 0x53FFCD). Versions 0x30303631 to 0x30303634 therefore behave like 0x30303630.
 
-Stock files (6,655 G1Ts in 6,845 entries, 25,674 textures) use version 0x30303630 in 6,653 files and 0x30303530 in 2; no stock file uses 0x30303631-0x30303634, 0x30303230, 0x30303330 or 0x30303430. Platform is 10 in 6,614 files and 0 in one (entry 9598). Forty one-texture G1Ts in entries 11349-11388 carry platform 16, which G1T_ReadHeader refuses.
+The scan covered the four numbered archives and ENG, including embedded containers and repeated occurrences. It counted 114,785 G1T headers in 8,499 archive entries, with 144,127 texture records. These are storage counts. They include resources that may never reach this loader.
 
-After the header comes the extra-data block (the size at +0x18), then the offset table (count x 4 bytes), then the textures.
+Version 0x30303630 appears 114,782 times. The three 0x30303530 containers are all in entry 12910. Platform 10 appears 114,474 times and platform 0 once (entry 9598). The remaining 310 use platform 16, which the header check rejects. These include 270 two-texture containers in archive 000 and 40 one-texture containers in archive 002 (11349..11388).
+
+Use the u32 at +0x0C as the base B of the texture offset table. Each u32 at B + 4i is relative to B. In the surveyed files, B = 0x1C + 4 × count. The words between the 0x1C-byte header and B are separate from the extra-data block. The offset table comes first, followed by extra data and then texture records. In every container the offsets increase strictly and the first equals 4 × count plus the extra-data size. Only 69 containers have a nonzero extra-data size. For example, entry 11142 has 219 textures, B = 904 and 1,236 bytes of extra data. Its first relative offset is 2,112 (876 + 1,236). The decoder reads or skips this block at 0x53FEDC..0x53FF23.
 
 The extra-data block holds a per-texture view array. With flags bit 1 the loader reads it into the area after the record table; otherwise it skips it. Each entry is (byte 2 x 4 + 4) bytes long, and the loader sets byte 3 of the last entry of each texture to 1, the others to 0.
 
@@ -55,7 +57,20 @@ Each texture starts with an 8-byte header, two dwords. G1T_DecodeAndCreateTextur
 | dword 1 bits 28-31 | Extended header present (RVA 0x53FFBA) |
 | dword 1, other bits | Sampler bits, packed into record +0x38 / +0x3A (bits 0-1, 4-5, 12-13, 16-17, 20-21 and 24-26; RVA 0x53EA12..0x53EB05) |
 
-In stock data every texture is type 0, dword 0 bits 28-31 are 1 in 6,172 textures, and the extended header flag is set in 25,659 textures, always with size 12 (no explicit width or height). The low bits of dword 1 are 0x211000 (15,721 textures), 0x1211000 (7,679), 0x211111 (2,047), 0x11000 (187) or 0x11111 (40).
+Of the 144,127 texture records, 144,059 are type 0 and 68 are type 1. The cube records all use format 0x59 and occur in archive 002 within entries 12337..12410. For example, entry 12337 has a G1T at byte offset 10,833,324 with first texture word 0x00885911. The type is the low nibble (1).
+
+Dword 0 bits 28..31 are 1 in 9,280 records and zero in the rest. The extended header flag is set in 144,100 records, all with size 12. Dword 1 masked with 0x0FFFFFFF has eight observed values.
+
+| Value | Records |
+|---|---:|
+| 0x1211000 | 115,371 |
+| 0x211000 | 23,763 |
+| 0x211111 | 2,247 |
+| 0x11000 | 1,130 |
+| 0x2222000 | 795 |
+| 0x2222111 | 556 |
+| 0x111000 | 136 |
+| 0x11111 | 129 |
 
 When the dword 1 top nibble is set and the file version is 0x30303630 or later, a 12-byte extended header follows. Its first dword is its own size. The loader then reads (size - 0xC) more bytes into the stack slots that hold an explicit width and height. The intended size is up to 0x14, which gives a 2D texture its true width and height instead of powers of two.
 
@@ -63,7 +78,7 @@ The type in dword 0 bits 0-3 picks the texture kind:
 
 | Type | Kind | Header decoder | Creator |
 |---|---|---|---|
-| 0 | 2D | Texture_Decode2DAndCreate (RVA 0x53E9A0); width / height from the extended header | Device_Create2DTexture (RVA 0x53EBA0) |
+| 0 | 2D | Texture_Decode2DAndCreate (RVA 0x53E9A0). Dimensions default to the header nibbles unless overridden by explicit sizes | Device_Create2DTexture (RVA 0x53EBA0) |
 | 1 | Cube | Texture_DecodeCubeHeader (RVA 0x53E0E0); square, side = 1 << width nibble | Device_CreateCubeTexture (RVA 0x53DB10) |
 | 2 | Volume | Texture_DecodeVolumeHeader (RVA 0x53F7A0); width / height / depth = 1 << nibbles 16 / 20 / 24 | Device_CreateVolumeTexture (RVA 0x53F1F0) |
 | 3 | 2D array | Texture_DecodeArrayHeader (RVA 0x53E820); width / height from the extended header +0xC / +0x10, array count from +8 | Device_CreateArrayTexture (RVA 0x53E290) |
@@ -137,10 +152,10 @@ All three tables hold 128 entries and nothing bounds the code (RVA 0x5411F0). Th
 | 0x6B, 0x78 | R11G11B10F |
 | 0x6C | R32F_X8X24 (DSV D32S8X24) |
 
-Every other code gives DXGI_FORMAT_UNKNOWN. Codes 0x7D-0x7F hold small values that look like spill from the next table, not formats.
+All other pairs through 0x7C contain zeros. The last three pairs at indices 0x7D..0x7F are (1, 2), (3, 4) and (5, 0). No texture in the archive scan uses these codes. Their intended meaning is unconfirmed.
 
 Codes seen in stock data:
-- Stock textures use 0x5B (BC3, 13,397 textures), 0x59 (BC1, 9,996), 0x01 (BGRA8, 2,280) and 0x03 (RGBA16F, 1).
+- In that scan, 121,375 records use 0x59 (BC1), 19,408 use 0x5B (BC3), 3,343 use 0x01 (BGRA8) and one uses 0x03 (RGBA16F, entry 9598).
 - 0x59 and 0x5B are also the codes the engine pre-allocates for officer texture slots.
 - Stock character normal maps are BC1.
 - The cascaded shadow map uses code 0x4F on a 2048 x 4096 target.

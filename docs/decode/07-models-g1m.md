@@ -69,7 +69,7 @@ The bone-id table maps a global bone id to a local joint index. A lookup checks 
 
 The G1MS reader keeps the chunks it has seen in an 8-entry list on the stack and does not bound it. A model with 9 or more G1MS chunks overwrites the stack and the game fast-fails when the reader returns.
 
-Stock data: across all 1,909 model entries that hold a G1M (2,937 G1MS chunks, all version 0032) the largest jc is 174, in entries 8104 and 24177 (all main joints, one layer). The next largest are 172 (entry 8044), 166 (22310) and 160 (8045). No stock skeleton has more than 174 joints, so stock data stays 18 joints under the pose scratch of 192 bone records ([09-animation.md](09-animation.md)). Humanoid characters have 114 main joints plus chain joints, for example entry 8044 has 114 + 58. The largest bone-id table is 302 entries (entry 10130, 2 joints).
+Stock data: a walk of the four numbered archive indexes found 31,908 G1M containers across 1,975 file IDs, including 28,995 embedded models in 92 entries of archive 002. Each container had one G1MS chunk, version 0032. Counting each occurrence, 31,174 had flags 0 and 734 had flags 1. In every case the sum of layer lengths plus one per layer matched jc. Across this sample, the largest jc is 174, in entries 8104 and 24177 (all main joints, one layer). The next largest are 172 (entry 8044), 166 (22310) and 160 (8045). The largest observed skeleton stays 18 joints under the pose scratch of 192 bone records ([09-animation.md](09-animation.md)). Entry 8044 has 114 main joints and 58 chain joints in nine additional layers. The 174-joint models have only one layer. The largest bone-id table is 302 entries (entry 10130, 2 joints).
 
 ## G1MG: geometry
 

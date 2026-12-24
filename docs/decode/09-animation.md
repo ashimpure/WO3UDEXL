@@ -17,12 +17,15 @@ A character's moveset lives in motion packs. A pack starts with a u32 item count
 | 2 | per-attack bullet trigger list, 16-byte records (0xD73E0) |
 | 3 | motion bundle |
 | 4 | weapon motions (used by the action record's weapon motion slot) |
+| 5 | 2,048 bytes in nine stock cartridges, otherwise empty. Its purpose is unconfirmed. |
+
+Of 1,010 six-item cartridges, all have a 20,480-byte action table (320 records) and a body motion bundle. The attack table is present in 904 and holds 18,432 bytes (192 records). Item 2 is populated in 319, and item 4 in 305.
 
 The motion bundle holds a u32 slot count and a u32 G1A size per slot (0 = empty slot), padded to 16 bytes, then the G1A files in slot order. The pack loader is at 0xC54D0. An action record names its body motion by slot (u32 at +8) and its weapon motion by slot (u16 at +0x18). Slot 0x1FF (511) means none; for the weapon that leaves the weapon in its bind pose.
 
 ### Action and attack record fields
 
-The loader (0xC54D0 / 0xC38B0) converts each 64-byte file action record into a 0x50-byte record in memory; file bytes +0x2F and +0x34..+0x3F are never copied. 63 of the 64 action bytes have a known reader (only +0x11 has none), 92 of the 96 attack bytes, and all 16 bytes of the item 2 records. 1,006 stock packs exist, 331 of them distinct; pack 7112 is stored big-endian and the PC loader reads it as garbage.
+The loader (0xC54D0 / 0xC38B0) converts each 64-byte file action record into a 0x50-byte record in memory; file bytes +0x2F and +0x34..+0x3F are never copied. 63 of the 64 action bytes have a known reader (only +0x11 has none), 92 of the 96 attack bytes, and all 16 bytes of the item 2 records. Of 1,010 six-item packs, 1,003 have distinct decoded contents. Counting only item 0 gives 331 distinct action tables. The 904 nonempty item 1 tables have 320 distinct contents. Entry 7112 has a little-endian pack header but its action fields show reversed byte order. For example, the weapon slot bytes 01 FF at +0x18 of the first record give 0xFF01 in little-endian order instead of 0x01FF.
 
 Action record:
 
@@ -127,7 +130,7 @@ Inside the ranges: the flinches 50 / 51 / 54 / 56 are WO3U 67 / 68 / 69 / 70, bu
 
 ### G1A
 
-WO3U reads G1A version 0042. Times are in seconds, rotations are quaternions. Musou camera clips use the same container: version 0042, type 0x0101, one track with opcode 0x66 (9 cubic-spline components: camera position, look-at target, roll, field of view and a weight).
+A scan of the four numbered archives identified 61,989 G1A headers with version 0042 and a size that fits the containing entry. The u32 at +8 counts 16-byte units. Of these headers, 60,286 are in motion cartridges and 1,703 elsewhere, including 599 in file 10059. All 1,205 type 0x0101 records have one track at +0x30 and opcode 0x66 at +0x40. Times are in seconds, rotations are quaternions. Musou camera clips use the same container: version 0042, type 0x0101, one track with opcode 0x66 (9 cubic-spline components: camera position, look-at target, roll, field of view and a weight).
 
 Camera clips from Samurai Warriors 4 (checked in Samurai Warriors 4 data) use the identical format, so they load as they are.
 
@@ -141,7 +144,7 @@ The motion pack manager (`CMotionCartridgeDataMgr`, vf1 at 0xC53A0) places motio
 | 925-1011 | one fixed shared slot |
 | 625-634 and 1012 up | array at +0x90, index m - 625, no bound check seen |
 
-Every archive id from 6783 to 8382 (motion ids 0 to 1599) holds a stock pack, so there is no free range inside 0-1599. The resource table holds at most 96 motion cartridges at once and drops requests past that.
+The slot calculation and archive contents are separate. In the 1,012-entry range 6783..7794, 1,010 files contain six-item cartridges. Files 7759 and 7760 are two-byte placeholders. The next file, 7795, starts with a G1M model. In 7795..8382 alone, 395 entries start with G1M and 183 with G1T. Do not assume that 6783 + m contains motion data for m ≥ 1012. The resource table holds at most 96 motion cartridges at once and drops requests past that.
 
 ### Motion memory and compaction
 
@@ -308,7 +311,7 @@ The solve path:
 ## Unknown / unproven
 
 - **Settled:** ops 3, 0x15 and 0x16 read a packed cubic-spline motion format: 16.16 time, binary key search, coefficients c0..c3 packed as three 20-bit values plus a 4-bit exponent, and track types rotation (axis x angle), translation and scale. Op 3 pairs joints by index, 0x16 uses a mask byte (2 overwrite, 3 blend) and 0x15 blends all. Nothing in the exe writes ops 3, 0x15, 0x16, 0x1B, 0x1D or 0x1F, so stock never runs them.
-- **Settled:** stock motions never drive physics-chain joints. 277 of 61,725 stock G1A motions (7 packs) name bone ids of 114 or more, but the 6 loaded packs belong only to file 10102 row 205 (Hundun, unit 141), whose body 8104 has no chain joints, and pack 627 is never loaded. File 10102 (255 rows x 7 shorts, copied to the hub static exe+0xC07650 +0x4EBF6 by 0x58390, indexed by moveset section) holds motion pack ids in words 1-6 (archive 6783 + id, 0x55364): battle loads words 4-6, the Gallery loads 1-3, and Duel uses 635 + c / 780 + c. For mods: do not pair moveset 205 with a body that has 114 main joints (such as 8044).
+- **High bone IDs in character motion packs.** Among 51,657 body clips and 8,629 weapon clips in cartridges 0..1011, 277 body clips and no weapon clips name bone IDs of at least 114. The seven motion IDs and clip counts are 150 (90), 295 (71), 473 (23), 618 (2), 627 (7), 776 (65) and 921 (19). Only the first four occur in words 1..6 of file 10102, all in row 205. IDs 776 and 921 follow the two Duel formulas for character 141 (Hundun). Body 8104 has 174 main joints in one layer. The absence of 627 from file 10102 leaves other load paths unconfirmed. File 10102 (255 rows x 7 shorts, copied to the hub static exe+0xC07650 +0x4EBF6 by 0x58390, indexed by moveset section) holds motion pack ids in words 1-6 (archive 6783 + id, 0x55364): battle loads words 4-6, the Gallery loads 1-3, and Duel uses 635 + c / 780 + c. For mods: do not pair moveset 205 with a body that has 114 main joints (such as 8044).
 - **Settled:** no code emits op 0x1C. A byte-wise .text scan (not limited to .pdata) of every byte store to [base (+ index) + 0x28], each checked as a real instruction, finds op stores (each followed by the +0x48 bump) of 0x7, 0x8, 0xA, 0xB, 0xD-0x10, 0x12-0x14, 0x17, 0x19 and 0x1A only, and no 0x1C store of any width. It also ran 0 times in a crowded battle.
 - **Settled:** the model faces +Z (measured), so bones 3, 5, 7 and 9 are the left leg and 4, 6, 8 and 10 the right.
 - **Settled:** the 3-joint IK solver belongs to the player actor: CActPlayer vf101 (0x49E80) calls 0x6AA1E0, which reaches 0x6AE440.
