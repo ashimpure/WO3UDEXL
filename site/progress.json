@@ -8,7 +8,7 @@
       "state": "in-progress",
       "progress": 2,
       "summary": "I've tried four new officers in battle so far.",
-      "activity": "Testing Lady Hayakawa's moves and dialogue.",
+      "activity": "Testing battle dialogue and Musou close-ups.",
       "description": "Nobuyuki Sanada and Takamaru are in the private alpha. I'm testing Kojūrō Katakura and Lady Hayakawa separately.",
       "substreams": [
         {
@@ -124,7 +124,7 @@
           "state": "in-progress",
           "progress": 15,
           "summary": "Lady Hayakawa has had her first few battles in Orochi 3.",
-          "activity": "Matching her voice lines and expressions to her attacks.",
+          "activity": "Testing her Musou close-up and voice timing.",
           "description": "I'm trying out her Spirit of Sanada moveset with three outfits from Samurai Warriors 4.",
           "substreams": [],
           "screenshots": [
@@ -1469,7 +1469,7 @@
       "state": "in-progress",
       "progress": 70,
       "summary": "Rescaled menus with Xbox, PS5 and Switch 2 prompts.",
-      "activity": "Realigning officer cards on the Bonds screen.",
+      "activity": "Checking button prompts on wider screens.",
       "description": "I've checked the new layouts at 16:9, 16:10 and 21:9, including the Gallery.",
       "substreams": [],
       "screenshots": [
@@ -1603,7 +1603,7 @@
       "state": "in-progress",
       "progress": 40,
       "summary": "The launcher backs up your saves automatically.",
-      "activity": "Checking the private alpha installer and release notes.",
+      "activity": "Checking launcher menus with a keyboard and controller.",
       "description": "You can change graphics settings, install the optional 4K textures or restore the original menus. Your save backups survive an uninstall.",
       "substreams": [],
       "screenshots": []
@@ -1615,8 +1615,8 @@
       "state": "in-progress",
       "progress": 5,
       "summary": "Nobuyuki and Kojūrō can appear as officers you meet in battle.",
-      "activity": "Story Mode progression still needs testing.",
-      "description": "In Free Mode, both turned up under computer control even when I'd picked them for my team.",
+      "activity": "Checking other stages where Nobuyuki and Kojūrō appear.",
+      "description": "I've met both officers in Free Mode even with their playable versions on my team. I've also fought Kojūrō in Story Mode.",
       "substreams": [],
       "screenshots": []
     },
@@ -1658,6 +1658,36 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-24",
+      "title": "Musou close-ups",
+      "detail": "I've tried timing Lady Hayakawa’s mouth movements to her Musou shout, with separate tests for Nobuyuki and Kojūrō."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Nagamasa’s coat",
+      "detail": "The back of Nagamasa’s coat used to fold up whenever he swung his weapon. It now falls back into place after the swing."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Battle dialogue",
+      "detail": "In a separate test, Nobuyuki, Takamaru and Kojūrō each had their own lines for defeat and 1,000 KOs. I also got Kojūrō to answer a challenge."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Story Mode",
+      "detail": "I fought Kojūrō as an enemy on a Story replay. In another run, I reloaded my save after a win, spoke to Guo Jia in camp and took Nobuyuki into the next battle."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Launcher menus",
+      "detail": "I've stopped the settings list jumping up and down when the help text takes up an extra line."
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Costume controls",
+      "detail": "You can now cycle through Gallery lighting with Y as well as F8. When browsing Nobuyuki’s six outfits, the edit prompt only appears on his first one."
+    },
     {
       "date": "2026-12-24",
       "title": "Nobuyuki’s Standard Costumes 4–6",
