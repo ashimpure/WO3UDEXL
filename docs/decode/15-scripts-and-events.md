@@ -390,7 +390,9 @@ At 0x3E4A60, tier 0 requires its own row unseen. Tier 1 requires tier 0 seen, ti
 
 When 0x3E59D0 adds a conversation to the list, before playback, it sets that row’s cooldown byte to 1 on rolls 40..99 (0x3E5D17..0x3E5D54). Rolls 0..39 skip the write. This applies to all three tiers. Only tier 2 uses the byte for eligibility. In 1,000 isolated list builds for rows 693..695 with initially clear cooldowns, the final byte matched the roll in every case and all 100 roll values occurred.
 
-Bond rank comes from the 145 x 145 bond matrix: above 332 is rank 1, above 665 rank 2 (`Bond_Rank`, 0x25F5E0). Seen bits live at GD+0x415E4 (events) and GD+0x41600 (conversations).
+Bond rank comes from the 145 x 145 bond matrix: above 332 is rank 1, above 665 rank 2 (`Bond_Rank`, 0x25F5E0). Seen bits live at GD+0x415E4 (events) and GD+0x41600 (conversations). The writer at 0x45EFCE takes the row ID from +0xD8 of the current record. It calls 0x25F670 for events or 0x25F6B0 for conversations. Starting with clear bits, each of 222 event IDs and 1,221 conversation IDs set exactly bit (ID mod 32) in word (ID div 32) of its own u32 array.
+
+The loops at 0x3BAB06..0x3BAB3F and 0x417864..0x4178A1 each visit all 1,221 conversation cooldown bytes. Both leave zero unchanged and decrement values 1..10 by one. In particular, one pass clears a 1 set during list construction.
 
 ### Battle messages
 
