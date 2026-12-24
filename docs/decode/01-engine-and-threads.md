@@ -6,7 +6,7 @@ Every address here is an RVA (offset from the start of the loaded exe). Add the 
 
 ## The executable
 
-The game is a 64-bit MSVC build on Koei Tecmo's own engine library, ktgl (Koei Tecmo Game Library), drawing through Direct3D 11. The exe carries full RTTI (run-time type information, the class names MSVC stores for `dynamic_cast` and exceptions): 1,129 classes and about 3,660 virtual methods. Libraries linked in statically: the MSVC 2017 C runtime (UCRT and vcruntime), zlib 1.2.3, Tremor (integer Ogg Vorbis decoder), the KTSL2 sound system on XAudio2 and WASAPI, and Media Foundation / DirectShow for movies.
+The game is a 64-bit MSVC build on Koei Tecmo's own engine library, ktgl (Koei Tecmo Game Library), drawing through Direct3D 11. The clean image contains 1,136 virtual tables associated with 1,129 distinct MSVC run-time type descriptors. The count uses self-referencing x64 complete object locators and aligned pointers to them immediately before the tables. Walking consecutive pointers into `.text` gives 3,664 distinct target addresses. Shared implementations count once and separate adjustment thunks can count separately from the methods they call. Libraries linked in statically: the MSVC 2017 C runtime (UCRT and vcruntime), zlib 1.2.3, Tremor (integer Ogg Vorbis decoder), the KTSL2 sound system on XAudio2 and WASAPI, and Media Foundation / DirectShow for movies.
 
 | Region | RVA | Notes |
 |---|---|---|

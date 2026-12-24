@@ -2,7 +2,7 @@
 
 This is a reference to how the Warriors Orochi 3 Ultimate PC engine works, written for modders. It draws on disassembly of the PC executable, archive inspection and runtime observations. Each page describes one system: what the engine does, the functions and data layouts involved, the file formats it reads, the limits that crash or corrupt the game when content goes past them, and what is still unknown.
 
-The reference build is the Steam PC version captured on 11 December 2026. Check addresses against your own build. A code trace describes what a path does when reached. It does not establish that stock content reaches that path. Where a page uses data from another Koei Tecmo game, such as Samurai Warriors 4, it says so next to the claim.
+The reference build is the Steam PC version captured on 11 December 2026. Check addresses against your own build. The on-disk WO3U.exe checked here is 13,242,592 bytes (SHA-256 `dd496c63f1998db16987b61390c064cb876431350b760ee3781c72079ef6a281`). Its PE header specifies AMD64, preferred base 0x140000000 and SizeOfImage 0xFDF000. The hash identifies the disk file only. A code trace describes what a path does when reached. It does not establish that stock content reaches that path. Where a page uses data from another Koei Tecmo game, such as Samurai Warriors 4, it says so next to the claim.
 
 ## How to read the addresses
 
@@ -41,7 +41,7 @@ Items marked **Unproven** are readings that a full trace has not settled yet. Ea
 
 These come up again and again across the pages. The page for each gives the address and the detail.
 
-- Stock caps are fixed in code. A battle holds 180 units (0xB4). The unit table has 0x89E rows. Officer sections run 0 to 0x95 (150), and many menus and lists stop at 145 (0x91). Content past these is skipped at best and overwrites memory at worst.
+- Stock caps are fixed in code. A battle holds 180 units (0xB4). The unit table has 0x89E rows. There are 150 officer sections numbered 0 through 0x95, and many menus and lists stop at 145 (0x91). Content past these is skipped at best and overwrites memory at worst.
 - Many loaders copy as many bytes as a file says, into fixed buffers. Keep counts inside the limits in [LIMITS.md](LIMITS.md) even where the stock files never get close.
 - A skeleton has at most 192 joints (the largest stock skeleton has 174). A skinned draw uses at most 32 bones. A G1M vertex attribute list has at most 32 elements.
 - G1FX emission shapes 13 to 15 sample a mesh through a pointer that stock data always leaves at zero. Do not write those shape kinds.
