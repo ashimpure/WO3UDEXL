@@ -371,7 +371,13 @@ The camp tables are XL tables loaded on first use:
 | 14107, 14108 | | companion sheets of the conversation table |
 | 14102 | 145 | one 4-byte entry per character |
 
-`Camp_BuildList` (0x3E3AC0) offers at most 5 entries per visit. A camp event row is tested by up to 4 conditions (character unlocked, stage cleared or not, story bit, event seen or not, bond rank, every pair's bond above a value, stage clear value 4) joined by and / or operators. Its pick chance is 100 %, 85 %, 70 %, 60 % or 50 % by column 1. A bond conversation needs the partner unlocked and goes through three tiers: not seen; seen after the previous row at bond rank 1; repeatable at rank 2 with cooldown 0. After a repeatable conversation plays, a 60 % roll sets its cooldown to 1. Bond rank comes from the 145 x 145 bond matrix: above 332 is rank 1, above 665 rank 2 (`Bond_Rank`, 0x25F5E0). Seen bits live at GD+0x415E4 (events) and GD+0x41600 (conversations).
+`Camp_BuildList` (0x3E3AC0) offers at most 5 entries per visit. A camp event row is tested by up to 4 conditions (character unlocked, stage cleared or not, story bit, event seen or not, bond rank, every pair's bond above a value, stage clear value 4) joined by and / or operators. Its pick chance is 100 %, 85 %, 70 %, 60 % or 50 % by column 1. A bond conversation needs the partner unlocked. The [camp conversation table](18-game-data-tables.md#camp-conversation-rows) also includes two pairs absent from the special relations lists.
+
+At 0x3E4A60, tier 0 requires its own row unseen. Tier 1 requires tier 0 seen, tier 1 unseen and rank 1 or higher. Tier 2 requires both previous rows seen, rank 2 and a zero cooldown byte at GD+0x4177A + row. It can repeat regardless of its own seen bit.
+
+When 0x3E59D0 adds a conversation to the list, before playback, it sets that row’s cooldown byte to 1 on rolls 40..99 (0x3E5D17..0x3E5D54). Rolls 0..39 skip the write. This applies to all three tiers. Only tier 2 uses the byte for eligibility. In 1,000 isolated list builds for rows 693..695 with initially clear cooldowns, the final byte matched the roll in every case and all 100 roll values occurred.
+
+Bond rank comes from the 145 x 145 bond matrix: above 332 is rank 1, above 665 rank 2 (`Bond_Rank`, 0x25F5E0). Seen bits live at GD+0x415E4 (events) and GD+0x41600 (conversations).
 
 ### Battle messages
 
