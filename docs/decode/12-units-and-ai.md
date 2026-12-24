@@ -76,17 +76,17 @@ Unit types are the 2,206 (0x89E) rows of archive entry 32, item 0. GameData_Load
 | +0x0A | f3 u16 | body section: < 0x88 or 0xE6..0xEE = playable model; 0x96 / 0x97 / 0x98 pick actor class 9 / 8 / 10 |
 | +0x0C | f4 u16 | moveset section; 0xA2 = generic soldier moveset |
 | +0x0E.. | f5-f15 | life / attack / defence pairs, speed, jump |
-| +0x24 | f16 | rank: 5 playable, 3 generic officer, 0 soldier or object |
+| +0x24 | f16 | rank. Of 145 playable rows, 144 use 5 and row 16 uses 7. Of rows 150..1549, 1,377 use 3, 11 use 5 and 12 use 0 |
 | +0x27 | f18 byte | AI type and AI class (see below) |
 | +0x2A | f20 u16 | weapon row |
 
-Ranges in the stock table: 0..149 playable characters (145..149 are blank templates), 150..1544 named and generic officers, 1551..1655 and 1827..2205 soldiers and objects, 1800..1826 rank 3. Rows 2194..2205 hold no body, moveset or weapon.
+Ranges in the stock table: 0..144 playable characters, 145..149 identical nonzero templates, 150..1549 in the generic officer ID range, 1551..1655 and 1827..2205 soldiers and objects, 1800..1826 rank 3. Rows 2194..2205 hold no body, moveset or weapon.
 
 The byte at +0x27 feeds two systems. The Gauntlet trees use it as the row in the AI type table (file 14296). The classic AI copies it into the AI record's class / rank byte ai +0xFE (writers 0x10DC90, 0x10DEA0, 0x12A870). That byte indexes the engage-weight table at AI manager +0x648D8 without a bound, so it must be a stock class 0..0x21. 0x10DC90 and 0x10DEA0 store it raw; 0x12A870 clamps 0x22..0x3F to 0.
 
 ## Sections and officer ids
 
-A section is a character number. Sections 0..0x95 (150) exist in the character master table (entry 32 item 2, 150 x 160 bytes); 0..0x90 (145) are the playable characters and 0x91..0x95 are blank templates. Many per-character arrays stop at 145 (0x91) instead of 150: the switch-pair table (145 x 0x14), the costume table (entry 10100, 145 x 106 bytes), AI_CreateData's 145 pointers and 145 flag bytes, the loading-screen character list (0x91 ints) and the Upgrade Stones list.
+A section is a character number. Sections 0..0x95 (150) exist in the character master table (entry 32 item 2, 150 x 160 bytes); 0..0x90 (145) are the playable characters and 0x91..0x95 each repeat the same nonzero template (first word 145). Many per-character arrays stop at 145 (0x91) instead of 150: the switch-pair table (145 x 0x14), the costume table (entry 10100, 145 x 106 bytes), AI_CreateData's 145 pointers and 145 flag bytes, the loading-screen character list (0x91 ints) and the Upgrade Stones list.
 
 Two different tests decide "is this an officer":
 

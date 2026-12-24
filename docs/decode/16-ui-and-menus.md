@@ -2,7 +2,7 @@
 
 This file covers the 2D UI framework (frames, windows, prims, lists and their item arena), UI placement (the virtual canvas, window origins, the shared menu-button table, non-16:9 scaling bugs), the scene and front-end flow, the battle HUD, the main menus (camp, weapon shop, alchemy, gallery, Duel, Gauntlet), the fixed list sizes, and controller and keyboard input. Reference version: WO3U PC (Steam, 11 December 2026 capture).
 
-Addresses are RVAs (offsets from the start of the loaded exe); they match a dumped image only, since SteamStub encrypts the code section on disk. GD is the game-data block (pointer at RVA 0xBC4D48). A "section" is a playable character's row number (0-144 stock; the per-character tables have 150 rows, 145-149 blank).
+Addresses are RVAs (offsets from the start of the loaded exe); they match a dumped image only, since SteamStub encrypts the code section on disk. GD is the game-data block (pointer at RVA 0xBC4D48). A "section" is a playable character's row number (0-144 stock; the character master table has 150 rows, with identical nonzero templates at 145..149. The costume table has only 145).
 
 ## Scenes
 
