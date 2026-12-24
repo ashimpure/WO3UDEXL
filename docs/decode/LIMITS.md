@@ -376,7 +376,7 @@ This table collects hard limits from the system pages. Addresses are RVAs (offse
 | movie | display texture ring | 4 (stock 2) | 0x6A4A50 (MfMovie_Init) | clamped to 4; 0 grows an index past its flags |
 | movie | D3D9Ex device size | swap-chain size at init | 0x6A4B40 | not re-created on a resolution change |
 | movies | movie id | 0..41 | Movie_PlayBlocking 0x2EDB70 | higher ids play movie 0 |
-| movies | subtitle lines | 30 per movie | Movie_SetupSubtitles 0x2EE2F0 |  |
+| movies | subtitle lines | 30 per movie | Movie_SetupSubtitles 0x2EE2F0 | File 49 has groups for 0..40 only. The id comparison also accepts 41. |
 | pose queues | command buffer | 71,568 bytes x 2 per queue, 4 queues | six openers (0xB16F0 and five more) | header-only check; op byte written near NULL, crash |
 | pose queues | bones per animated model | 192 | pose runner 0x569D20 | writes past the per-queue scratch (memory corruption) |
 | resolution | resolution slots | 9 | 0xAC9D38 (width table), 0x27AB00 (heights) | index 9+ reads 1280 x 720 at every site |

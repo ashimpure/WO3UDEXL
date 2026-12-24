@@ -253,7 +253,7 @@ In 0x3F2070 the byte is written at 0x3F2384 (`mov [r10+r8+0x98E2],cl`), where cl
 |---|---|---|
 | 35 | `BriefingData_LoadDefaults` 0x33C250 | 0x1D1-byte briefing defaults |
 | 48 | `EditParts_Load` 0x25FB80 | edit-mode parts. The file is an 84,020-byte pack with two items. Item 0 is 300 × 0x14 bytes at +0x14. Item 1 is 0x130B0 bytes (78,000 decimal) at +0x1784. The constant 0x781E0 at 0x25FCA8 is a runtime copy length |
-| 49 | `Movie_SetupSubtitles` 0x2EE2F0 | movie subtitles, 30 rows per movie |
+| 49 | `Movie_SetupSubtitles` 0x2EE2F0 | movie subtitles, 1,230 rows (30 per id for 0..40). Each eight-byte row contains two frame values and a relative text offset. See chapter 15. |
 | 50 | Free scenario list | maps (< 99) and chapters (< 10) |
 | 10100 | | costume table: 145 sections x 106 bytes. In memory at +0xE18, read by 0x5C2F0: row = character id (0-0x87, with 0xE6-0xEE folded onto rows 0x88-0x90), a 6-byte header, then 25 entries of 4 bytes whose second u16 is the model id. A costume of 25 or more returns -1, so stock has no model for costume banks past 24. The bonus campaign check (0x26F3C0) clamps the same way and pays campaign kind 0 only for costumes 10-24 |
 | 14099 | CStory | intermission table (50 rows per scenario block) |

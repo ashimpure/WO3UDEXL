@@ -202,16 +202,24 @@ Other arenas:
 | Arena | Size | Owner / RVA | Notes |
 |---|---|---|---|
 | Sub-allocator at heap +0x68 | 40 MiB (0x2800000) | Heap_InitSub 0x4E1900 | Behaviour trees, unit decision data, weapon textures, some menus. Alloc = vtable +0x28, free = vtable +0x58 |
-| Engine globals block | 0x18100000 bytes (385 MiB) | 0x278100, flags 0x220007 | ktgl's own memory |
-| Motion heap | 4 MB (0x400000) | carved from the main heap at 0xBA4C5 | Generic soldiers without a model stay hidden while it has 0x60000 bytes or less free |
-| Stage object arena | 0x300000 | Stage_CreateSystems 0x4C4CC0 | |
-| Stage wind arena | 1 MB | 0x4CD980 | No null checks |
-| Actor cull coordinator | 3 MB | 0x4673E0 | Allocation not checked |
-| Movie decoder | 64 MB | movie player create | |
+| Engine globals block | 0x18100000 bytes (385 MiB) | 0x278100, flags 0x220007 at 0x2783D3, size passed to 0x566D40 at 0x2783FB | ktgl's own memory |
+| Motion heap | 4 MiB (0x400000) | size loaded at 0xBA4C5, Heap_Alloc call at 0xBA4CF | Generic soldiers without a model stay hidden while it has 0x60000 bytes or less free |
+| Stage object arena | 3 MiB (0x300000) | Stage_CreateSystems 0x4C4CC0 | Heap_Alloc call at 0x4C4F9B |
+| Stage wind arena | 1 MiB (0x100000) | 0x4CD980 | Heap_Alloc call at 0x4CDA6F |
+| Actor cull coordinator | 3 MiB (0x300000) | 0x4673E0 | Heap_Alloc call at 0x46743A |
+| Movie decoder | 64 MiB (0x4000000) | movie setup 0x2EE2F0 | Allocated at 0x2EEF3E and passed to 0x567DE0 at 0x2EEFA5 |
 | Memory-block static | three HGLOBAL slots | 0xEFD7C8, getter 0x4E1670 | Input, weapon textures, motion loading; freed with GlobalFree at exit |
 | C runtime heap | process heap | handle at 0xBC27A8 | `malloc` / `free` |
 
-ktgl's own heaps share one allocator interface: heap class vtable 0x78C938 (free-list heap, 16-byte block tag, used bytes at +0x58, peak at +0x50), a global wrapper at vtable 0x78C6E0 that takes the engine lock (engine globals +0xB8) and a locked wrapper at 0x78C788 with its own mutex at +0x68. Every allocation returns NULL on failure. The pointer at 0xBBF7F0 is a failure notifier whose return value is ignored. The inner free at 0x568BC0 trusts the block header and has no double-free check.
+The three ktgl heap tables share allocation slot +0x28 and release slot +0x58.
+
+| Table | Allocate | Release |
+|---|---|---|
+| 0x78C938 | 0x568810 | 0x568BC0 |
+| 0x78C6E0 | 0x5676A0 | 0x5679A0 |
+| 0x78C788 | 0x567640 | 0x567950 |
+
+The implementations are the heap class vtable 0x78C938 (free-list heap, 16-byte block tag, used bytes at +0x58, peak at +0x50), a global wrapper at vtable 0x78C6E0 that takes the engine lock (engine globals +0xB8) and a locked wrapper at 0x78C788 with its own mutex at +0x68. Every allocation returns NULL on failure. The pointer at 0xBBF7F0 is a failure notifier whose return value is ignored. The inner free at 0x568BC0 trusts the block header and has no double-free check.
 
 ## C runtime behaviour
 
