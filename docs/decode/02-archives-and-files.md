@@ -72,7 +72,11 @@ File_LoadById (0x2DDCD0) takes (reader, id, destination, skip, max length). It r
 - any id while the refusal flag at 0xBCAE09 is set (the background job table clears it when a job is added);
 - any id while the application is closing (scene manager +0x21).
 
-A size of 0 means the file is missing. Otherwise it reads size - skip bytes, capped by max length, into the destination, or into a new main-heap block when the destination is null (that block is freed again on a read error). Plain entries are read in 1 MB pieces through the slot's reader (vtable +0x18). Compressed entries go through a temporary CFileReader, the static decompression context (getter 0x2DD360, context at 0xE27A20 with a 0x800-byte header buffer) and File_ReadCompressed (0x2DD440).
+A zero unpacked size means the file is missing. The unsigned comparison at 0x2DDD52 accepts a skip only when it is strictly smaller than the file size. A skip equal to or larger than the size restarts at offset zero. The length cap at 0x2DDD60 applies only when nonzero. With no destination the loader requests the resulting length from the main heap with alignment 0x10 and frees that allocation if the read fails.
+
+For plain entries the loader uses the selected reader's vtable slot +0x18 at 0x2DDEF9. Each call requests at most 1 MiB. In 60 isolated tests with a recording reader, the offsets, destination pointers and request lengths matched these rules, including at the exact file boundary.
+
+Compressed entries use the static decompression context (getter 0x2DD360, context at 0xE27A20 with a 0x800-byte header buffer). The loader initializes a temporary reader on the stack. The reader passed to File_ReadCompressed (0x2DD440) in R8 at 0x2DDE38 is the mounted slot, computed as reader base + slot × 0x140. The plain-file tests do not establish partial decompression support.
 
 The plain reader's read method (0x2DCF60) retries forever on a missing or short entry, so a bad offset or size in an index hangs the game.
 
@@ -170,7 +174,7 @@ These loaders take sizes and counts from the file and check little or nothing. T
 | File_ReadCompressed | 0x2DD440 | Chunk size | 0 is invalid. Above the selected block size the quotient at 0x2DD4FE or 0x2DD51A is zero and cannot serve as the divisor at 0x2DD544 |
 | File_ReadCompressed | 0x2DD440 | Chunk count | No cap against the 0x800-byte header; a count past what fits (509 chunks) reads past the header buffer |
 | File_ReadCompressed | 0x2DD440 | Header total size | Written out regardless of the caller's buffer: heap overflow when it is larger than the index size |
-| File_LoadById | 0x2DDCD0 | Index size | Sizes the buffer from size - skip, capped by max length; a compressed entry read short, or one whose header disagrees with its index size, overflows the heap |
+| File_LoadById | 0x2DDCD0 | Index size | Ignores skip ≥ size and treats a zero length cap as unlimited; a compressed entry read short, or one whose header disagrees with its index size, overflows the heap |
 | Zlib decompressor | 0x55C5A0 | Chunk u32 length | Larger than the scratch buffer leaves the input pointer NULL; the stream then reads from address 0 |
 | Zlib scratch allocator | 0x55C810 | Stream length | A truncated stream (no end marker) can use up the scratch through the 32 KiB window; it then clears NULL before returning NULL |
 | Plain reader | 0x2DCF60 | Index offset and size | Missing or short entry: retries forever (hang) |
