@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-25",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -7,9 +7,9 @@
       "area": "Character additions",
       "state": "in-progress",
       "progress": 2,
-      "summary": "I've tried four new officers in battle so far.",
-      "activity": "Testing battle dialogue and Musou close-ups.",
-      "description": "Nobuyuki Sanada and Takamaru are in the private alpha. I'm testing Kojūrō Katakura and Lady Hayakawa separately.",
+      "summary": "I've now tried five new officers in battle, most recently Zhu Ran.",
+      "activity": "Testing switch attacks for Zhu Ran and Nobuyuki.",
+      "description": "Nobuyuki Sanada and Takamaru are in the private alpha. I've also tried Kojūrō Katakura, Lady Hayakawa and Zhu Ran in separate builds.",
       "substreams": [
         {
           "id": "nobuyuki-sanada",
@@ -18,7 +18,7 @@
           "state": "in-progress",
           "progress": 75,
           "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3.",
-          "activity": "Checking how often his attacks hit airborne enemies.",
+          "activity": "Checking how Nobuyuki attacks as he joins a fight.",
           "description": "You'll find Nobuyuki under Samurai 4 with all six weapons and his tornado Musou. Costumes 4 to 6 let you play as his older self from Spirit of Sanada.",
           "screenshots": [
             {
@@ -83,7 +83,7 @@
           "state": "in-progress",
           "progress": 60,
           "summary": "Takamaru keeps his Samurai Warriors 3 controls.",
-          "activity": "Fixing attacks that don't play properly.",
+          "activity": "Preparing fixes for his sword’s reach and blocking on horseback.",
           "description": "Takamaru fights with his twin katanas and can turn invisible using the same Special Skill as in Samurai Warriors 3.",
           "substreams": [],
           "screenshots": [
@@ -103,10 +103,10 @@
           "id": "kojuro-katakura",
           "title": "Kojūrō Katakura",
           "area": "Samurai Warriors 4",
-          "state": "in-progress",
+          "state": "on-hold",
           "progress": 40,
           "summary": "I'm bringing Kojūrō over from Samurai Warriors 4.",
-          "activity": "Testing Kojūrō in battle.",
+          "activity": "His attacks matched Samurai Warriors 4 in the first tests.",
           "description": "In his first test battles, Kojūrō's attacks matched the timing and reach they had in Samurai Warriors 4.",
           "screenshots": [
             {
@@ -121,11 +121,11 @@
           "id": "lady-hayakawa",
           "title": "Lady Hayakawa",
           "area": "Samurai Warriors 4",
-          "state": "in-progress",
+          "state": "on-hold",
           "progress": 15,
           "summary": "Lady Hayakawa has had her first few battles in Orochi 3.",
-          "activity": "Testing her Musou close-up and voice timing.",
-          "description": "I'm trying out her Spirit of Sanada moveset with three outfits from Samurai Warriors 4.",
+          "activity": "All three outfits are in the test build.",
+          "description": "I've tried her Spirit of Sanada moveset in battle with three outfits from Samurai Warriors 4.",
           "substreams": [],
           "screenshots": [
             {
@@ -147,6 +147,18 @@
               "alt": "Lady Hayakawa wearing a white blouse and black skirt."
             }
           ]
+        },
+        {
+          "id": "zhu-ran",
+          "title": "Zhu Ran",
+          "area": "Dynasty Warriors 8 XL",
+          "state": "in-progress",
+          "progress": 15,
+          "summary": "I've taken Zhu Ran into battle with his Flame Bow from Dynasty Warriors 8 XL.",
+          "activity": "Trying out his light and heavy attacks when switching officers.",
+          "description": "I could pick Zhu Ran in Gauntlet Mode and view both outfits in the Gallery. I couldn’t select him in Free Mode yet.",
+          "substreams": [],
+          "screenshots": []
         }
       ],
       "plannedGroups": [
@@ -164,7 +176,7 @@
         },
         {
           "title": "Dynasty Warriors 8 XL",
-          "characters": ["Zhang Bao", "Guan Xing", "Guan Yinping", "Fa Zheng", "Yue Jin", "Li Dian", "Yu Jin", "Lu Su", "Han Dang", "Zhu Ran", "Jia Chong", "Wan Yang", "Zang Chunhua", "Lu Lingqi", "Cheng Gong"]
+          "characters": ["Zhang Bao", "Guan Xing", "Guan Yinping", "Fa Zheng", "Yue Jin", "Li Dian", "Yu Jin", "Lu Su", "Han Dang", "Jia Chong", "Wan Yang", "Zang Chunhua", "Lu Lingqi", "Cheng Gong"]
         },
         {
           "title": "Dynasty Warriors 9",
@@ -228,19 +240,19 @@
           "state": "in-progress",
           "progress": 5,
           "summary": "The first 22 outfits come from Dynasty Warriors: Overlords.",
-          "activity": "Checking how the fabric moves in battle.",
-          "description": "Both of Guo Jia's Overlords outfits are here. I'd also like to bring over designs from Dynasty Warriors 8, 9 and Origins.",
+          "activity": "Checking which Dynasty Warriors 8 outfits fit the returning cast.",
+          "description": "Both of Guo Jia’s Overlords outfits are here. I'd also like to bring over designs from Dynasty Warriors 9 and Origins.",
           "screenshots": [],
           "substreams": [
             {
               "id": "dw8-outfits",
               "title": "Dynasty Warriors 8",
               "area": "Dynasty Warriors 8",
-              "state": "planning",
-              "progress": 0,
+              "state": "in-progress",
+              "progress": 5,
               "summary": "Dynasty Warriors 8 outfits for the returning cast.",
-              "activity": "Costumes from Dynasty Warriors 8.",
-              "description": "I'd like to add these to the Xtreme Costume list.",
+              "activity": "Comparing the outfits with each officer’s original model.",
+              "description": "I've started checking the fit of the Dynasty Warriors 8 outfits before trying them in battle.",
               "screenshots": []
             },
             {
@@ -272,7 +284,7 @@
               "state": "in-progress",
               "progress": 70,
               "summary": "22 Overlords outfits, including two for Guo Jia.",
-              "activity": "Checking the fit in battle.",
+              "activity": "Checking cloth movement after repeated costume changes.",
               "description": "I've kept the original Overlords physics so capes, sashes and ribbons follow each officer as they fight.",
               "screenshots": [
                 {
@@ -1233,8 +1245,8 @@
               "state": "in-progress",
               "progress": 70,
               "summary": "Okuni wears her Nioh 2 outfit in the test build.",
-              "activity": "Adjusting the fit of her skirt.",
-              "description": "Okuni's skirt and sleeves move independently now, though her knee still pokes through during some attacks.",
+              "activity": "Checking the skirt on other attacks.",
+              "description": "I’ve adjusted the way the skirt drapes over Okuni’s knees as she turns in her Nioh 2 outfit.",
               "substreams": [],
               "screenshots": [
                 {
@@ -1432,7 +1444,7 @@
       "state": "in-progress",
       "progress": 75,
       "summary": "Softer shadows, reflections and HD stage textures.",
-      "activity": "Checking memory use between battles.",
+      "activity": "Checking shadows and reflections as the camera moves.",
       "description": "Choose Performance, Balanced or Quality in the graphics add-on. In the Gallery, press Y or F8 to cycle through five lighting options.",
       "substreams": [],
       "screenshots": [
@@ -1469,7 +1481,7 @@
       "state": "in-progress",
       "progress": 70,
       "summary": "Rescaled menus with Xbox, PS5 and Switch 2 prompts.",
-      "activity": "Checking button prompts on wider screens.",
+      "activity": "Checking officer names and button prompts on the results screen.",
       "description": "I've checked the new layouts at 16:9, 16:10 and 21:9, including the Gallery.",
       "substreams": [],
       "screenshots": [
@@ -1562,7 +1574,7 @@
       "state": "ready-to-test",
       "progress": 85,
       "summary": "21:9 and 32:9 support in fullscreen and borderless modes.",
-      "activity": "A full playthrough on an ultrawide display.",
+      "activity": "Checking the pause menu and Gallery at wider resolutions.",
       "description": "The battle HUD moves out to the edges while menus stay centred. Movies and loading screens keep their original proportions.",
       "substreams": [],
       "screenshots": [
@@ -1603,7 +1615,7 @@
       "state": "in-progress",
       "progress": 40,
       "summary": "The launcher backs up your saves automatically.",
-      "activity": "Checking launcher menus with a keyboard and controller.",
+      "activity": "Testing the Windows launcher and checking how it reads the installed version.",
       "description": "You can change graphics settings, install the optional 4K textures or restore the original menus. Your save backups survive an uninstall.",
       "substreams": [],
       "screenshots": []
@@ -1626,9 +1638,9 @@
       "area": "Battle content",
       "state": "in-progress",
       "progress": 5,
-      "summary": "I'm looking into adding stages to Free Mode.",
-      "activity": "Finding room on the stage select screen.",
-      "description": "I can now rebuild the original maps from their files, which gives me a starting point for bringing back other battlefields.",
+      "summary": "The Arena from Dynasty Warriors 8 is the first stage I'm trying to bring over.",
+      "activity": "Preparing the Dynasty Warriors 8 Arena for its first in-game test.",
+      "description": "I've put together a test version of the Arena to see how Orochi 3 handles a battlefield from another game.",
       "substreams": [],
       "screenshots": []
     },
@@ -1658,6 +1670,41 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-25",
+      "title": "Zhu Ran",
+      "detail": "I've been trying out Zhu Ran’s bow in battle. Now I’m working out how he should attack when you switch to him."
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Overlords costumes",
+      "detail": "I changed outfits 50 times in one session to check that the cloth kept moving after repeated swaps."
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Ultrawide menus",
+      "detail": "The Orochi World text was spilling out of its panel in the Gallery. It stayed inside on both ultrawide layouts I tried, and the pause menu lined up again at 32:9."
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Longer sessions",
+      "detail": "I've cut down on the memory the game holds onto between battles. Frame times stayed steady across 50 stage loads, mostly at Tong Gate."
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Linux launcher",
+      "detail": "I could install the mod, change settings and uninstall it under Wine. I haven’t tried launching the game through Proton yet."
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Dynasty Warriors 8 outfits",
+      "detail": "I've started matching outfits to officers already in Orochi 3 so I can check the fit before bringing them into the game."
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Okuni’s Nioh 2 outfit",
+      "detail": "Okuni’s skirt now opens a little wider as she turns, which kept her knee from coming through the front on the attack I retested."
+    },
     {
       "date": "2026-12-24",
       "title": "Musou close-ups",
