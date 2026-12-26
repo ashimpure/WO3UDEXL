@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-25",
+  "asOf": "2026-12-26",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -8,7 +8,7 @@
       "state": "in-progress",
       "progress": 2,
       "summary": "I've now tried five new officers in battle, most recently Zhu Ran.",
-      "activity": "Testing switch attacks for Zhu Ran and Nobuyuki.",
+      "activity": "Checking movesets on foot and on horseback.",
       "description": "Nobuyuki Sanada and Takamaru are in the private alpha. I've also tried Kojūrō Katakura, Lady Hayakawa and Zhu Ran in separate builds.",
       "substreams": [
         {
@@ -83,8 +83,8 @@
           "state": "in-progress",
           "progress": 60,
           "summary": "Takamaru keeps his Samurai Warriors 3 controls.",
-          "activity": "Preparing fixes for his sword’s reach and blocking on horseback.",
-          "description": "Takamaru fights with his twin katanas and can turn invisible using the same Special Skill as in Samurai Warriors 3.",
+          "activity": "Checking his mounted attacks.",
+          "description": "Takamaru keeps his Samurai Warriors 3 controls, including the combination for turning invisible. He now stays in the saddle when he blocks.",
           "substreams": [],
           "screenshots": [
             {
@@ -103,11 +103,11 @@
           "id": "kojuro-katakura",
           "title": "Kojūrō Katakura",
           "area": "Samurai Warriors 4",
-          "state": "on-hold",
+          "state": "in-progress",
           "progress": 40,
           "summary": "I'm bringing Kojūrō over from Samurai Warriors 4.",
-          "activity": "His attacks matched Samurai Warriors 4 in the first tests.",
-          "description": "In his first test battles, Kojūrō's attacks matched the timing and reach they had in Samurai Warriors 4.",
+          "activity": "Checking his attacks and effects in motion.",
+          "description": "I’ve matched the timing and reach of Kojūrō’s attacks to Samurai Warriors 4.",
           "screenshots": [
             {
               "src": "assets/screenshots/kojuro-gallery.png",
@@ -121,10 +121,10 @@
           "id": "lady-hayakawa",
           "title": "Lady Hayakawa",
           "area": "Samurai Warriors 4",
-          "state": "on-hold",
+          "state": "in-progress",
           "progress": 15,
           "summary": "Lady Hayakawa has had her first few battles in Orochi 3.",
-          "activity": "All three outfits are in the test build.",
+          "activity": "Checking how her outfits catch the light on horseback.",
           "description": "I've tried her Spirit of Sanada moveset in battle with three outfits from Samurai Warriors 4.",
           "substreams": [],
           "screenshots": [
@@ -155,7 +155,7 @@
           "state": "in-progress",
           "progress": 15,
           "summary": "I've taken Zhu Ran into battle with his Flame Bow from Dynasty Warriors 8 XL.",
-          "activity": "Trying out his light and heavy attacks when switching officers.",
+          "activity": "Checking how his bow attacks connect in battle.",
           "description": "I could pick Zhu Ran in Gauntlet Mode and view both outfits in the Gallery. I couldn’t select him in Free Mode yet.",
           "substreams": [],
           "screenshots": []
@@ -239,9 +239,9 @@
           "area": "Dynasty Warriors series",
           "state": "in-progress",
           "progress": 5,
-          "summary": "The first 22 outfits come from Dynasty Warriors: Overlords.",
-          "activity": "Checking which Dynasty Warriors 8 outfits fit the returning cast.",
-          "description": "Both of Guo Jia’s Overlords outfits are here. I'd also like to bring over designs from Dynasty Warriors 9 and Origins.",
+          "summary": "The 22 Overlords outfits are in the gallery below, with Dynasty Warriors 8 costumes now in testing.",
+          "activity": "Checking the fit of Zuo Ci’s Dynasty Warriors 8 outfits.",
+          "description": "Both of Guo Jia’s Overlords outfits are here. Designs from Dynasty Warriors 9 and Origins are still on my wishlist.",
           "screenshots": [],
           "substreams": [
             {
@@ -249,10 +249,10 @@
               "title": "Dynasty Warriors 8",
               "area": "Dynasty Warriors 8",
               "state": "in-progress",
-              "progress": 5,
-              "summary": "Dynasty Warriors 8 outfits for the returning cast.",
-              "activity": "Comparing the outfits with each officer’s original model.",
-              "description": "I've started checking the fit of the Dynasty Warriors 8 outfits before trying them in battle.",
+              "progress": 25,
+              "summary": "170 Dynasty Warriors 8 outfits are in testing across 67 officers.",
+              "activity": "Correcting the stretched arms on Zuo Ci’s outfits.",
+              "description": "Three of Zuo Ci’s outfits stretched his arms in the first tests, so I’ve held those back for another look.",
               "screenshots": []
             },
             {
@@ -1481,7 +1481,7 @@
       "state": "in-progress",
       "progress": 70,
       "summary": "Rescaled menus with Xbox, PS5 and Switch 2 prompts.",
-      "activity": "Checking officer names and button prompts on the results screen.",
+      "activity": "Checking button prompts during battle events.",
       "description": "I've checked the new layouts at 16:9, 16:10 and 21:9, including the Gallery.",
       "substreams": [],
       "screenshots": [
@@ -1615,7 +1615,7 @@
       "state": "in-progress",
       "progress": 40,
       "summary": "The launcher backs up your saves automatically.",
-      "activity": "Testing the Windows launcher and checking how it reads the installed version.",
+      "activity": "Trying out a settings page in the game’s Options menu.",
       "description": "You can change graphics settings, install the optional 4K textures or restore the original menus. Your save backups survive an uninstall.",
       "substreams": [],
       "screenshots": []
@@ -1637,10 +1637,10 @@
       "title": "New stages",
       "area": "Battle content",
       "state": "in-progress",
-      "progress": 5,
-      "summary": "The Arena from Dynasty Warriors 8 is the first stage I'm trying to bring over.",
-      "activity": "Preparing the Dynasty Warriors 8 Arena for its first in-game test.",
-      "description": "I've put together a test version of the Arena to see how Orochi 3 handles a battlefield from another game.",
+      "progress": 10,
+      "summary": "I’ve tried the Arena and Jing Province from Dynasty Warriors 8 in Orochi 3.",
+      "activity": "Checking the green haze inside the castle at Jing Province.",
+      "description": "Both stages load and play in the test build. I’ve made it as far as the castle courtyard in Jing Province.",
       "substreams": [],
       "screenshots": []
     },
@@ -1670,6 +1670,36 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-26",
+      "title": "Jing Province and the Arena",
+      "detail": "I’ve played both Dynasty Warriors 8 stages in Orochi 3 now. I got all the gates open in Jing Province, only to get knocked out in the castle courtyard."
+    },
+    {
+      "date": "2026-12-26",
+      "title": "170 outfits from Dynasty Warriors 8",
+      "detail": "I’ve put together 170 outfits for 67 officers. Three of Zuo Ci’s stretched his arms during testing, so those need another pass."
+    },
+    {
+      "date": "2026-12-26",
+      "title": "Takamaru on horseback",
+      "detail": "Takamaru used to rise out of the saddle whenever he blocked. He stays seated now, and I’ve adjusted the reach of his sword on horseback."
+    },
+    {
+      "date": "2026-12-26",
+      "title": "In-game settings",
+      "detail": "I’ve tried a new page under Options for changing mod settings while you play. I’m working on making each tab scroll so the descriptions have a bit more room."
+    },
+    {
+      "date": "2026-12-26",
+      "title": "Weapon rewards",
+      "detail": "I checked the Gauntlet results screen at 1080p. You can now see the weapon pictures, names and button prompts together for Nobuyuki, Takamaru and Kojūrō."
+    },
+    {
+      "date": "2026-12-26",
+      "title": "Lady Hayakawa’s outfits",
+      "detail": "The gold trim came through more clearly when I tried the new textures in the Gallery, especially on her third outfit."
+    },
     {
       "date": "2026-12-25",
       "title": "Zhu Ran",
