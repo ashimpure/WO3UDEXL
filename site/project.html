@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#091427">
   <meta name="description" content="Progress and screenshots for part of the Warriors Orochi 3 Ultimate Xtreme Legends mod.">
   <title>Project details — WO3U Xtreme Legends</title>
-  <link rel="stylesheet" href="map.css?v=7">
+  <link rel="stylesheet" href="map.css?v=8">
 </head>
 <body>
   <header class="masthead">
@@ -25,6 +25,18 @@
   <main id="content" class="page" aria-live="polite">
     <p class="empty">Loading…</p>
   </main>
+
+  <dialog class="viewer" aria-label="Screenshot viewer">
+    <div class="viewer-bar">
+      <span aria-live="polite" aria-atomic="true"></span>
+      <button type="button" autofocus>Close</button>
+    </div>
+    <a target="_blank" rel="noopener" title="Open full-resolution screenshot in a new tab"><img alt=""></a>
+    <div class="viewer-nav">
+      <button type="button">← Previous</button>
+      <button type="button">Next →</button>
+    </div>
+  </dialog>
 
   <script src="map.js?v=5"></script>
   <script src="edit.js?v=2"></script>
@@ -82,6 +94,45 @@
       return [...unique.values()].sort((a, b) => (a.caption || "").localeCompare(b.caption || "", "en", { numeric: true }));
     }
 
+    function openViewer(event) {
+      const viewer = document.querySelector(".viewer");
+      if (!viewer.showModal || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const opener = event.currentTarget;
+      const links = [...opener.closest(".gallery").querySelectorAll("figure:not([hidden]) > a.shot")];
+      const [close, previous, next] = viewer.querySelectorAll("button");
+      const full = viewer.querySelector("a");
+      const image = full.querySelector("img");
+      let index = links.indexOf(opener);
+
+      function show(position) {
+        if (position < 0 || position >= links.length) return;
+        index = position;
+        const link = links[index];
+        const caption = link.parentElement.querySelector("figcaption").textContent;
+        image.alt = link.querySelector("img").alt || caption || "Screenshot";
+        image.src = full.href = link.href;
+        viewer.querySelector("span").textContent = [`${index + 1} of ${links.length}`, caption].filter(Boolean).join(" · ");
+        const focused = document.activeElement;
+        previous.disabled = index === 0;
+        next.disabled = index === links.length - 1;
+        if (focused === previous && previous.disabled) next.focus();
+        if (focused === next && next.disabled) previous.focus();
+      }
+
+      previous.onclick = () => show(index - 1);
+      next.onclick = () => show(index + 1);
+      close.onclick = () => viewer.close();
+      viewer.onkeydown = e => {
+        if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        show(index + (e.key === "ArrowLeft" ? -1 : 1));
+      };
+      viewer.onclose = () => opener.focus({ preventScroll: true });
+      show(index);
+      viewer.showModal();
+    }
+
     function renderGallery(parent, shots, color) {
       if (!Array.isArray(shots) || !shots.length) return;
       const section = el("section", "section");
@@ -133,12 +184,16 @@
           if (validShot(shot.preview)) media.srcset = shot.preview + " 1x";
           media.src = shot.src;
         }
-        if (media.tagName === "IMG" && validShot(shot.preview)) {
-          media.width = 640;
-          media.height = 352;
-          const link = el("a");
+        if (media.tagName === "IMG") {
+          if (validShot(shot.preview)) {
+            media.width = 640;
+            media.height = 352;
+          }
+          const link = el("a", "shot");
           link.href = shot.src;
-          link.title = "Open full-resolution screenshot";
+          link.title = "View screenshot";
+          link.setAttribute("aria-haspopup", "dialog");
+          link.addEventListener("click", openViewer);
           link.append(media);
           media = link;
         }
