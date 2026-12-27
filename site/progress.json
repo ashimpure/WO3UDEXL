@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-26",
+  "asOf": "2026-12-27",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -229,9 +229,9 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "Browse 149 outfits for 64 officers.",
+      "summary": "Browse 319 outfits for 110 officers.",
       "activity": "Checking sleeves and skirts during attacks.",
-      "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme Costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
+      "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
       "substreams": [
         {
           "id": "dynasty-warriors-costumes",
@@ -239,8 +239,8 @@
           "area": "Dynasty Warriors series",
           "state": "in-progress",
           "progress": 5,
-          "summary": "The 22 Overlords outfits are in the gallery below, with Dynasty Warriors 8 costumes now in testing.",
-          "activity": "Checking the fit of Zuo Ci’s Dynasty Warriors 8 outfits.",
+          "summary": "Browse 170 outfits from Dynasty Warriors 8 and 22 from Overlords.",
+          "activity": "Checking how the Dynasty Warriors 8 costumes move.",
           "description": "Both of Guo Jia’s Overlords outfits are here. Designs from Dynasty Warriors 9 and Origins are still on my wishlist.",
           "screenshots": [],
           "substreams": [
@@ -251,9 +251,1030 @@
               "state": "in-progress",
               "progress": 25,
               "summary": "170 Dynasty Warriors 8 outfits are in testing across 67 officers.",
-              "activity": "Correcting the stretched arms on Zuo Ci’s outfits.",
-              "description": "Three of Zuo Ci’s outfits stretched his arms in the first tests, so I’ve held those back for another look.",
-              "screenshots": []
+              "activity": "Battle testing for the new outfits.",
+              "description": "Search by officer or costume number and select a picture to see it full size.",
+              "screenshots": [
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-bao-sanniang-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-bao-sanniang-xtreme-costume-1.jpg",
+                  "alt": "Bao Sanniang wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Bao Sanniang · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-bao-sanniang-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-bao-sanniang-xtreme-costume-2.jpg",
+                  "alt": "Bao Sanniang wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Bao Sanniang · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-bao-sanniang-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-bao-sanniang-xtreme-costume-3.jpg",
+                  "alt": "Bao Sanniang wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Bao Sanniang · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cai-wenji-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cai-wenji-xtreme-costume-2.jpg",
+                  "alt": "Cai Wenji wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cai Wenji · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cai-wenji-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cai-wenji-xtreme-costume-3.jpg",
+                  "alt": "Cai Wenji wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cai Wenji · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cao-cao-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cao-cao-xtreme-costume-2.jpg",
+                  "alt": "Cao Cao wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cao Cao · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cao-cao-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cao-cao-xtreme-costume-3.jpg",
+                  "alt": "Cao Cao wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cao Cao · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cao-cao-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cao-cao-xtreme-costume-4.jpg",
+                  "alt": "Cao Cao wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cao Cao · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cao-pi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cao-pi-xtreme-costume-2.jpg",
+                  "alt": "Cao Pi wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cao Pi · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cao-pi-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cao-pi-xtreme-costume-3.jpg",
+                  "alt": "Cao Pi wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cao Pi · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cao-ren-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cao-ren-xtreme-costume-1.jpg",
+                  "alt": "Cao Ren wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cao Ren · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-cao-ren-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-cao-ren-xtreme-costume-2.jpg",
+                  "alt": "Cao Ren wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Cao Ren · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-daqiao-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-daqiao-xtreme-costume-2.jpg",
+                  "alt": "Da Qiao wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Da Qiao · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-daqiao-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-daqiao-xtreme-costume-3.jpg",
+                  "alt": "Da Qiao wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Da Qiao · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-deng-ai-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-deng-ai-xtreme-costume-1.jpg",
+                  "alt": "Deng Ai wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Deng Ai · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-deng-ai-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-deng-ai-xtreme-costume-2.jpg",
+                  "alt": "Deng Ai wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Deng Ai · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-dian-wei-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-dian-wei-xtreme-costume-1.jpg",
+                  "alt": "Dian Wei wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Dian Wei · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-dian-wei-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-dian-wei-xtreme-costume-2.jpg",
+                  "alt": "Dian Wei wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Dian Wei · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-diaochan-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-diaochan-xtreme-costume-2.jpg",
+                  "alt": "Diaochan wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Diaochan · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-diaochan-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-diaochan-xtreme-costume-3.jpg",
+                  "alt": "Diaochan wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Diaochan · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-diaochan-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-diaochan-xtreme-costume-4.jpg",
+                  "alt": "Diaochan wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Diaochan · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-ding-feng-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-ding-feng-xtreme-costume-1.jpg",
+                  "alt": "Ding Feng wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Ding Feng · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-ding-feng-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-ding-feng-xtreme-costume-2.jpg",
+                  "alt": "Ding Feng wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Ding Feng · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-dong-zhuo-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-dong-zhuo-xtreme-costume-1.jpg",
+                  "alt": "Dong Zhuo wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Dong Zhuo · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-dong-zhuo-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-dong-zhuo-xtreme-costume-2.jpg",
+                  "alt": "Dong Zhuo wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Dong Zhuo · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-gan-ning-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-gan-ning-xtreme-costume-1.jpg",
+                  "alt": "Gan Ning wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Gan Ning · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-gan-ning-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-gan-ning-xtreme-costume-2.jpg",
+                  "alt": "Gan Ning wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Gan Ning · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guan-ping-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guan-ping-xtreme-costume-2.jpg",
+                  "alt": "Guan Ping wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guan Ping · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guan-ping-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guan-ping-xtreme-costume-3.jpg",
+                  "alt": "Guan Ping wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guan Ping · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guan-suo-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guan-suo-xtreme-costume-1.jpg",
+                  "alt": "Guan Suo wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guan Suo · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guan-suo-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guan-suo-xtreme-costume-2.jpg",
+                  "alt": "Guan Suo wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guan Suo · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guan-yu-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guan-yu-xtreme-costume-2.jpg",
+                  "alt": "Guan Yu wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guan Yu · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guan-yu-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guan-yu-xtreme-costume-3.jpg",
+                  "alt": "Guan Yu wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guan Yu · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guan-yu-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guan-yu-xtreme-costume-4.jpg",
+                  "alt": "Guan Yu wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guan Yu · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guan-yu-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guan-yu-xtreme-costume-5.jpg",
+                  "alt": "Guan Yu wearing Xtreme costume 5 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guan Yu · Xtreme costume 5 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guo-huai-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guo-huai-xtreme-costume-1.jpg",
+                  "alt": "Guo Huai wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guo Huai · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guo-huai-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guo-huai-xtreme-costume-2.jpg",
+                  "alt": "Guo Huai wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guo Huai · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guo-jia-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guo-jia-xtreme-costume-3.jpg",
+                  "alt": "Guo Jia wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guo Jia · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-guo-jia-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-guo-jia-xtreme-costume-4.jpg",
+                  "alt": "Guo Jia wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Guo Jia · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-huang-gai-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-huang-gai-xtreme-costume-1.jpg",
+                  "alt": "Huang Gai wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Huang Gai · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-huang-gai-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-huang-gai-xtreme-costume-2.jpg",
+                  "alt": "Huang Gai wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Huang Gai · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-huang-zhong-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-huang-zhong-xtreme-costume-1.jpg",
+                  "alt": "Huang Zhong wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Huang Zhong · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-huang-zhong-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-huang-zhong-xtreme-costume-2.jpg",
+                  "alt": "Huang Zhong wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Huang Zhong · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-jia-xu-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-jia-xu-xtreme-costume-1.jpg",
+                  "alt": "Jia Xu wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Jia Xu · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-jia-xu-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-jia-xu-xtreme-costume-2.jpg",
+                  "alt": "Jia Xu wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Jia Xu · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-jia-xu-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-jia-xu-xtreme-costume-3.jpg",
+                  "alt": "Jia Xu wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Jia Xu · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-jiang-wei-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-jiang-wei-xtreme-costume-1.jpg",
+                  "alt": "Jiang Wei wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Jiang Wei · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-jiang-wei-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-jiang-wei-xtreme-costume-2.jpg",
+                  "alt": "Jiang Wei wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Jiang Wei · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-jiang-wei-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-jiang-wei-xtreme-costume-3.jpg",
+                  "alt": "Jiang Wei wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Jiang Wei · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lianshi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lianshi-xtreme-costume-1.jpg",
+                  "alt": "Lianshi wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lianshi · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lianshi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lianshi-xtreme-costume-2.jpg",
+                  "alt": "Lianshi wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lianshi · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-ling-tong-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-ling-tong-xtreme-costume-1.jpg",
+                  "alt": "Ling Tong wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Ling Tong · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-ling-tong-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-ling-tong-xtreme-costume-2.jpg",
+                  "alt": "Ling Tong wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Ling Tong · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-liu-bei-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-liu-bei-xtreme-costume-2.jpg",
+                  "alt": "Liu Bei wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Liu Bei · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-liu-bei-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-liu-bei-xtreme-costume-3.jpg",
+                  "alt": "Liu Bei wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Liu Bei · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-liu-shan-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-liu-shan-xtreme-costume-1.jpg",
+                  "alt": "Liu Shan wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Liu Shan · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-liu-shan-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-liu-shan-xtreme-costume-2.jpg",
+                  "alt": "Liu Shan wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Liu Shan · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lu-bu-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lu-bu-xtreme-costume-2.jpg",
+                  "alt": "Lü Bu wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lü Bu · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lu-bu-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lu-bu-xtreme-costume-3.jpg",
+                  "alt": "Lü Bu wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lü Bu · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lu-bu-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lu-bu-xtreme-costume-4.jpg",
+                  "alt": "Lü Bu wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lü Bu · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lu-meng-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lu-meng-xtreme-costume-1.jpg",
+                  "alt": "Lu Meng wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lu Meng · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lu-meng-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lu-meng-xtreme-costume-2.jpg",
+                  "alt": "Lu Meng wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lu Meng · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lu-xun-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lu-xun-xtreme-costume-2.jpg",
+                  "alt": "Lu Xun wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lu Xun · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lu-xun-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lu-xun-xtreme-costume-3.jpg",
+                  "alt": "Lu Xun wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lu Xun · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-lu-xun-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-lu-xun-xtreme-costume-4.jpg",
+                  "alt": "Lu Xun wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Lu Xun · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-ma-chao-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-ma-chao-xtreme-costume-2.jpg",
+                  "alt": "Ma Chao wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Ma Chao · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-ma-chao-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-ma-chao-xtreme-costume-3.jpg",
+                  "alt": "Ma Chao wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Ma Chao · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-ma-dai-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-ma-dai-xtreme-costume-1.jpg",
+                  "alt": "Ma Dai wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Ma Dai · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-ma-dai-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-ma-dai-xtreme-costume-2.jpg",
+                  "alt": "Ma Dai wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Ma Dai · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-meng-huo-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-meng-huo-xtreme-costume-1.jpg",
+                  "alt": "Meng Huo wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Meng Huo · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-meng-huo-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-meng-huo-xtreme-costume-2.jpg",
+                  "alt": "Meng Huo wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Meng Huo · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-pang-de-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-pang-de-xtreme-costume-2.jpg",
+                  "alt": "Pang De wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Pang De · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-pang-de-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-pang-de-xtreme-costume-3.jpg",
+                  "alt": "Pang De wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Pang De · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-pang-tong-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-pang-tong-xtreme-costume-1.jpg",
+                  "alt": "Pang Tong wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Pang Tong · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-pang-tong-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-pang-tong-xtreme-costume-2.jpg",
+                  "alt": "Pang Tong wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Pang Tong · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sima-shi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sima-shi-xtreme-costume-2.jpg",
+                  "alt": "Sima Shi wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sima Shi · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sima-shi-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sima-shi-xtreme-costume-3.jpg",
+                  "alt": "Sima Shi wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sima Shi · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sima-shi-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sima-shi-xtreme-costume-4.jpg",
+                  "alt": "Sima Shi wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sima Shi · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sima-yi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sima-yi-xtreme-costume-1.jpg",
+                  "alt": "Sima Yi wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sima Yi · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sima-yi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sima-yi-xtreme-costume-2.jpg",
+                  "alt": "Sima Yi wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sima Yi · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sima-zhao-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sima-zhao-xtreme-costume-1.jpg",
+                  "alt": "Sima Zhao wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sima Zhao · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sima-zhao-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sima-zhao-xtreme-costume-2.jpg",
+                  "alt": "Sima Zhao wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sima Zhao · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-ce-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-ce-xtreme-costume-1.jpg",
+                  "alt": "Sun Ce wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Ce · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-ce-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-ce-xtreme-costume-2.jpg",
+                  "alt": "Sun Ce wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Ce · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-jian-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-jian-xtreme-costume-1.jpg",
+                  "alt": "Sun Jian wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Jian · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-jian-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-jian-xtreme-costume-2.jpg",
+                  "alt": "Sun Jian wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Jian · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-quan-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-quan-xtreme-costume-2.jpg",
+                  "alt": "Sun Quan wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Quan · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-quan-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-quan-xtreme-costume-3.jpg",
+                  "alt": "Sun Quan wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Quan · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-2.jpg",
+                  "alt": "Sun Shangxiang wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Shangxiang · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-3.jpg",
+                  "alt": "Sun Shangxiang wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Shangxiang · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-4.jpg",
+                  "alt": "Sun Shangxiang wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Shangxiang · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-5.jpg",
+                  "alt": "Sun Shangxiang wearing Xtreme costume 5 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Shangxiang · Xtreme costume 5 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-6.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-sun-shangxiang-xtreme-costume-6.jpg",
+                  "alt": "Sun Shangxiang wearing Xtreme costume 6 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Sun Shangxiang · Xtreme costume 6 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-taishi-ci-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-taishi-ci-xtreme-costume-1.jpg",
+                  "alt": "Taishi Ci wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Taishi Ci · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-taishi-ci-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-taishi-ci-xtreme-costume-2.jpg",
+                  "alt": "Taishi Ci wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Taishi Ci · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-taishi-ci-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-taishi-ci-xtreme-costume-3.jpg",
+                  "alt": "Taishi Ci wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Taishi Ci · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wang-yi-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wang-yi-xtreme-costume-1.jpg",
+                  "alt": "Wang Yi wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wang Yi · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wang-yi-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wang-yi-xtreme-costume-2.jpg",
+                  "alt": "Wang Yi wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wang Yi · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-1.jpg",
+                  "alt": "Wang Yuanji wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wang Yuanji · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-2.jpg",
+                  "alt": "Wang Yuanji wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wang Yuanji · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-3.jpg",
+                  "alt": "Wang Yuanji wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wang Yuanji · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-4.jpg",
+                  "alt": "Wang Yuanji wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wang Yuanji · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wang-yuanji-xtreme-costume-5.jpg",
+                  "alt": "Wang Yuanji wearing Xtreme costume 5 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wang Yuanji · Xtreme costume 5 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wei-yan-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wei-yan-xtreme-costume-1.jpg",
+                  "alt": "Wei Yan wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wei Yan · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-wei-yan-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-wei-yan-xtreme-costume-2.jpg",
+                  "alt": "Wei Yan wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Wei Yan · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-1.jpg",
+                  "alt": "Xiahou Ba wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Ba · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-2.jpg",
+                  "alt": "Xiahou Ba wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Ba · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-3.jpg",
+                  "alt": "Xiahou Ba wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Ba · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-4.jpg",
+                  "alt": "Xiahou Ba wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Ba · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-ba-xtreme-costume-5.jpg",
+                  "alt": "Xiahou Ba wearing Xtreme costume 5 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Ba · Xtreme costume 5 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-dun-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-dun-xtreme-costume-1.jpg",
+                  "alt": "Xiahou Dun wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Dun · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-dun-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-dun-xtreme-costume-2.jpg",
+                  "alt": "Xiahou Dun wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Dun · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-dun-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-dun-xtreme-costume-3.jpg",
+                  "alt": "Xiahou Dun wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Dun · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-yuan-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-yuan-xtreme-costume-1.jpg",
+                  "alt": "Xiahou Yuan wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Yuan · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiahou-yuan-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiahou-yuan-xtreme-costume-2.jpg",
+                  "alt": "Xiahou Yuan wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiahou Yuan · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiaoqiao-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiaoqiao-xtreme-costume-1.jpg",
+                  "alt": "Xiaoqiao wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiaoqiao · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiaoqiao-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiaoqiao-xtreme-costume-2.jpg",
+                  "alt": "Xiaoqiao wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiaoqiao · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xiaoqiao-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xiaoqiao-xtreme-costume-3.jpg",
+                  "alt": "Xiaoqiao wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xiaoqiao · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xingcai-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xingcai-xtreme-costume-1.jpg",
+                  "alt": "Xingcai wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xingcai · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xingcai-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xingcai-xtreme-costume-2.jpg",
+                  "alt": "Xingcai wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xingcai · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xingcai-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xingcai-xtreme-costume-3.jpg",
+                  "alt": "Xingcai wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xingcai · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xingcai-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xingcai-xtreme-costume-4.jpg",
+                  "alt": "Xingcai wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xingcai · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xu-huang-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xu-huang-xtreme-costume-1.jpg",
+                  "alt": "Xu Huang wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xu Huang · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xu-huang-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xu-huang-xtreme-costume-2.jpg",
+                  "alt": "Xu Huang wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xu Huang · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xu-shu-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xu-shu-xtreme-costume-1.jpg",
+                  "alt": "Xu Shu wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xu Shu · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xu-shu-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xu-shu-xtreme-costume-2.jpg",
+                  "alt": "Xu Shu wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xu Shu · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xu-zhu-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xu-zhu-xtreme-costume-1.jpg",
+                  "alt": "Xu Zhu wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xu Zhu · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-xu-zhu-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-xu-zhu-xtreme-costume-2.jpg",
+                  "alt": "Xu Zhu wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Xu Zhu · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-yuan-shao-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-yuan-shao-xtreme-costume-1.jpg",
+                  "alt": "Yuan Shao wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Yuan Shao · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-yuan-shao-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-yuan-shao-xtreme-costume-2.jpg",
+                  "alt": "Yuan Shao wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Yuan Shao · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-yueying-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-yueying-xtreme-costume-2.jpg",
+                  "alt": "Huang Yueying wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Huang Yueying · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-yueying-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-yueying-xtreme-costume-3.jpg",
+                  "alt": "Huang Yueying wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Huang Yueying · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-fei-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-fei-xtreme-costume-2.jpg",
+                  "alt": "Zhang Fei wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang Fei · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-fei-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-fei-xtreme-costume-3.jpg",
+                  "alt": "Zhang Fei wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang Fei · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-fei-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-fei-xtreme-costume-4.jpg",
+                  "alt": "Zhang Fei wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang Fei · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-he-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-he-xtreme-costume-1.jpg",
+                  "alt": "Zhang He wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang He · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-he-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-he-xtreme-costume-2.jpg",
+                  "alt": "Zhang He wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang He · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-he-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-he-xtreme-costume-3.jpg",
+                  "alt": "Zhang He wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang He · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-jiao-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-jiao-xtreme-costume-1.jpg",
+                  "alt": "Zhang Jiao wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang Jiao · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-jiao-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-jiao-xtreme-costume-2.jpg",
+                  "alt": "Zhang Jiao wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang Jiao · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-liao-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-liao-xtreme-costume-1.jpg",
+                  "alt": "Zhang Liao wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang Liao · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-liao-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-liao-xtreme-costume-2.jpg",
+                  "alt": "Zhang Liao wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang Liao · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhang-liao-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhang-liao-xtreme-costume-3.jpg",
+                  "alt": "Zhang Liao wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhang Liao · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-2.jpg",
+                  "alt": "Zhao Yun wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhao Yun · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-3.jpg",
+                  "alt": "Zhao Yun wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhao Yun · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-4.jpg",
+                  "alt": "Zhao Yun wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhao Yun · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-5.jpg",
+                  "alt": "Zhao Yun wearing Xtreme costume 5 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhao Yun · Xtreme costume 5 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-6.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhao-yun-xtreme-costume-6.jpg",
+                  "alt": "Zhao Yun wearing Xtreme costume 6 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhao Yun · Xtreme costume 6 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhenji-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhenji-xtreme-costume-1.jpg",
+                  "alt": "Zhenji wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhenji · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhenji-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhenji-xtreme-costume-2.jpg",
+                  "alt": "Zhenji wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhenji · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhenji-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhenji-xtreme-costume-3.jpg",
+                  "alt": "Zhenji wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhenji · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhenji-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhenji-xtreme-costume-4.jpg",
+                  "alt": "Zhenji wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhenji · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhong-hui-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhong-hui-xtreme-costume-1.jpg",
+                  "alt": "Zhong Hui wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhong Hui · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhong-hui-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhong-hui-xtreme-costume-2.jpg",
+                  "alt": "Zhong Hui wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhong Hui · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhong-hui-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhong-hui-xtreme-costume-3.jpg",
+                  "alt": "Zhong Hui wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhong Hui · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhou-tai-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhou-tai-xtreme-costume-1.jpg",
+                  "alt": "Zhou Tai wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhou Tai · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhou-tai-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhou-tai-xtreme-costume-2.jpg",
+                  "alt": "Zhou Tai wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhou Tai · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhou-yu-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhou-yu-xtreme-costume-2.jpg",
+                  "alt": "Zhou Yu wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhou Yu · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhou-yu-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhou-yu-xtreme-costume-3.jpg",
+                  "alt": "Zhou Yu wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhou Yu · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhou-yu-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhou-yu-xtreme-costume-4.jpg",
+                  "alt": "Zhou Yu wearing Xtreme costume 4 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhou Yu · Xtreme costume 4 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhuge-dan-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhuge-dan-xtreme-costume-1.jpg",
+                  "alt": "Zhuge Dan wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhuge Dan · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhuge-dan-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhuge-dan-xtreme-costume-2.jpg",
+                  "alt": "Zhuge Dan wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhuge Dan · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhuge-dan-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhuge-dan-xtreme-costume-3.jpg",
+                  "alt": "Zhuge Dan wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhuge Dan · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhuge-liang-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhuge-liang-xtreme-costume-2.jpg",
+                  "alt": "Zhuge Liang wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhuge Liang · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhuge-liang-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhuge-liang-xtreme-costume-3.jpg",
+                  "alt": "Zhuge Liang wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhuge Liang · Xtreme costume 3 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhurong-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhurong-xtreme-costume-1.jpg",
+                  "alt": "Zhurong wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhurong · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zhurong-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zhurong-xtreme-costume-2.jpg",
+                  "alt": "Zhurong wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zhurong · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zuo-ci-xtreme-costume-1.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zuo-ci-xtreme-costume-1.jpg",
+                  "alt": "Zuo Ci wearing Xtreme costume 1 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zuo Ci · Xtreme costume 1 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zuo-ci-xtreme-costume-2.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zuo-ci-xtreme-costume-2.jpg",
+                  "alt": "Zuo Ci wearing Xtreme costume 2 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zuo Ci · Xtreme costume 2 · Dynasty Warriors 8"
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/dw8-zuo-ci-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/dw8-zuo-ci-xtreme-costume-3.jpg",
+                  "alt": "Zuo Ci wearing Xtreme costume 3 from Dynasty Warriors 8 in the Gallery.",
+                  "caption": "Zuo Ci · Xtreme costume 3 · Dynasty Warriors 8"
+                }
+              ]
             },
             {
               "id": "dw9-outfits",
@@ -290,134 +1311,134 @@
                 {
                   "src": "assets/screenshots/wardrobe/cai-wenji-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/cai-wenji-xtreme-costume-1.jpg",
-                  "alt": "Cai Wenji wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Cai Wenji · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Cai Wenji wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Cai Wenji · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/cao-cao-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/cao-cao-xtreme-costume-1.jpg",
-                  "alt": "Cao Cao wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Cao Cao · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Cao Cao wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Cao Cao · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/cao-pi-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/cao-pi-xtreme-costume-1.jpg",
-                  "alt": "Cao Pi wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Cao Pi · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Cao Pi wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Cao Pi · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/da-qiao-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/da-qiao-xtreme-costume-1.jpg",
-                  "alt": "Da Qiao wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Da Qiao · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Da Qiao wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Da Qiao · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/diaochan-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/diaochan-xtreme-costume-1.jpg",
-                  "alt": "Diaochan wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Diaochan · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Diaochan wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Diaochan · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/guan-ping-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/guan-ping-xtreme-costume-1.jpg",
-                  "alt": "Guan Ping wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Guan Ping · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Guan Ping wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Guan Ping · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/guan-yu-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/guan-yu-xtreme-costume-1.jpg",
-                  "alt": "Guan Yu wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Guan Yu · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Guan Yu wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Guan Yu · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/guo-jia-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/guo-jia-xtreme-costume-1.jpg",
-                  "alt": "Guo Jia wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Guo Jia · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Guo Jia wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Guo Jia · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/guo-jia-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/guo-jia-xtreme-costume-2.jpg",
-                  "alt": "Guo Jia wearing Xtreme Costume 2 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Guo Jia · Xtreme Costume 2 · Dynasty Warriors: Overlords"
+                  "alt": "Guo Jia wearing Xtreme costume 2 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Guo Jia · Xtreme costume 2 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/huang-yueying-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/huang-yueying-xtreme-costume-1.jpg",
-                  "alt": "Huang Yueying wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Huang Yueying · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Huang Yueying wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Huang Yueying · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/liu-bei-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/liu-bei-xtreme-costume-1.jpg",
-                  "alt": "Liu Bei wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Liu Bei · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Liu Bei wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Liu Bei · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/lu-bu-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/lu-bu-xtreme-costume-1.jpg",
-                  "alt": "Lü Bu wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Lü Bu · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Lü Bu wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Lü Bu · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/lu-xun-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/lu-xun-xtreme-costume-1.jpg",
-                  "alt": "Lu Xun wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Lu Xun · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Lu Xun wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Lu Xun · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ma-chao-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/ma-chao-xtreme-costume-1.jpg",
-                  "alt": "Ma Chao wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Ma Chao · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Ma Chao wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Ma Chao · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/pang-de-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/pang-de-xtreme-costume-1.jpg",
-                  "alt": "Pang De wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Pang De · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Pang De wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Pang De · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/sima-shi-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/sima-shi-xtreme-costume-1.jpg",
-                  "alt": "Sima Shi wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Sima Shi · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Sima Shi wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Sima Shi · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/sun-quan-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/sun-quan-xtreme-costume-1.jpg",
-                  "alt": "Sun Quan wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Sun Quan · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Sun Quan wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Sun Quan · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/sun-shangxiang-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/sun-shangxiang-xtreme-costume-1.jpg",
-                  "alt": "Sun Shangxiang wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Sun Shangxiang · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Sun Shangxiang wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Sun Shangxiang · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/zhang-fei-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/zhang-fei-xtreme-costume-1.jpg",
-                  "alt": "Zhang Fei wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Zhang Fei · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Zhang Fei wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Zhang Fei · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/zhao-yun-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/zhao-yun-xtreme-costume-1.jpg",
-                  "alt": "Zhao Yun wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Zhao Yun · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Zhao Yun wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Zhao Yun · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/zhou-yu-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/zhou-yu-xtreme-costume-1.jpg",
-                  "alt": "Zhou Yu wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Zhou Yu · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Zhou Yu wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Zhou Yu · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/zhuge-liang-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/zhuge-liang-xtreme-costume-1.jpg",
-                  "alt": "Zhuge Liang wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-                  "caption": "Zhuge Liang · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+                  "alt": "Zhuge Liang wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+                  "caption": "Zhuge Liang · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 }
               ]
             }
@@ -466,524 +1487,524 @@
                 {
                   "src": "assets/screenshots/wardrobe/aya-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/aya-xtreme-costume-1.jpg",
-                  "alt": "Aya wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Aya · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Aya wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Aya · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/aya-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/aya-xtreme-costume-2.jpg",
-                  "alt": "Aya wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Aya · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Aya wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Aya · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/aya-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/aya-xtreme-costume-3.jpg",
-                  "alt": "Aya wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Aya · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Aya wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Aya · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-1.jpg",
-                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ginchiyo Tachibana · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Ginchiyo Tachibana wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ginchiyo Tachibana · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-2.jpg",
-                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ginchiyo Tachibana · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Ginchiyo Tachibana wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ginchiyo Tachibana · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-3.jpg",
-                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ginchiyo Tachibana · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Ginchiyo Tachibana wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ginchiyo Tachibana · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-1.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Gracia · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Gracia wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Gracia · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-2.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Gracia · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Gracia wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Gracia · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-3.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Gracia · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Gracia wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Gracia · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-4.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Gracia · Xtreme Costume 4 · Samurai Warriors 4"
+                  "alt": "Gracia wearing Xtreme costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Gracia · Xtreme costume 4 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/hanbei-takenaka-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/hanbei-takenaka-xtreme-costume-1.jpg",
-                  "alt": "Hanbei Takenaka wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Hanbei Takenaka · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Hanbei Takenaka wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hanbei Takenaka · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-1.jpg",
-                  "alt": "Hanzō Hattori wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Hanzō Hattori · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Hanzō Hattori wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hanzō Hattori · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-2.jpg",
-                  "alt": "Hanzō Hattori wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Hanzō Hattori · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Hanzō Hattori wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hanzō Hattori · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-1.jpg",
-                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Hideyoshi Toyotomi · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Hideyoshi Toyotomi wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hideyoshi Toyotomi · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-2.jpg",
-                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Hideyoshi Toyotomi · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Hideyoshi Toyotomi wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hideyoshi Toyotomi · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-3.jpg",
-                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Hideyoshi Toyotomi · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Hideyoshi Toyotomi wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Hideyoshi Toyotomi · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-1.jpg",
-                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ieyasu Tokugawa · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Ieyasu Tokugawa wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ieyasu Tokugawa · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-2.jpg",
-                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ieyasu Tokugawa · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Ieyasu Tokugawa wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ieyasu Tokugawa · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ina-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-1.jpg",
-                  "alt": "Ina wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ina · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Ina wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ina-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-2.jpg",
-                  "alt": "Ina wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ina · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Ina wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ina-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-3.jpg",
-                  "alt": "Ina wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ina · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Ina wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ina-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-4.jpg",
-                  "alt": "Ina wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ina · Xtreme Costume 4 · Samurai Warriors 4"
+                  "alt": "Ina wearing Xtreme costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme costume 4 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ina-xtreme-costume-5.png",
                   "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-5.jpg",
-                  "alt": "Ina wearing Xtreme Costume 5 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ina · Xtreme Costume 5 · Samurai Warriors 4"
+                  "alt": "Ina wearing Xtreme costume 5 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ina · Xtreme costume 5 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kai-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/kai-xtreme-costume-1.jpg",
-                  "alt": "Kai wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kai · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Kai wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kai · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kai-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/kai-xtreme-costume-2.jpg",
-                  "alt": "Kai wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kai · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Kai wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kai · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-1.jpg",
-                  "alt": "Kanbei Kuroda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kanbei Kuroda · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Kanbei Kuroda wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kanbei Kuroda · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-2.jpg",
-                  "alt": "Kanbei Kuroda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kanbei Kuroda · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Kanbei Kuroda wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kanbei Kuroda · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kanetsugu-naoe-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/kanetsugu-naoe-xtreme-costume-1.jpg",
-                  "alt": "Kanetsugu Naoe wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kanetsugu Naoe · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Kanetsugu Naoe wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kanetsugu Naoe · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/katsuie-shibata-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/katsuie-shibata-xtreme-costume-1.jpg",
-                  "alt": "Katsuie Shibata wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Katsuie Shibata · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Katsuie Shibata wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Katsuie Shibata · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-1.jpg",
-                  "alt": "Keiji Maeda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Keiji Maeda · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Keiji Maeda wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Keiji Maeda · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-2.jpg",
-                  "alt": "Keiji Maeda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Keiji Maeda · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Keiji Maeda wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Keiji Maeda · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.jpg",
-                  "alt": "Kenshin Uesugi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kenshin Uesugi · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Kenshin Uesugi wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kenshin Uesugi · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-2.jpg",
-                  "alt": "Kenshin Uesugi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kenshin Uesugi · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Kenshin Uesugi wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kenshin Uesugi · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kiyomasa-kato-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/kiyomasa-kato-xtreme-costume-1.jpg",
-                  "alt": "Kiyomasa Katō wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kiyomasa Katō · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Kiyomasa Katō wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kiyomasa Katō · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kotaro-fuma-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/kotaro-fuma-xtreme-costume-1.jpg",
-                  "alt": "Kotarō Fūma wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kotarō Fūma · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Kotarō Fūma wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kotarō Fūma · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-1.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kunoichi · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Kunoichi wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kunoichi · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-2.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kunoichi · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Kunoichi wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kunoichi · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-3.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kunoichi · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Kunoichi wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kunoichi · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-4.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Kunoichi · Xtreme Costume 4 · Samurai Warriors 4"
+                  "alt": "Kunoichi wearing Xtreme costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Kunoichi · Xtreme costume 4 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-1.jpg",
-                  "alt": "Magoichi Saika wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Magoichi Saika · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Magoichi Saika wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Magoichi Saika · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-2.jpg",
-                  "alt": "Magoichi Saika wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Magoichi Saika · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Magoichi Saika wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Magoichi Saika · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-1.jpg",
-                  "alt": "Masamune Date wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Masamune Date · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Masamune Date wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Masamune Date · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-2.jpg",
-                  "alt": "Masamune Date wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Masamune Date · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Masamune Date wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Masamune Date · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/masanori-fukushima-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/masanori-fukushima-xtreme-costume-1.jpg",
-                  "alt": "Masanori Fukushima wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Masanori Fukushima · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Masanori Fukushima wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Masanori Fukushima · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-1.jpg",
-                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Mitsuhide Akechi · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Mitsuhide Akechi wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsuhide Akechi · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-2.jpg",
-                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Mitsuhide Akechi · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Mitsuhide Akechi wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsuhide Akechi · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-1.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Mitsunari Ishida · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Mitsunari Ishida wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-2.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Mitsunari Ishida · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Mitsunari Ishida wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-3.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Mitsunari Ishida · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Mitsunari Ishida wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-4.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Mitsunari Ishida · Xtreme Costume 4 · Samurai Warriors 4"
+                  "alt": "Mitsunari Ishida wearing Xtreme costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme costume 4 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/motochika-chosokabe-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/motochika-chosokabe-xtreme-costume-1.jpg",
-                  "alt": "Motochika Chōsokabe wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Motochika Chōsokabe · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Motochika Chōsokabe wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Motochika Chōsokabe · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/motonari-mori-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/motonari-mori-xtreme-costume-1.jpg",
-                  "alt": "Motonari Mōri wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Motonari Mōri · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Motonari Mōri wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Motonari Mōri · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/muneshige-tachibana-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/muneshige-tachibana-xtreme-costume-1.jpg",
-                  "alt": "Muneshige Tachibana wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Muneshige Tachibana · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Muneshige Tachibana wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Muneshige Tachibana · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-1.jpg",
-                  "alt": "Nagamasa Azai wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nagamasa Azai · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Nagamasa Azai wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nagamasa Azai · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-2.jpg",
-                  "alt": "Nagamasa Azai wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nagamasa Azai · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Nagamasa Azai wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nagamasa Azai · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nene-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-1.jpg",
-                  "alt": "Nene wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nene · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Nene wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nene · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nene-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-2.jpg",
-                  "alt": "Nene wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nene · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Nene wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nene · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nene-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-3.jpg",
-                  "alt": "Nene wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nene · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Nene wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nene · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nene-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-4.jpg",
-                  "alt": "Nene wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nene · Xtreme Costume 4 · Samurai Warriors 4"
+                  "alt": "Nene wearing Xtreme costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nene · Xtreme costume 4 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/no-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/no-xtreme-costume-1.jpg",
-                  "alt": "Nō wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nō · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Nō wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nō · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/no-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/no-xtreme-costume-2.jpg",
-                  "alt": "Nō wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nō · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Nō wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nō · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/no-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/no-xtreme-costume-3.jpg",
-                  "alt": "Nō wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nō · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Nō wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nō · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/no-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/no-xtreme-costume-4.jpg",
-                  "alt": "Nō wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nō · Xtreme Costume 4 · Samurai Warriors 4"
+                  "alt": "Nō wearing Xtreme costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nō · Xtreme costume 4 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-1.jpg",
-                  "alt": "Nobunaga Oda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nobunaga Oda · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Nobunaga Oda wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nobunaga Oda · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-2.jpg",
-                  "alt": "Nobunaga Oda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Nobunaga Oda · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Nobunaga Oda wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Nobunaga Oda · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-1.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Oichi · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Oichi wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-2.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Oichi · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Oichi wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-3.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Oichi · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Oichi wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-4.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 4 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Oichi · Xtreme Costume 4 · Samurai Warriors 4"
+                  "alt": "Oichi wearing Xtreme costume 4 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme costume 4 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-5.png",
                   "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-5.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 5 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Oichi · Xtreme Costume 5 · Samurai Warriors 4"
+                  "alt": "Oichi wearing Xtreme costume 5 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Oichi · Xtreme costume 5 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-1.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Okuni · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Okuni wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Okuni · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-2.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Okuni · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Okuni wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Okuni · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-3.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Okuni · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Okuni wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Okuni · Xtreme costume 3 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-1.jpg",
-                  "alt": "Ranmaru Mori wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ranmaru Mori · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Ranmaru Mori wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ranmaru Mori · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-2.jpg",
-                  "alt": "Ranmaru Mori wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ranmaru Mori · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Ranmaru Mori wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ranmaru Mori · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/sakon-shima-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/sakon-shima-xtreme-costume-1.jpg",
-                  "alt": "Sakon Shima wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Sakon Shima · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Sakon Shima wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Sakon Shima · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-1.jpg",
-                  "alt": "Shingen Takeda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Shingen Takeda · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Shingen Takeda wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Shingen Takeda · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-2.jpg",
-                  "alt": "Shingen Takeda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Shingen Takeda · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Shingen Takeda wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Shingen Takeda · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-1.jpg",
-                  "alt": "Tadakatsu Honda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Tadakatsu Honda · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Tadakatsu Honda wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Tadakatsu Honda · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-2.jpg",
-                  "alt": "Tadakatsu Honda wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Tadakatsu Honda · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Tadakatsu Honda wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Tadakatsu Honda · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/toshiie-maeda-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/toshiie-maeda-xtreme-costume-1.jpg",
-                  "alt": "Toshiie Maeda wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Toshiie Maeda · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Toshiie Maeda wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Toshiie Maeda · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ujiyasu-hojo-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/ujiyasu-hojo-xtreme-costume-1.jpg",
-                  "alt": "Ujiyasu Hōjō wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Ujiyasu Hōjō · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Ujiyasu Hōjō wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Ujiyasu Hōjō · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/yoshihiro-shimazu-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/yoshihiro-shimazu-xtreme-costume-1.jpg",
-                  "alt": "Yoshihiro Shimazu wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Yoshihiro Shimazu · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Yoshihiro Shimazu wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yoshihiro Shimazu · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/yoshimoto-imagawa-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/yoshimoto-imagawa-xtreme-costume-1.jpg",
-                  "alt": "Yoshimoto Imagawa wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Yoshimoto Imagawa · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Yoshimoto Imagawa wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yoshimoto Imagawa · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-1.jpg",
-                  "alt": "Yukimura Sanada wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Yukimura Sanada · Xtreme Costume 1 · Samurai Warriors 4"
+                  "alt": "Yukimura Sanada wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yukimura Sanada · Xtreme costume 1 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-2.jpg",
-                  "alt": "Yukimura Sanada wearing Xtreme Costume 2 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Yukimura Sanada · Xtreme Costume 2 · Samurai Warriors 4"
+                  "alt": "Yukimura Sanada wearing Xtreme costume 2 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yukimura Sanada · Xtreme costume 2 · Samurai Warriors 4"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-3.jpg",
-                  "alt": "Yukimura Sanada wearing Xtreme Costume 3 from Samurai Warriors 4 in the Gallery.",
-                  "caption": "Yukimura Sanada · Xtreme Costume 3 · Samurai Warriors 4"
+                  "alt": "Yukimura Sanada wearing Xtreme costume 3 from Samurai Warriors 4 in the Gallery.",
+                  "caption": "Yukimura Sanada · Xtreme costume 3 · Samurai Warriors 4"
                 }
               ]
             },
@@ -1017,193 +2038,193 @@
               "progress": 100,
               "summary": "31 outfits from Samurai Warriors 3 Z Special.",
               "activity": "Any remaining adjustments are part of the wider costume work.",
-              "description": "I've restored the missing outfits with their original cloth physics. You'll find them under Xtreme Costume.",
+              "description": "I've restored the missing outfits with their original cloth physics. You'll find them under Xtreme costume.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/ginchiyo-tachibana-xtreme-costume-4.jpg",
-                  "alt": "Ginchiyo Tachibana wearing Xtreme Costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Ginchiyo Tachibana · Xtreme Costume 4 · Samurai Warriors 3 Z Special"
+                  "alt": "Ginchiyo Tachibana wearing Xtreme costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Ginchiyo Tachibana · Xtreme costume 4 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/gracia-xtreme-costume-5.png",
                   "preview": "assets/screenshots/wardrobe/gracia-xtreme-costume-5.jpg",
-                  "alt": "Gracia wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Gracia · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
+                  "alt": "Gracia wearing Xtreme costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Gracia · Xtreme costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/hanzo-hattori-xtreme-costume-3.jpg",
-                  "alt": "Hanzō Hattori wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Hanzō Hattori · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Hanzō Hattori wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Hanzō Hattori · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/hideyoshi-toyotomi-xtreme-costume-4.jpg",
-                  "alt": "Hideyoshi Toyotomi wearing Xtreme Costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Hideyoshi Toyotomi · Xtreme Costume 4 · Samurai Warriors 3 Z Special"
+                  "alt": "Hideyoshi Toyotomi wearing Xtreme costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Hideyoshi Toyotomi · Xtreme costume 4 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/ieyasu-tokugawa-xtreme-costume-3.jpg",
-                  "alt": "Ieyasu Tokugawa wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Ieyasu Tokugawa · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Ieyasu Tokugawa wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Ieyasu Tokugawa · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ina-xtreme-costume-6.png",
                   "preview": "assets/screenshots/wardrobe/ina-xtreme-costume-6.jpg",
-                  "alt": "Ina wearing Xtreme Costume 6 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Ina · Xtreme Costume 6 · Samurai Warriors 3 Z Special"
+                  "alt": "Ina wearing Xtreme costume 6 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Ina · Xtreme costume 6 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/kanbei-kuroda-xtreme-costume-3.jpg",
-                  "alt": "Kanbei Kuroda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Kanbei Kuroda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Kanbei Kuroda wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kanbei Kuroda · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kanetsugu-naoe-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/kanetsugu-naoe-xtreme-costume-2.jpg",
-                  "alt": "Kanetsugu Naoe wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Kanetsugu Naoe · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
+                  "alt": "Kanetsugu Naoe wearing Xtreme costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kanetsugu Naoe · Xtreme costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/katsuie-shibata-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/katsuie-shibata-xtreme-costume-2.jpg",
-                  "alt": "Katsuie Shibata wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Katsuie Shibata · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
+                  "alt": "Katsuie Shibata wearing Xtreme costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Katsuie Shibata · Xtreme costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/keiji-maeda-xtreme-costume-3.jpg",
-                  "alt": "Keiji Maeda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Keiji Maeda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Keiji Maeda wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Keiji Maeda · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-3.jpg",
-                  "alt": "Kenshin Uesugi wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Kenshin Uesugi · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Kenshin Uesugi wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kenshin Uesugi · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kotaro-fuma-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/kotaro-fuma-xtreme-costume-2.jpg",
-                  "alt": "Kotarō Fūma wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Kotarō Fūma · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
+                  "alt": "Kotarō Fūma wearing Xtreme costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kotarō Fūma · Xtreme costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-5.png",
                   "preview": "assets/screenshots/wardrobe/kunoichi-xtreme-costume-5.jpg",
-                  "alt": "Kunoichi wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Kunoichi · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
+                  "alt": "Kunoichi wearing Xtreme costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Kunoichi · Xtreme costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/magoichi-saika-xtreme-costume-3.jpg",
-                  "alt": "Magoichi Saika wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Magoichi Saika · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Magoichi Saika wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Magoichi Saika · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/masamune-date-xtreme-costume-3.jpg",
-                  "alt": "Masamune Date wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Masamune Date · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Masamune Date wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Masamune Date · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/mitsuhide-akechi-xtreme-costume-3.jpg",
-                  "alt": "Mitsuhide Akechi wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Mitsuhide Akechi · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Mitsuhide Akechi wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Mitsuhide Akechi · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-5.png",
                   "preview": "assets/screenshots/wardrobe/mitsunari-ishida-xtreme-costume-5.jpg",
-                  "alt": "Mitsunari Ishida wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Mitsunari Ishida · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
+                  "alt": "Mitsunari Ishida wearing Xtreme costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Mitsunari Ishida · Xtreme costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/motochika-chosokabe-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/motochika-chosokabe-xtreme-costume-2.jpg",
-                  "alt": "Motochika Chōsokabe wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Motochika Chōsokabe · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
+                  "alt": "Motochika Chōsokabe wearing Xtreme costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Motochika Chōsokabe · Xtreme costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/nagamasa-azai-xtreme-costume-3.jpg",
-                  "alt": "Nagamasa Azai wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Nagamasa Azai · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Nagamasa Azai wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Nagamasa Azai · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nene-xtreme-costume-5.png",
                   "preview": "assets/screenshots/wardrobe/nene-xtreme-costume-5.jpg",
-                  "alt": "Nene wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Nene · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
+                  "alt": "Nene wearing Xtreme costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Nene · Xtreme costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/no-xtreme-costume-5.png",
                   "preview": "assets/screenshots/wardrobe/no-xtreme-costume-5.jpg",
-                  "alt": "Nō wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Nō · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
+                  "alt": "Nō wearing Xtreme costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Nō · Xtreme costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/nobunaga-oda-xtreme-costume-3.jpg",
-                  "alt": "Nobunaga Oda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Nobunaga Oda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Nobunaga Oda wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Nobunaga Oda · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/oichi-xtreme-costume-6.png",
                   "preview": "assets/screenshots/wardrobe/oichi-xtreme-costume-6.jpg",
-                  "alt": "Oichi wearing Xtreme Costume 6 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Oichi · Xtreme Costume 6 · Samurai Warriors 3 Z Special"
+                  "alt": "Oichi wearing Xtreme costume 6 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Oichi · Xtreme costume 6 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-5.png",
                   "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-5.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Okuni · Xtreme Costume 5 · Samurai Warriors 3 Z Special"
+                  "alt": "Okuni wearing Xtreme costume 5 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Okuni · Xtreme costume 5 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/ranmaru-mori-xtreme-costume-3.jpg",
-                  "alt": "Ranmaru Mori wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Ranmaru Mori · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Ranmaru Mori wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Ranmaru Mori · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/sakon-shima-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/sakon-shima-xtreme-costume-2.jpg",
-                  "alt": "Sakon Shima wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Sakon Shima · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
+                  "alt": "Sakon Shima wearing Xtreme costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Sakon Shima · Xtreme costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/shingen-takeda-xtreme-costume-3.jpg",
-                  "alt": "Shingen Takeda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Shingen Takeda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Shingen Takeda wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Shingen Takeda · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-3.png",
                   "preview": "assets/screenshots/wardrobe/tadakatsu-honda-xtreme-costume-3.jpg",
-                  "alt": "Tadakatsu Honda wearing Xtreme Costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Tadakatsu Honda · Xtreme Costume 3 · Samurai Warriors 3 Z Special"
+                  "alt": "Tadakatsu Honda wearing Xtreme costume 3 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Tadakatsu Honda · Xtreme costume 3 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/toshiie-maeda-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/toshiie-maeda-xtreme-costume-2.jpg",
-                  "alt": "Toshiie Maeda wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Toshiie Maeda · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
+                  "alt": "Toshiie Maeda wearing Xtreme costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Toshiie Maeda · Xtreme costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/yoshihiro-shimazu-xtreme-costume-2.png",
                   "preview": "assets/screenshots/wardrobe/yoshihiro-shimazu-xtreme-costume-2.jpg",
-                  "alt": "Yoshihiro Shimazu wearing Xtreme Costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Yoshihiro Shimazu · Xtreme Costume 2 · Samurai Warriors 3 Z Special"
+                  "alt": "Yoshihiro Shimazu wearing Xtreme costume 2 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Yoshihiro Shimazu · Xtreme costume 2 · Samurai Warriors 3 Z Special"
                 },
                 {
                   "src": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/yukimura-sanada-xtreme-costume-4.jpg",
-                  "alt": "Yukimura Sanada wearing Xtreme Costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
-                  "caption": "Yukimura Sanada · Xtreme Costume 4 · Samurai Warriors 3 Z Special"
+                  "alt": "Yukimura Sanada wearing Xtreme costume 4 from Samurai Warriors 3 Z Special in the Gallery.",
+                  "caption": "Yukimura Sanada · Xtreme costume 4 · Samurai Warriors 3 Z Special"
                 }
               ]
             }
@@ -1233,7 +2254,7 @@
                 {
                   "src": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.jpg",
-                  "alt": "Sophitia wearing Xtreme Costume 1 from PlayStation 3 guest pack in the Gallery.",
+                  "alt": "Sophitia wearing Xtreme costume 1 from PlayStation 3 guest pack in the Gallery.",
                   "caption": "Sophitia’s PlayStation 3 guest costume. Her Broken Destiny outfit is still in development."
                 }
               ]
@@ -1252,8 +2273,8 @@
                 {
                   "src": "assets/screenshots/wardrobe/okuni-xtreme-costume-4.png",
                   "preview": "assets/screenshots/wardrobe/okuni-xtreme-costume-4.jpg",
-                  "alt": "Okuni wearing Xtreme Costume 4 from Nioh 2 in the Gallery.",
-                  "caption": "Okuni · Xtreme Costume 4 · Nioh 2"
+                  "alt": "Okuni wearing Xtreme costume 4 from Nioh 2 in the Gallery.",
+                  "caption": "Okuni · Xtreme costume 4 · Nioh 2"
                 }
               ]
             },
@@ -1264,15 +2285,15 @@
               "state": "complete",
               "progress": 100,
               "summary": "Sophitia's PS3 guest costume returns on PC.",
-              "activity": "Sophitia's extra costume is available under Xtreme Costume.",
-              "description": "You'll find the missing PlayStation 3 outfit under Xtreme Costume alongside Sophitia's usual designs.",
+              "activity": "Sophitia's extra costume is available under Xtreme costume.",
+              "description": "You'll find the missing PlayStation 3 outfit under Xtreme costume alongside Sophitia's usual designs.",
               "substreams": [],
               "screenshots": [
                 {
                   "src": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.png",
                   "preview": "assets/screenshots/wardrobe/sophitia-xtreme-costume-1.jpg",
-                  "alt": "Sophitia wearing Xtreme Costume 1 from PlayStation 3 guest pack in the Gallery.",
-                  "caption": "Sophitia · Xtreme Costume 1 · PlayStation 3 guest pack"
+                  "alt": "Sophitia wearing Xtreme costume 1 from PlayStation 3 guest pack in the Gallery.",
+                  "caption": "Sophitia · Xtreme costume 1 · PlayStation 3 guest pack"
                 },
                 {
                   "src": "assets/screenshots/ps3-guest-outfits-mw0xgekq-0.png",
@@ -1325,8 +2346,8 @@
         {
           "src": "assets/screenshots/wardrobe/sun-shangxiang-xtreme-costume-1.png",
           "preview": "assets/screenshots/wardrobe/sun-shangxiang-xtreme-costume-1.jpg",
-          "alt": "Sun Shangxiang wearing Xtreme Costume 1 from Dynasty Warriors: Overlords in the Gallery.",
-          "caption": "Sun Shangxiang · Xtreme Costume 1 · Dynasty Warriors: Overlords"
+          "alt": "Sun Shangxiang wearing Xtreme costume 1 from Dynasty Warriors: Overlords in the Gallery.",
+          "caption": "Sun Shangxiang · Xtreme costume 1 · Dynasty Warriors: Overlords"
         }
       ]
     },
@@ -1410,15 +2431,15 @@
           "area": "Costume selection",
           "state": "in-progress",
           "progress": 60,
-          "summary": "Officers can have several Xtreme Costumes.",
+          "summary": "Officers can have several Xtreme costumes.",
           "activity": "Testing officers with several extra outfits.",
           "description": "You can switch between new outfits and the originals even if every standard costume slot is full.",
           "screenshots": [
             {
               "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.png",
               "preview": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.jpg",
-              "alt": "Kenshin Uesugi wearing Xtreme Costume 1 from Samurai Warriors 4 in the Gallery.",
-              "caption": "Kenshin's first Xtreme Costume appears below his original outfits."
+              "alt": "Kenshin Uesugi wearing Xtreme costume 1 from Samurai Warriors 4 in the Gallery.",
+              "caption": "Kenshin's first Xtreme costume appears below his original outfits."
             }
           ]
         }
@@ -1670,6 +2691,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-27",
+      "title": "Dynasty Warriors 8 costume gallery",
+      "detail": "All 170 outfits are in the gallery now. I’ve also fixed the awkward bend at the wrist on several outfits, including Zhenji’s fourth Xtreme costume."
+    },
     {
       "date": "2026-12-26",
       "title": "Jing Province and the Arena",
