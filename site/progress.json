@@ -229,7 +229,7 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "Browse 325 outfits for 111 officers.",
+      "summary": "Browse 333 outfits for 111 officers.",
       "activity": "Checking sleeves and skirts during attacks.",
       "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
       "substreams": [
@@ -1452,7 +1452,7 @@
           "progress": 15,
           "summary": "The collection includes 87 Samurai Warriors 4 outfits and 31 from Samurai Warriors 3 Z Special.",
           "activity": "Checking for gaps in the fabric during attacks.",
-          "description": "You'll also find three looks for the older Nobuyuki from Spirit of Sanada. I'd like to add outfits from 4-II and 5 as well.",
+          "description": "I’ve added eight Spirit of Sanada outfits alongside the three looks for the older Nobuyuki. I’d like to add outfits from 4-II and 5 as well.",
           "screenshots": [
             {
               "src": "assets/screenshots/wardrobe/nobuyuki-older-red-soft.png",
@@ -1474,6 +1474,66 @@
             }
           ],
           "substreams": [
+            {
+              "id": "spirit-of-sanada-outfits",
+              "title": "Samurai Warriors: Spirit of Sanada",
+              "area": "Spirit of Sanada",
+              "state": "in-progress",
+              "progress": 80,
+              "summary": "Eight outfits for Yukimura, Ieyasu, Kunoichi, Ina and Kai.",
+              "activity": "Battle checks are still to come.",
+              "description": "Yukimura’s older look is Xtreme costume 5 and his teenage one is 6. Both use his usual Orochi 3 moveset. I’ve also made a version of the older Ieyasu without his helmet, so you can switch between the two with Xtreme costumes 4 and 5.",
+              "screenshots": [
+                {
+                  "src": "assets/screenshots/wardrobe/sos-yukimura-sanada-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/sos-yukimura-sanada-xtreme-costume-5.jpg",
+                  "caption": "Yukimura Sanada · Xtreme costume 5 · Spirit of Sanada · Aged",
+                  "alt": "Older Yukimura holds his spear across his dark red armour and cape."
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/sos-yukimura-sanada-xtreme-costume-6.png",
+                  "preview": "assets/screenshots/wardrobe/sos-yukimura-sanada-xtreme-costume-6.jpg",
+                  "caption": "Yukimura Sanada · Xtreme costume 6 · Spirit of Sanada · Teen",
+                  "alt": "Teenage Yukimura wears red armour over white trousers."
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/sos-ieyasu-tokugawa-xtreme-costume-4.png",
+                  "preview": "assets/screenshots/wardrobe/sos-ieyasu-tokugawa-xtreme-costume-4.jpg",
+                  "caption": "Ieyasu Tokugawa · Xtreme costume 4 · Spirit of Sanada · Aged",
+                  "alt": "Older Ieyasu wears blue and gold armour with a white plume on his helmet."
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/sos-ieyasu-tokugawa-xtreme-costume-5.png",
+                  "preview": "assets/screenshots/wardrobe/sos-ieyasu-tokugawa-xtreme-costume-5.jpg",
+                  "caption": "Ieyasu Tokugawa · Xtreme costume 5 · Spirit of Sanada · Aged, helmetless (custom)",
+                  "alt": "Without his helmet, Ieyasu’s topknot and white beard are visible."
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/sos-kunoichi-xtreme-costume-6.png",
+                  "preview": "assets/screenshots/wardrobe/sos-kunoichi-xtreme-costume-6.jpg",
+                  "caption": "Kunoichi · Xtreme costume 6 · Spirit of Sanada · Red",
+                  "alt": "Kunoichi wears a bright red cape and a matching hair ribbon."
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/sos-kunoichi-xtreme-costume-7.png",
+                  "preview": "assets/screenshots/wardrobe/sos-kunoichi-xtreme-costume-7.jpg",
+                  "caption": "Kunoichi · Xtreme costume 7 · Spirit of Sanada · Blue stripes",
+                  "alt": "Kunoichi wears a blue and white striped jacket."
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/sos-ina-xtreme-costume-7.png",
+                  "preview": "assets/screenshots/wardrobe/sos-ina-xtreme-costume-7.jpg",
+                  "caption": "Ina · Xtreme costume 7 · Spirit of Sanada · Sanada red",
+                  "alt": "Ina holds her bow beside her red outfit with gold trim."
+                },
+                {
+                  "src": "assets/screenshots/wardrobe/sos-kai-xtreme-costume-3.png",
+                  "preview": "assets/screenshots/wardrobe/sos-kai-xtreme-costume-3.jpg",
+                  "caption": "Kai · Xtreme costume 3 · Spirit of Sanada · Floral",
+                  "alt": "Kai wears a large purple flower in her hair and a red and white sash."
+                }
+              ]
+            },
             {
               "id": "sw4-outfits",
               "title": "Samurai Warriors 4",
@@ -2740,6 +2800,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-27",
+      "title": "Spirit of Sanada outfits",
+      "detail": "You can now play as the older Yukimura or go back to his teens. I’ve added both of Kunoichi’s outfits, Ina’s red one and Kai’s floral look too. If you’d rather see Ieyasu’s grey hair, I’ve given him the option to leave his helmet off."
+    },
     {
       "date": "2026-12-27",
       "title": "Three new yukata from Warriors Orochi 4",
