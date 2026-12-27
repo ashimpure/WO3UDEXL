@@ -2231,6 +2231,18 @@
           ]
         },
         {
+          "id": "wo4-outfits",
+          "title": "Warriors Orochi 4",
+          "area": "Warriors Orochi 4 Ultimate",
+          "state": "in-progress",
+          "progress": 5,
+          "summary": "I’ve shortlisted 72 outfits for 60 officers, including the Deified costumes and the summer yukata.",
+          "activity": "Checking how Zhao Yun’s armour moves when he bends his arms and attacks.",
+          "description": "I’ve compared the outfits with the ones already in Orochi 3, including the DLC and the costumes I’ve added from other games. I’ll add pictures here as each outfit passes its checks.",
+          "substreams": [],
+          "screenshots": []
+        },
+        {
           "id": "other-costumes",
           "title": "Other costumes",
           "area": "Other games",
@@ -2691,6 +2703,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-27",
+      "title": "Warriors Orochi 4 outfits",
+      "detail": "Zhao Yun’s regular and Legendary outfits are already in the mod from Dynasty Warriors 8. His white and gold Deified armour is new, so I’m starting there."
+    },
     {
       "date": "2026-12-27",
       "title": "Dynasty Warriors 8 costume gallery",
