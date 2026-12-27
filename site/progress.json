@@ -229,7 +229,7 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "Browse 319 outfits for 110 officers.",
+      "summary": "Browse 322 outfits for 111 officers.",
       "activity": "Checking sleeves and skirts during attacks.",
       "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
       "substreams": [
@@ -2236,11 +2236,30 @@
           "area": "Warriors Orochi 4 Ultimate",
           "state": "in-progress",
           "progress": 5,
-          "summary": "I’ve shortlisted 72 outfits for 60 officers, including the Deified costumes and the summer yukata.",
-          "activity": "Checking how Zhao Yun’s armour moves when he bends his arms and attacks.",
-          "description": "I’ve compared the outfits with the ones already in Orochi 3, including the DLC and the costumes I’ve added from other games. I’ll add pictures here as each outfit passes its checks.",
+          "summary": "Browse three outfits for Lu Xun, Keiji Maeda and Goemon Ishikawa.",
+          "activity": "Checking the long cloth behind Zhao Yun’s Deified armour.",
+          "description": "I’ve checked these three outfits in the Gallery and Move Test. Battle checks are still to come.",
           "substreams": [],
-          "screenshots": []
+          "screenshots": [
+            {
+              "src": "assets/screenshots/wardrobe/wo4-lu-xun-xtreme-costume-5.png",
+              "preview": "assets/screenshots/wardrobe/wo4-lu-xun-xtreme-costume-5.jpg",
+              "alt": "Lu Xun wearing Xtreme costume 5 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Lu Xun · Xtreme costume 5 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-keiji-maeda-xtreme-costume-4.png",
+              "preview": "assets/screenshots/wardrobe/wo4-keiji-maeda-xtreme-costume-4.jpg",
+              "alt": "Keiji Maeda wearing Xtreme costume 4 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Keiji Maeda · Xtreme costume 4 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-goemon-ishikawa-xtreme-costume-1.png",
+              "preview": "assets/screenshots/wardrobe/wo4-goemon-ishikawa-xtreme-costume-1.jpg",
+              "alt": "Goemon Ishikawa wearing Xtreme costume 1 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Goemon Ishikawa · Xtreme costume 1 · Warriors Orochi 4"
+            }
+          ]
         },
         {
           "id": "other-costumes",
@@ -2703,6 +2722,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-27",
+      "title": "Three Warriors Orochi 4 outfits",
+      "detail": "I’ve added Lu Xun’s Special costume and the Legendary costumes for Keiji Maeda and Goemon Ishikawa. Open each Gallery picture to see the full outfit and its Xtreme costume number."
+    },
     {
       "date": "2026-12-27",
       "title": "Warriors Orochi 4 outfits",
