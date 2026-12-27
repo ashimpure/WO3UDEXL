@@ -31,7 +31,7 @@
       <span aria-live="polite" aria-atomic="true"></span>
       <button type="button" autofocus>Close</button>
     </div>
-    <a target="_blank" rel="noopener" title="Open full-resolution screenshot in a new tab"><img alt=""></a>
+    <a target="_blank" rel="noopener" title="Open full-resolution screenshot in a new tab"></a>
     <div class="viewer-nav">
       <button type="button">← Previous</button>
       <button type="button">Next →</button>
@@ -102,7 +102,6 @@
       const links = [...opener.closest(".gallery").querySelectorAll("figure:not([hidden]) > a.shot")];
       const [close, previous, next] = viewer.querySelectorAll("button");
       const full = viewer.querySelector("a");
-      const image = full.querySelector("img");
       let index = links.indexOf(opener);
 
       function show(position) {
@@ -110,8 +109,22 @@
         index = position;
         const link = links[index];
         const caption = link.parentElement.querySelector("figcaption").textContent;
-        image.alt = link.querySelector("img").alt || caption || "Screenshot";
-        image.src = full.href = link.href;
+        const thumbnail = link.querySelector("img");
+        full.href = link.href;
+        // A reused image can keep showing the last selection while the next PNG loads.
+        const preview = new Image();
+        preview.alt = thumbnail.alt || caption || "Screenshot";
+        preview.src = thumbnail.currentSrc || link.dataset.preview || link.href;
+        full.replaceChildren(preview);
+        if (preview.src !== link.href) {
+          const original = new Image();
+          original.alt = preview.alt;
+          original.src = link.href;
+          // A late response can only replace its own preview, never a later selection.
+          original.decode().then(() => preview.replaceWith(original), () => {
+            // Keep the preview available if the original fails to load.
+          });
+        }
         viewer.querySelector("span").textContent = [`${index + 1} of ${links.length}`, caption].filter(Boolean).join(" · ");
         const focused = document.activeElement;
         previous.disabled = index === 0;
@@ -123,14 +136,18 @@
       previous.onclick = () => show(index - 1);
       next.onclick = () => show(index + 1);
       close.onclick = () => viewer.close();
-      viewer.onkeydown = e => {
-        if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      function navigate(e) {
+        if (!viewer.open || e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
         e.preventDefault();
         show(index + (e.key === "ArrowLeft" ? -1 : 1));
+      }
+      viewer.onclose = () => {
+        document.removeEventListener("keydown", navigate, true);
+        opener.focus({ preventScroll: true });
       };
-      viewer.onclose = () => opener.focus({ preventScroll: true });
       show(index);
       viewer.showModal();
+      document.addEventListener("keydown", navigate, true);
     }
 
     function renderGallery(parent, shots, color) {
@@ -190,6 +207,7 @@
             media.height = 352;
           }
           const link = el("a", "shot");
+          if (validShot(shot.preview)) link.dataset.preview = shot.preview;
           link.href = shot.src;
           link.title = "View screenshot";
           link.setAttribute("aria-haspopup", "dialog");
