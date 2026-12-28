@@ -229,7 +229,7 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "Browse 397 outfits for 116 officers.",
+      "summary": "Browse 399 outfits for 116 officers.",
       "activity": "Checking sleeves and skirts during attacks.",
       "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
       "substreams": [
@@ -2295,10 +2295,10 @@
           "title": "Warriors Orochi 4",
           "area": "Warriors Orochi 4 Ultimate",
           "state": "in-progress",
-          "progress": 80,
-          "summary": "Browse 70 outfits for 59 officers.",
-          "activity": "Checking long coats and skirts in battle.",
-          "description": "These outfits have passed Gallery and Move Test checks. Select a picture to see the full costume and its number. Deified costumes use painted light effects. Some hair and fabric move differently in Orochi 3. Four outfits have had Free Mode spot checks. Full battle testing is still pending.",
+          "progress": 85,
+          "summary": "Browse 72 outfits for 60 officers.",
+          "activity": "Battle checks are underway.",
+          "description": "These outfits have passed Gallery and Move Test checks. Select a picture to see the full costume and its number. Deified costumes use painted light effects. Some hair and fabric move differently in Orochi 3. Eight outfits have had Free Mode spot checks, including one on horseback. Full battle testing is still pending.",
           "substreams": [],
           "screenshots": [
             {
@@ -2720,6 +2720,18 @@
               "preview": "assets/screenshots/wardrobe/wo4-xu-shu-xtreme-costume-3.jpg",
               "alt": "Xu Shu wearing Xtreme costume 3 from Warriors Orochi 4 in the Gallery.",
               "caption": "Xu Shu · Xtreme costume 3 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-mitsunari-ishida-xtreme-costume-9.png",
+              "preview": "assets/screenshots/wardrobe/wo4-mitsunari-ishida-xtreme-costume-9.jpg",
+              "alt": "Mitsunari Ishida wearing Xtreme costume 9 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Mitsunari Ishida · Xtreme costume 9 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-wang-yi-xtreme-costume-3.png",
+              "preview": "assets/screenshots/wardrobe/wo4-wang-yi-xtreme-costume-3.jpg",
+              "alt": "Wang Yi wearing Xtreme costume 3 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Wang Yi · Xtreme costume 3 · Warriors Orochi 4"
             }
           ]
         },
@@ -3184,6 +3196,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-28",
+      "title": "Mitsunari Ishida and Wang Yi in Warriors Orochi 4 costumes",
+      "detail": "2 new Gallery pictures show Mitsunari Ishida and Wang Yi."
+    },
     {
       "date": "2026-12-28",
       "title": "Updated Gallery pictures for Daqiao, Kai and Xu Shu",
