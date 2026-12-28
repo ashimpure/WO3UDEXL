@@ -229,7 +229,7 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "Browse 333 outfits for 111 officers.",
+      "summary": "Browse 339 outfits for 111 officers.",
       "activity": "Checking sleeves and skirts during attacks.",
       "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
       "substreams": [
@@ -2296,9 +2296,9 @@
           "area": "Warriors Orochi 4 Ultimate",
           "state": "in-progress",
           "progress": 5,
-          "summary": "Browse six outfits for six officers.",
-          "activity": "I’ve checked all six in Move Test. Hair and long hems still need a look in battle.",
-          "description": "See all six outfits in the Gallery. Select a picture to see the full costume and its number.",
+          "summary": "Browse 12 outfits for 12 officers.",
+          "activity": "Checking hair and long sleeves during attacks.",
+          "description": "These outfits have passed Gallery and Move Test checks. Select a picture to see the full costume and its number. Battle checks are still underway.",
           "substreams": [],
           "screenshots": [
             {
@@ -2336,6 +2336,42 @@
               "preview": "assets/screenshots/wardrobe/wo4-nene-xtreme-costume-6.jpg",
               "alt": "Nene wearing Xtreme costume 6 from Warriors Orochi 4 in the Gallery.",
               "caption": "Nene · Xtreme costume 6 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-yukimura-sanada-xtreme-costume-7.png",
+              "preview": "assets/screenshots/wardrobe/wo4-yukimura-sanada-xtreme-costume-7.jpg",
+              "alt": "Yukimura Sanada wearing Xtreme costume 7 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Yukimura Sanada · Xtreme costume 7 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-nobunaga-oda-xtreme-costume-4.png",
+              "preview": "assets/screenshots/wardrobe/wo4-nobunaga-oda-xtreme-costume-4.jpg",
+              "alt": "Nobunaga Oda wearing Xtreme costume 4 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Nobunaga Oda · Xtreme costume 4 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-kenshin-uesugi-xtreme-costume-4.png",
+              "preview": "assets/screenshots/wardrobe/wo4-kenshin-uesugi-xtreme-costume-4.jpg",
+              "alt": "Kenshin Uesugi wearing Xtreme costume 4 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Kenshin Uesugi · Xtreme costume 4 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-okuni-xtreme-costume-6.png",
+              "preview": "assets/screenshots/wardrobe/wo4-okuni-xtreme-costume-6.jpg",
+              "alt": "Okuni wearing Xtreme costume 6 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Okuni · Xtreme costume 6 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-kunoichi-xtreme-costume-8.png",
+              "preview": "assets/screenshots/wardrobe/wo4-kunoichi-xtreme-costume-8.jpg",
+              "alt": "Kunoichi wearing Xtreme costume 8 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Kunoichi · Xtreme costume 8 · Warriors Orochi 4"
+            },
+            {
+              "src": "assets/screenshots/wardrobe/wo4-hanz-hattori-xtreme-costume-4.png",
+              "preview": "assets/screenshots/wardrobe/wo4-hanz-hattori-xtreme-costume-4.jpg",
+              "alt": "Hanzō Hattori wearing Xtreme costume 4 from Warriors Orochi 4 in the Gallery.",
+              "caption": "Hanzō Hattori · Xtreme costume 4 · Warriors Orochi 4"
             }
           ]
         },
@@ -2800,6 +2836,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-28",
+      "title": "More costumes from Warriors Orochi 4",
+      "detail": "New Gallery pictures show Yukimura Sanada, Nobunaga Oda, Kenshin Uesugi, Okuni, Kunoichi and Hanzō Hattori in their Warriors Orochi 4 outfits."
+    },
     {
       "date": "2026-12-27",
       "title": "Spirit of Sanada outfits",
