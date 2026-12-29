@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-27",
+  "asOf": "2026-12-29",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -8,7 +8,7 @@
       "state": "in-progress",
       "progress": 2,
       "summary": "I've now tried five new officers in battle, most recently Zhu Ran.",
-      "activity": "Checking movesets on foot and on horseback.",
+      "activity": "Checking team attacks with Zhu Ran in the lead.",
       "description": "Nobuyuki Sanada and Takamaru are in the private alpha. I've also tried Kojūrō Katakura, Lady Hayakawa and Zhu Ran in separate builds.",
       "substreams": [
         {
@@ -83,7 +83,7 @@
           "state": "in-progress",
           "progress": 60,
           "summary": "Takamaru keeps his Samurai Warriors 3 controls.",
-          "activity": "Checking his mounted attacks.",
+          "activity": "Checking how Takamaru holds his swords during attacks.",
           "description": "Takamaru keeps his Samurai Warriors 3 controls, including the combination for turning invisible. He now stays in the saddle when he blocks.",
           "substreams": [],
           "screenshots": [
@@ -106,8 +106,8 @@
           "state": "in-progress",
           "progress": 40,
           "summary": "I'm bringing Kojūrō over from Samurai Warriors 4.",
-          "activity": "Checking his attacks and effects in motion.",
-          "description": "I’ve matched the timing and reach of Kojūrō’s attacks to Samurai Warriors 4.",
+          "activity": "Checking his leap during Triple Rush.",
+          "description": "I’ve adjusted Kojūrō’s Triple Rush leap and the portraits that flash up during his attacks.",
           "screenshots": [
             {
               "src": "assets/screenshots/kojuro-gallery.png",
@@ -124,8 +124,8 @@
           "state": "in-progress",
           "progress": 15,
           "summary": "Lady Hayakawa has had her first few battles in Orochi 3.",
-          "activity": "Checking how her outfits catch the light on horseback.",
-          "description": "I've tried her Spirit of Sanada moveset in battle with three outfits from Samurai Warriors 4.",
+          "activity": "Checking the timing of her True Musou effects.",
+          "description": "Lady Hayakawa uses her Spirit of Sanada moveset. The ice from her True Musou now travels across the battlefield as the camera pulls back.",
           "substreams": [],
           "screenshots": [
             {
@@ -155,8 +155,8 @@
           "state": "in-progress",
           "progress": 15,
           "summary": "I've taken Zhu Ran into battle with his Flame Bow from Dynasty Warriors 8 XL.",
-          "activity": "Checking how his bow attacks connect in battle.",
-          "description": "I could pick Zhu Ran in Gauntlet Mode and view both outfits in the Gallery. I couldn’t select him in Free Mode yet.",
+          "activity": "Checking how his teammates join in during Triple Attacks.",
+          "description": "I’ve tried Zhu Ran in Gauntlet Mode and led a team with him in a separate Free Mode test. Both outfits are visible in the Gallery.",
           "substreams": [],
           "screenshots": []
         }
@@ -229,8 +229,8 @@
       "area": "New outfits",
       "state": "in-progress",
       "progress": 10,
-      "summary": "Browse 399 outfits for 116 officers.",
-      "activity": "Checking sleeves and skirts during attacks.",
+      "summary": "Browse 399 costume pictures in the gallery.",
+      "activity": "Checking how the new outfits move in battle.",
       "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
       "substreams": [
         {
@@ -240,8 +240,8 @@
           "state": "in-progress",
           "progress": 5,
           "summary": "Browse 170 outfits from Dynasty Warriors 8 and 22 from Overlords.",
-          "activity": "Checking how the Dynasty Warriors 8 costumes move.",
-          "description": "Both of Guo Jia’s Overlords outfits are here. Designs from Dynasty Warriors 9 and Origins are still on my wishlist.",
+          "activity": "Checking armour and fabric on the Dynasty Warriors 9 outfits.",
+          "description": "I’m also trying out costumes from Dynasty Warriors 9 and Dynasty Warriors 3 Remastered. The pictures below cover Dynasty Warriors 8 and Overlords.",
           "screenshots": [],
           "substreams": [
             {
@@ -1280,11 +1280,11 @@
               "id": "dw9-outfits",
               "title": "Dynasty Warriors 9",
               "area": "Dynasty Warriors 9",
-              "state": "planning",
-              "progress": 0,
-              "summary": "Outfits from Dynasty Warriors 9.",
-              "activity": "Outfits for returning Dynasty Warriors characters.",
-              "description": "I'd like to bring back some of the cast's Dynasty Warriors 9 designs.",
+              "state": "in-progress",
+              "progress": 25,
+              "summary": "I’ve tried 180 outfits across 65 officers in the Gallery.",
+              "activity": "Adjusting the way armour catches the light.",
+              "description": "I’m checking how the fabric folds around the shoulders and knees, particularly on outfits that mix cloth and armour.",
               "screenshots": []
             },
             {
@@ -2297,8 +2297,8 @@
           "state": "in-progress",
           "progress": 85,
           "summary": "Browse 72 outfits for 60 officers.",
-          "activity": "Battle checks are underway.",
-          "description": "These outfits have passed Gallery and Move Test checks. Select a picture to see the full costume and its number. Deified costumes use painted light effects. Some hair and fabric move differently in Orochi 3. Eight outfits have had Free Mode spot checks, including one on horseback. Full battle testing is still pending.",
+          "activity": "Checking the remaining outfits in battle.",
+          "description": "You can see all 72 outfits below. I’ve tried eight in Free Mode so far, including one on horseback.",
           "substreams": [],
           "screenshots": [
             {
@@ -3141,8 +3141,8 @@
       "state": "in-progress",
       "progress": 40,
       "summary": "The launcher backs up your saves automatically.",
-      "activity": "Trying out a settings page in the game’s Options menu.",
-      "description": "You can change graphics settings, install the optional 4K textures or restore the original menus. Your save backups survive an uninstall.",
+      "activity": "Checking which settings take effect straight away.",
+      "description": "The launcher looks after your save backups and optional 4K textures. You can now change mod settings from Options in the test build too.",
       "substreams": [],
       "screenshots": []
     },
@@ -3163,10 +3163,10 @@
       "title": "New stages",
       "area": "Battle content",
       "state": "in-progress",
-      "progress": 10,
-      "summary": "I’ve tried the Arena and Jing Province from Dynasty Warriors 8 in Orochi 3.",
-      "activity": "Checking the green haze inside the castle at Jing Province.",
-      "description": "Both stages load and play in the test build. I’ve made it as far as the castle courtyard in Jing Province.",
+      "progress": 15,
+      "summary": "Jing Province and Hulao Gate now share a DW8 category in Free Mode.",
+      "activity": "Checking both stages from the new DW8 category.",
+      "description": "Open Select Stage in Free Mode and look just below DLC in the chapter list. I’ve also tried the Arena separately.",
       "substreams": [],
       "screenshots": []
     },
@@ -3197,54 +3197,49 @@
   ],
   "updates": [
     {
-      "date": "2026-12-28",
-      "title": "Mitsunari Ishida and Wang Yi in Warriors Orochi 4 costumes",
-      "detail": "2 new Gallery pictures show Mitsunari Ishida and Wang Yi."
+      "date": "2026-12-29",
+      "title": "Dynasty Warriors 8 in Free Mode",
+      "detail": "I’ve given Jing Province and Hulao Gate their own spot in the chapter list. Look for DW8 just below DLC."
     },
     {
       "date": "2026-12-28",
-      "title": "Updated Gallery pictures for Daqiao, Kai and Xu Shu",
-      "detail": "Daqiao’s hair has a softer shine. Kai’s face lighting and the fit of Xu Shu’s sleeve have also been adjusted."
+      "title": "Dynasty Warriors 9 outfits",
+      "detail": "I’ve been through 180 outfits for 65 officers in the Gallery. I’m now checking how they move in battle."
     },
     {
       "date": "2026-12-28",
-      "title": "Six more Warriors Orochi 4 costumes in the Gallery",
-      "detail": "6 new Gallery pictures show Daqiao, Diaochan, Kotarō Fūma, Nobuyuki Sanada, Kojirō Sasaki and Xu Shu."
+      "title": "Four looks from Dynasty Warriors 3 Remastered",
+      "detail": "Lu Bu, Sun Shangxiang, Fu Xi and Nuwa are the first four I’ve tried in their Remastered outfits."
     },
     {
       "date": "2026-12-28",
-      "title": "Zhao Yun and Lu Bu in Warriors Orochi 4 costumes",
-      "detail": "8 new Gallery pictures show Zhao Yun, Lu Bu, Kojūrō Katakura, Lady Hayakawa, Wang Yuanji, Zhenji and Yueying."
+      "title": "Tamamo’s missing line",
+      "detail": "You can hear Tamamo again when you switch to her in battle or replay her line in the Gallery."
     },
     {
       "date": "2026-12-28",
-      "title": "Xingcai and Daqiao in Warriors Orochi 4 costumes",
-      "detail": "9 new Gallery pictures show Xingcai, Daqiao, Gracia, Nobunaga Oda, Cao Pi, Yukimura Sanada, Mitsunari Ishida and Wang Yuanji."
+      "title": "Warriors Orochi 4 costume gallery",
+      "detail": "You can now browse 72 outfits for 60 officers, including Zhao Yun’s white and gold armour. I’ve also updated the pictures for Daqiao, Kai and Xu Shu after adjusting the lighting and fit."
     },
     {
-      "date": "2026-12-28",
-      "title": "Shingen Takeda and Ieyasu Tokugawa in Warriors Orochi 4 costumes",
-      "detail": "17 new Gallery pictures show Shingen Takeda, Ieyasu Tokugawa, Sakon Shima, Yoshihiro Shimazu, Ginchiyo Tachibana, Kanetsugu Naoe, Muneshige Tachibana, Kai, Ujiyasu Hōjō, Da Ji, Musashi Miyamoto, Toshiie Maeda, Motochika Chōsokabe, Gracia, Katsuie Shibata, Kiyomasa Katō and Kanbei Kuroda."
+      "date": "2026-12-27",
+      "title": "Lady Hayakawa’s True Musou",
+      "detail": "The ice now carries on across the battlefield after the close-up ends, before fading away."
     },
     {
-      "date": "2026-12-28",
-      "title": "Tadakatsu Honda and Masanori Fukushima in Warriors Orochi 4 costumes",
-      "detail": "10 new Gallery pictures show Tadakatsu Honda, Masanori Fukushima, Mitsunari Ishida, Kai, Ina, Nagamasa Azai, Hanbei Takenaka, Motonari Mōri and Aya."
+      "date": "2026-12-27",
+      "title": "Team attacks with Zhu Ran",
+      "detail": "I tried leading a team with Zhu Ran in Free Mode, taking turns with Nobuyuki, Takamaru, Kojūrō and Lady Hayakawa as his partners."
     },
     {
-      "date": "2026-12-28",
-      "title": "More costumes from Warriors Orochi 4",
-      "detail": "New Gallery pictures show Hideyoshi Toyotomi, Yoshimoto Imagawa, Guo Jia and Kunoichi in their Warriors Orochi 4 outfits."
+      "date": "2026-12-27",
+      "title": "Mod settings",
+      "detail": "The new settings page is in the test build under Options. Each tab scrolls so there’s room to explain what the settings do."
     },
     {
-      "date": "2026-12-28",
-      "title": "More costumes from Warriors Orochi 4",
-      "detail": "New Gallery pictures show Magoichi Saika, Masamune Date, Nō and Ranmaru Mori in their Warriors Orochi 4 outfits."
-    },
-    {
-      "date": "2026-12-28",
-      "title": "More costumes from Warriors Orochi 4",
-      "detail": "New Gallery pictures show Yukimura Sanada, Nobunaga Oda, Kenshin Uesugi, Okuni, Kunoichi and Hanzō Hattori in their Warriors Orochi 4 outfits."
+      "date": "2026-12-27",
+      "title": "Kojūrō’s Triple Rush",
+      "detail": "I’ve adjusted Kojūrō’s leap as he joins the attack and updated his close-up portraits."
     },
     {
       "date": "2026-12-27",
