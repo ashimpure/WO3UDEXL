@@ -1,22 +1,22 @@
 {
-  "asOf": "2026-12-29",
+  "asOf": "2026-12-30",
   "streams": [
     {
       "id": "new-playable-characters",
       "title": "New characters",
       "area": "Character additions",
       "state": "in-progress",
-      "progress": 2,
-      "summary": "I've now tried five new officers in battle, most recently Zhu Ran.",
-      "activity": "Checking team attacks with Zhu Ran in the lead.",
-      "description": "Nobuyuki Sanada and Takamaru are in the private alpha. I've also tried Kojūrō Katakura, Lady Hayakawa and Zhu Ran in separate builds.",
+      "progress": 4,
+      "summary": "All five new officers are in the same test build now. The overall figure includes the full wishlist.",
+      "activity": "Checking team attacks and switching between officers.",
+      "description": "Nobuyuki and Takamaru are in the private alpha. I’ve since tried all five officers in Free Mode.",
       "substreams": [
         {
           "id": "nobuyuki-sanada",
           "title": "Nobuyuki Sanada",
           "area": "Samurai Warriors 4",
           "state": "in-progress",
-          "progress": 75,
+          "progress": 85,
           "summary": "Nobuyuki brings his Samurai Warriors 4 moveset to Orochi 3.",
           "activity": "Checking how Nobuyuki attacks as he joins a fight.",
           "description": "You'll find Nobuyuki under Samurai 4 with all six weapons and his tornado Musou. Costumes 4 to 6 let you play as his older self from Spirit of Sanada.",
@@ -81,7 +81,7 @@
           "title": "Takamaru",
           "area": "Samurai Warriors 3",
           "state": "in-progress",
-          "progress": 60,
+          "progress": 80,
           "summary": "Takamaru keeps his Samurai Warriors 3 controls.",
           "activity": "Checking how Takamaru holds his swords during attacks.",
           "description": "Takamaru keeps his Samurai Warriors 3 controls, including the combination for turning invisible. He now stays in the saddle when he blocks.",
@@ -104,7 +104,7 @@
           "title": "Kojūrō Katakura",
           "area": "Samurai Warriors 4",
           "state": "in-progress",
-          "progress": 40,
+          "progress": 70,
           "summary": "I'm bringing Kojūrō over from Samurai Warriors 4.",
           "activity": "Checking his leap during Triple Rush.",
           "description": "I’ve adjusted Kojūrō’s Triple Rush leap and the portraits that flash up during his attacks.",
@@ -122,7 +122,7 @@
           "title": "Lady Hayakawa",
           "area": "Samurai Warriors 4",
           "state": "in-progress",
-          "progress": 15,
+          "progress": 65,
           "summary": "Lady Hayakawa has had her first few battles in Orochi 3.",
           "activity": "Checking the timing of her True Musou effects.",
           "description": "Lady Hayakawa uses her Spirit of Sanada moveset. The ice from her True Musou now travels across the battlefield as the camera pulls back.",
@@ -153,10 +153,10 @@
           "title": "Zhu Ran",
           "area": "Dynasty Warriors 8 XL",
           "state": "in-progress",
-          "progress": 15,
+          "progress": 60,
           "summary": "I've taken Zhu Ran into battle with his Flame Bow from Dynasty Warriors 8 XL.",
-          "activity": "Checking how his teammates join in during Triple Attacks.",
-          "description": "I’ve tried Zhu Ran in Gauntlet Mode and led a team with him in a separate Free Mode test. Both outfits are visible in the Gallery.",
+          "activity": "Checking which objects his arrows can break.",
+          "description": "I picked Zhu Ran in Free Mode with Takamaru and Nobuyuki on his team. His opening shot can now break jars at Hulao Gate and Jing Province.",
           "substreams": [],
           "screenshots": []
         }
@@ -228,20 +228,20 @@
       "title": "Costume additions",
       "area": "New outfits",
       "state": "in-progress",
-      "progress": 10,
+      "progress": 65,
       "summary": "Browse 399 costume pictures in the gallery.",
-      "activity": "Checking how the new outfits move in battle.",
-      "description": "Search by officer, game or costume number. You'll find most outfits under Xtreme costume in the game, though the four Asian DLC outfits keep their Downloaded numbers.",
+      "activity": "Checking how the newer outfits move in battle.",
+      "description": "Search the gallery by officer, game or costume number. I’m also testing outfits from Dynasty Warriors 9 and Dynasty Warriors 3 Remastered that aren’t pictured here yet.",
       "substreams": [
         {
           "id": "dynasty-warriors-costumes",
           "title": "Dynasty Warriors",
           "area": "Dynasty Warriors series",
           "state": "in-progress",
-          "progress": 5,
+          "progress": 65,
           "summary": "Browse 170 outfits from Dynasty Warriors 8 and 22 from Overlords.",
-          "activity": "Checking armour and fabric on the Dynasty Warriors 9 outfits.",
-          "description": "I’m also trying out costumes from Dynasty Warriors 9 and Dynasty Warriors 3 Remastered. The pictures below cover Dynasty Warriors 8 and Overlords.",
+          "activity": "Checking how skirts and sleeves move during attacks.",
+          "description": "The gallery covers Dynasty Warriors 8 and Overlords. I’ve also tried the first four Remastered outfits in battle.",
           "screenshots": [],
           "substreams": [
             {
@@ -249,7 +249,7 @@
               "title": "Dynasty Warriors 8",
               "area": "Dynasty Warriors 8",
               "state": "in-progress",
-              "progress": 25,
+              "progress": 85,
               "summary": "170 Dynasty Warriors 8 outfits are in testing across 67 officers.",
               "activity": "Battle testing for the new outfits.",
               "description": "Search by officer or costume number and select a picture to see it full size.",
@@ -1281,10 +1281,10 @@
               "title": "Dynasty Warriors 9",
               "area": "Dynasty Warriors 9",
               "state": "in-progress",
-              "progress": 25,
+              "progress": 70,
               "summary": "I’ve tried 180 outfits across 65 officers in the Gallery.",
-              "activity": "Adjusting the way armour catches the light.",
-              "description": "I’m checking how the fabric folds around the shoulders and knees, particularly on outfits that mix cloth and armour.",
+              "activity": "Checking where Wang Yuanji’s legs catch her skirt as she runs.",
+              "description": "All 180 outfits have been through the Gallery. I’m still working on the fit of Zhou Tai’s robes and the embroidery on Guo Jia’s outfit.",
               "screenshots": []
             },
             {
@@ -1303,7 +1303,7 @@
               "title": "Other Dynasty Warriors",
               "area": "other Dynasty Warriors games",
               "state": "in-progress",
-              "progress": 70,
+              "progress": 80,
               "summary": "22 Overlords outfits, including two for Guo Jia.",
               "activity": "Checking cloth movement after repeated costume changes.",
               "description": "I've kept the original Overlords physics so capes, sashes and ribbons follow each officer as they fight.",
@@ -1441,6 +1441,18 @@
                   "caption": "Zhuge Liang · Xtreme costume 1 · Dynasty Warriors: Overlords"
                 }
               ]
+            },
+            {
+              "id": "dw3-remastered-outfits",
+              "title": "Dynasty Warriors 3 Remastered",
+              "area": "Dynasty Warriors",
+              "state": "in-progress",
+              "progress": 80,
+              "summary": "I’ve tried Lu Bu, Sun Shangxiang, Fu Xi and Nuwa in battle.",
+              "activity": "Checking how the fabric settles after a run.",
+              "description": "I’ve adjusted the lower panels on all four outfits, including the hem at the back of Sun Shangxiang’s costume.",
+              "substreams": [],
+              "screenshots": []
             }
           ]
         },
@@ -1449,7 +1461,7 @@
           "title": "Samurai Warriors",
           "area": "Samurai Warriors series",
           "state": "in-progress",
-          "progress": 15,
+          "progress": 50,
           "summary": "The collection includes 87 Samurai Warriors 4 outfits and 31 from Samurai Warriors 3 Z Special.",
           "activity": "Checking for gaps in the fabric during attacks.",
           "description": "I’ve added eight Spirit of Sanada outfits alongside the three looks for the older Nobuyuki. I’d like to add outfits from 4-II and 5 as well.",
@@ -1539,7 +1551,7 @@
               "title": "Samurai Warriors 4",
               "area": "Samurai Warriors 4",
               "state": "in-progress",
-              "progress": 70,
+              "progress": 80,
               "summary": "87 outfits from Samurai Warriors 4, including DLC.",
               "activity": "Tidying up seams and clipping.",
               "description": "I'm aiming to include every Samurai Warriors 4 outfit for officers who appear in Orochi 3.",
@@ -2740,7 +2752,7 @@
           "title": "Other costumes",
           "area": "Other games",
           "state": "in-progress",
-          "progress": 45,
+          "progress": 70,
           "summary": "Sophitia and Okuni have outfits from outside the Warriors series.",
           "activity": "Checking Okuni's skirt and sleeves in battle.",
           "description": "I've brought over designs from Soulcalibur and Nioh 2, including a PS3 guest outfit that never made it to PC.",
@@ -2751,7 +2763,7 @@
               "title": "Sophitia",
               "area": "Soulcalibur",
               "state": "in-progress",
-              "progress": 35,
+              "progress": 45,
               "summary": "Sophitia's Broken Destiny outfit is in testing.",
               "activity": "Fixing the braid in battle.",
               "description": "Her skirt moves properly in battle, though her braid still drops to the ground outside the Gallery.",
@@ -2769,7 +2781,7 @@
               "title": "Okuni",
               "area": "Nioh 2",
               "state": "in-progress",
-              "progress": 70,
+              "progress": 75,
               "summary": "Okuni wears her Nioh 2 outfit in the test build.",
               "activity": "Checking the skirt on other attacks.",
               "description": "I’ve adjusted the way the skirt drapes over Okuni’s knees as she turns in her Nioh 2 outfit.",
@@ -2861,7 +2873,7 @@
       "title": "New weapons",
       "area": "Weapons for existing characters",
       "state": "in-progress",
-      "progress": 10,
+      "progress": 25,
       "summary": "The first 12 additions come from the Asian DLC.",
       "activity": "All 12 DLC weapons are in the build.",
       "description": "I've started with the Asia-exclusive weapons while I decide what else to bring over from the series.",
@@ -2897,9 +2909,9 @@
       "title": "New character and costume slots",
       "area": "Character and costume selection",
       "state": "in-progress",
-      "progress": 65,
+      "progress": 75,
       "summary": "Extra slots for officers and costumes.",
-      "activity": "Trying several extra outfits on one officer.",
+      "activity": "Checking the expanded roster and costume lists across game modes.",
       "description": "New officers get their own place on the roster, so you can still pick everyone from the original game.",
       "substreams": [
         {
@@ -2907,10 +2919,10 @@
           "title": "Character slots",
           "area": "Character selection",
           "state": "in-progress",
-          "progress": 75,
-          "summary": "Nobuyuki has his own slot, leaving Kojirō in place.",
+          "progress": 85,
+          "summary": "Five new officers now have their own places on the roster.",
           "activity": "Checking the extra slots across game modes.",
-          "description": "Nobuyuki was the first officer I tried beyond the original roster limit. He keeps his weapons and levels when you save.",
+          "description": "I’ve taken Zhu Ran, Takamaru and Nobuyuki into Free Mode together without replacing anyone from the original cast.",
           "screenshots": []
         },
         {
@@ -2935,10 +2947,10 @@
           "title": "Costume slots",
           "area": "Costume selection",
           "state": "in-progress",
-          "progress": 60,
+          "progress": 90,
           "summary": "Officers can have several Xtreme costumes.",
-          "activity": "Testing officers with several extra outfits.",
-          "description": "You can switch between new outfits and the originals even if every standard costume slot is full.",
+          "activity": "Checking costume choices when officers switch places.",
+          "description": "Even officers with a full set of original outfits can wear several Xtreme costumes. I’ve used those extra slots for all 170 Dynasty Warriors 8 outfits.",
           "screenshots": [
             {
               "src": "assets/screenshots/wardrobe/kenshin-uesugi-xtreme-costume-1.png",
@@ -2955,12 +2967,25 @@
       "id": "newer-movesets-on-old-characters",
       "title": "Updated movesets for existing characters",
       "area": "Movesets",
-      "state": "planning",
-      "progress": 0,
-      "summary": "New attacks for familiar officers.",
-      "activity": "Updated movesets for returning characters.",
-      "description": "I'd like to give some of the original cast moves they picked up in later Warriors games.",
-      "substreams": [],
+      "state": "in-progress",
+      "progress": 35,
+      "summary": "Cao Cao is the first returning officer I’ve tried with his Dynasty Warriors 8 attacks.",
+      "activity": "Checking the timing of Cao Cao’s doubles.",
+      "description": "You can switch Cao Cao’s new moveset off if you prefer his usual attacks. I’ve left it on by default in the test build.",
+      "substreams": [
+        {
+          "id": "cao-cao-dw8",
+          "title": "Cao Cao",
+          "area": "Updated movesets for existing characters",
+          "state": "in-progress",
+          "progress": 75,
+          "summary": "Cao Cao’s Dynasty Warriors 8 moveset is in the test build.",
+          "activity": "Checking his doubles on foot and on horseback.",
+          "description": "I’ve been matching the way Cao Cao’s doubles move to the original attacks, including the follow-up to his fourth charge attack.",
+          "substreams": [],
+          "screenshots": []
+        }
+      ],
       "screenshots": []
     },
     {
@@ -2968,7 +2993,7 @@
       "title": "Improved graphics",
       "area": "Visual quality",
       "state": "in-progress",
-      "progress": 75,
+      "progress": 80,
       "summary": "Softer shadows, reflections and HD stage textures.",
       "activity": "Checking shadows and reflections as the camera moves.",
       "description": "Choose Performance, Balanced or Quality in the graphics add-on. In the Gallery, press Y or F8 to cycle through five lighting options.",
@@ -3005,10 +3030,10 @@
       "title": "Menu improvements",
       "area": "Menus and accessibility",
       "state": "in-progress",
-      "progress": 70,
-      "summary": "Rescaled menus with Xbox, PS5 and Switch 2 prompts.",
-      "activity": "Checking button prompts during battle events.",
-      "description": "I've checked the new layouts at 16:9, 16:10 and 21:9, including the Gallery.",
+      "progress": 80,
+      "summary": "I’ve tried a more compact main menu with left and right controls.",
+      "activity": "Checking the spacing of the main menu icons.",
+      "description": "The battle timer now lines up with the army names on the map. I’ve also adjusted the stage title on loading screens.",
       "substreams": [],
       "screenshots": [
         {
@@ -3139,9 +3164,9 @@
       "title": "Installer",
       "area": "Getting the mod",
       "state": "in-progress",
-      "progress": 40,
+      "progress": 75,
       "summary": "The launcher backs up your saves automatically.",
-      "activity": "Checking which settings take effect straight away.",
+      "activity": "Checking save backups and recovery during updates.",
       "description": "The launcher looks after your save backups and optional 4K textures. You can now change mod settings from Options in the test build too.",
       "substreams": [],
       "screenshots": []
@@ -3151,7 +3176,7 @@
       "title": "Named officers in battle",
       "area": "Battle content",
       "state": "in-progress",
-      "progress": 5,
+      "progress": 40,
       "summary": "Nobuyuki and Kojūrō can appear as officers you meet in battle.",
       "activity": "Checking other stages where Nobuyuki and Kojūrō appear.",
       "description": "I've met both officers in Free Mode even with their playable versions on my team. I've also fought Kojūrō in Story Mode.",
@@ -3163,11 +3188,36 @@
       "title": "New stages",
       "area": "Battle content",
       "state": "in-progress",
-      "progress": 15,
-      "summary": "Jing Province and Hulao Gate now share a DW8 category in Free Mode.",
-      "activity": "Checking both stages from the new DW8 category.",
-      "description": "Open Select Stage in Free Mode and look just below DLC in the chapter list. I’ve also tried the Arena separately.",
-      "substreams": [],
+      "progress": 45,
+      "summary": "I’ve tried both sides of Jing Province and Hulao Gate in Free Mode.",
+      "activity": "Checking team selection across the four battles.",
+      "description": "Look for DW8 just below DLC in the chapter list. You can fight for Wu or Shu at Jing Province and take either side at Hulao Gate.",
+      "substreams": [
+        {
+          "id": "jing-province",
+          "title": "Jing Province",
+          "area": "New stages",
+          "state": "in-progress",
+          "progress": 75,
+          "summary": "Both Wu and Shu are playable in Free Mode.",
+          "activity": "Checking the starting line-up for each side.",
+          "description": "If you pick Shu, the first two gates are already open. You’ll need to defeat Lu Su while keeping Guan Yu alive.",
+          "substreams": [],
+          "screenshots": []
+        },
+        {
+          "id": "hulao-gate",
+          "title": "Hulao Gate",
+          "area": "New stages",
+          "state": "in-progress",
+          "progress": 70,
+          "summary": "You can fight for the Allies or side with Dong Zhuo.",
+          "activity": "Checking officer substitutions and breakable objects.",
+          "description": "Dong Zhuo’s side starts after Lu Bu has turned against him. Keep Dong Zhuo alive while you defeat both Lu Bu and Yuan Shao.",
+          "substreams": [],
+          "screenshots": []
+        }
+      ],
       "screenshots": []
     },
     {
@@ -3175,7 +3225,7 @@
       "title": "New enemies",
       "area": "Battle content",
       "state": "planning",
-      "progress": 5,
+      "progress": 0,
       "summary": "More enemy types are on my wishlist.",
       "activity": "Choosing which enemy types to add.",
       "description": "I haven't decided which enemies to bring over yet.",
@@ -3187,7 +3237,7 @@
       "title": "Default costumes",
       "area": "Costume options",
       "state": "in-progress",
-      "progress": 60,
+      "progress": 70,
       "summary": "Officers outside your party can wear your chosen outfits.",
       "activity": "Checking Gallery scenes and Musou Battlefields.",
       "description": "In solo Story and Free Mode, even reinforcements can arrive in the last outfit you picked for them.",
@@ -3196,6 +3246,31 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-30",
+      "title": "The other side of the battle",
+      "detail": "I’ve added Shu’s side of Jing Province and Dong Zhuo’s side of Hulao Gate. If you pick Dong Zhuo, Lu Bu has already turned on you."
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Cao Cao’s doubles",
+      "detail": "I’ve been lining up Cao Cao’s doubles with his Dynasty Warriors 8 attacks, including the ones he uses on horseback. You can turn the new moveset off if you prefer the original."
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Zhu Ran in Free Mode",
+      "detail": "I took Zhu Ran into Free Mode with Takamaru and Nobuyuki. At Hulao Gate and Jing Province, I could finally break a jar with his opening shot."
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Main menu",
+      "detail": "I’ve tried a more compact layout where you move left and right through the modes. I’ve kept the original wheel as an option."
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Costumes in motion",
+      "detail": "After watching all four Remastered outfits in battle, I’ve adjusted how the fabric hangs as the officers run, particularly at the back of Sun Shangxiang’s outfit."
+    },
     {
       "date": "2026-12-29",
       "title": "Dynasty Warriors 8 in Free Mode",
