@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-30",
+  "asOf": "2026-12-31",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -1281,10 +1281,10 @@
               "title": "Dynasty Warriors 9",
               "area": "Dynasty Warriors 9",
               "state": "in-progress",
-              "progress": 70,
+              "progress": 75,
               "summary": "I’ve tried 180 outfits across 65 officers in the Gallery.",
-              "activity": "Checking where Wang Yuanji’s legs catch her skirt as she runs.",
-              "description": "All 180 outfits have been through the Gallery. I’m still working on the fit of Zhou Tai’s robes and the embroidery on Guo Jia’s outfit.",
+              "activity": "Checking the hems of Cao Pi’s robes as he runs.",
+              "description": "I’ve closed a gap in Zhou Tai’s robe and eased the stretching on Guo Jia’s. Wang Yuanji’s knee can still show through her skirt in some poses.",
               "screenshots": []
             },
             {
@@ -3032,8 +3032,8 @@
       "state": "in-progress",
       "progress": 80,
       "summary": "I’ve tried a more compact main menu with left and right controls.",
-      "activity": "Checking the spacing of the main menu icons.",
-      "description": "The battle timer now lines up with the army names on the map. I’ve also adjusted the stage title on loading screens.",
+      "activity": "Checking button prompts between battles.",
+      "description": "The button guide now stays visible when I start another battle, including on the preparation screen and in Army Info.",
       "substreams": [],
       "screenshots": [
         {
@@ -3164,10 +3164,10 @@
       "title": "Installer",
       "area": "Getting the mod",
       "state": "in-progress",
-      "progress": 75,
+      "progress": 80,
       "summary": "The launcher backs up your saves automatically.",
-      "activity": "Checking save backups and recovery during updates.",
-      "description": "The launcher looks after your save backups and optional 4K textures. You can now change mod settings from Options in the test build too.",
+      "activity": "Checking recovery when a backup arrives late.",
+      "description": "The launcher backs up your saves automatically. I’ve also tried recovering a suspended battle from a local backup using a deliberately damaged test save.",
       "substreams": [],
       "screenshots": []
     },
@@ -3190,17 +3190,17 @@
       "state": "in-progress",
       "progress": 45,
       "summary": "I’ve tried both sides of Jing Province and Hulao Gate in Free Mode.",
-      "activity": "Checking team selection across the four battles.",
-      "description": "Look for DW8 just below DLC in the chapter list. You can fight for Wu or Shu at Jing Province and take either side at Hulao Gate.",
+      "activity": "Checking how each side’s objectives play out from the start.",
+      "description": "Under DW8 in Free Mode, you can fight for Wu or Shu at Jing Province and take either side at Hulao Gate. Both stages use their original map artwork.",
       "substreams": [
         {
           "id": "jing-province",
           "title": "Jing Province",
           "area": "New stages",
           "state": "in-progress",
-          "progress": 75,
+          "progress": 80,
           "summary": "Both Wu and Shu are playable in Free Mode.",
-          "activity": "Checking the starting line-up for each side.",
+          "activity": "Checking the route to the castle from each camp.",
           "description": "If you pick Shu, the first two gates are already open. You’ll need to defeat Lu Su while keeping Guan Yu alive.",
           "substreams": [],
           "screenshots": []
@@ -3210,9 +3210,9 @@
           "title": "Hulao Gate",
           "area": "New stages",
           "state": "in-progress",
-          "progress": 70,
+          "progress": 75,
           "summary": "You can fight for the Allies or side with Dong Zhuo.",
-          "activity": "Checking officer substitutions and breakable objects.",
+          "activity": "Checking the route through the crowds from the Allied camp.",
           "description": "Dong Zhuo’s side starts after Lu Bu has turned against him. Keep Dong Zhuo alive while you defeat both Lu Bu and Yuan Shao.",
           "substreams": [],
           "screenshots": []
@@ -3246,6 +3246,26 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-31",
+      "title": "Resuming a battle",
+      "detail": "With a damaged save and a local backup that arrived late, I could still resume the battle where I’d left off."
+    },
+    {
+      "date": "2026-12-31",
+      "title": "Dynasty Warriors 9 robes",
+      "detail": "I’ve closed the gap in Zhou Tai’s robe. After trying all four of Cao Pi’s outfits in Free Mode, I’m taking another look at how the fabric folds around his shins."
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Jing Province and Hulao Gate",
+      "detail": "Both sides of each battle now use the original Dynasty Warriors 8 maps on the stage selection and briefing screens. I’ve also checked the victory conditions for all four battles."
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Missing button prompts",
+      "detail": "The controls along the bottom of the screen used to disappear when I went straight into another battle. They now stay put after a win or a defeat."
+    },
     {
       "date": "2026-12-30",
       "title": "The other side of the battle",
