@@ -4,14 +4,13 @@ on:
     branches: [main]
     paths: [site/progress.json]
   workflow_dispatch:
-    inputs:
-      preview:
-        description: Preview the last tracker change. Uncheck to post a single latest update.
-        type: boolean
-        default: true
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: discord-progress-sync-${{ github.event_name }}
+  cancel-in-progress: false
 
 jobs:
   notify:
@@ -19,13 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          fetch-depth: 0
+          ref: main
+          sparse-checkout: .github
           persist-credentials: false
-      - name: Compare published tracker entries
+      - name: Test tracker routing
+        run: python3 -B .github/test_discord_tracker.py
+      - name: Sync tracker posts or verify links on manual runs
         env:
-          BEFORE: ${{ github.event.before }}
-          PREVIEW: ${{ inputs.preview || false }}
-          DISCORD_URL: ${{ !inputs.preview && secrets.DISCORD_PROGRESS_WEBHOOK || '' }}
-        run: python3 .github/discord_progress.py
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_URL: ${{ secrets.DISCORD_PROGRESS_WEBHOOK }}
+        run: python3 -B .github/discord_tracker_sync.py
