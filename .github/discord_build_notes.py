@@ -5,8 +5,6 @@ import re
 import urllib.request
 from pathlib import Path
 
-from discord_progress import publish
-
 SERVER = "1588139519629070399"
 CHANNELS = {"issues": "1588170844356739072", "alpha": "1588170909762592969"}
 VERSION = re.compile(r"v?\d+(?:\.\d+){1,3}(?:[-.]?(alpha|beta|rc|dev)[.-]?\d*[a-z]?)?", re.I)
@@ -39,7 +37,7 @@ def sections(body):
             section = ""
 
 
-def message(feed, release):
+def message(feed, release, *, existing=False):
     tag = release.get("tag_name", "")
     version = VERSION.fullmatch(tag)
     if not version or release.get("draft", True) or not release.get("published_at"):
@@ -50,11 +48,13 @@ def message(feed, release):
     for title, item in sections(release.get("body") or ""):
         if title in ({"known issues"} if feed == "issues" else CHANGES):
             groups.setdefault(title, []).append(item)
-    if feed == "issues" and not groups:
+    if feed == "issues" and not groups and not existing:
         print("::warning::No Known issues bullets. No public post made.")
         return
     label = "Known issues" if feed == "issues" else "Alpha changelog"
     text = f"**{label} • {tag}**\n"
+    if feed == "issues" and not groups:
+        text += "The current release notes don't list any known issues for this build.\n"
     footer = f"\n[Release notes](<https://github.com/ashimpure/WO3UDEXL/releases/tag/{tag}>)"
     if feed == "alpha":
         footer += " · <#1588142054960140370>"
@@ -93,9 +93,8 @@ if __name__ == "__main__":
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
     if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
         verify(feed, url)
-    elif event.get("action") == "published":
-        text = message(feed, event["release"])
-        if text:
-            verify(feed, url)
-            publish(url, text)
-            print("Posted", feed)
+        from discord_note_sync import check_branch
+        check_branch()
+    elif event.get("action") in ("published", "edited"):
+        from discord_note_sync import sync
+        sync(feed, url, event, message, verify)
