@@ -1,0 +1,31 @@
+name: Discord progress updates
+on:
+  push:
+    branches: [main]
+    paths: [site/progress.json]
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Preview only (compare the last tracker change)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare published tracker entries
+        env:
+          BEFORE: ${{ github.event.before }}
+          PREVIEW: ${{ inputs.preview || false }}
+          DISCORD_URL: ${{ !inputs.preview && secrets.DISCORD_PROGRESS_WEBHOOK || '' }}
+        run: python3 .github/discord_progress.py
