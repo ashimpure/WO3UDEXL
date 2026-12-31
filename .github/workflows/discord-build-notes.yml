@@ -1,0 +1,32 @@
+name: Discord build notes
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notes:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [issues, alpha]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: .github
+          persist-credentials: false
+      - name: Check release routing
+        run: python3 -B .github/test_discord_build_notes.py
+      - name: Publish on release or check destination on manual runs
+        env:
+          FEED: ${{ matrix.feed }}
+          WEBHOOK: ${{ matrix.feed == 'issues' && secrets.DISCORD_KNOWN_ISSUES_WEBHOOK || '' }}
+          ALPHA_WEBHOOK: ${{ matrix.feed == 'alpha' && secrets.DISCORD_ALPHA_CHANGELOG_WEBHOOK || '' }}
+        run: python3 -B .github/discord_build_notes.py
