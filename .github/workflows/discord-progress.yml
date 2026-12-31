@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       preview:
-        description: Preview only (compare the last tracker change)
+        description: Preview the last tracker change. Uncheck to post a single latest update.
         type: boolean
         default: true
 

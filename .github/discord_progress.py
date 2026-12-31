@@ -64,8 +64,14 @@ if __name__ == "__main__":
         raise SystemExit("Invalid comparison revision")
     old = json.loads(git("show", f"{base}:{PATH}"))
     new = json.loads(git("show", f"HEAD:{PATH}"))
+    preview = os.environ.get("PREVIEW", "true").lower() == "true"
+    if not preview and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        # A manual live run is a single announcement, never a bulk replay.
+        latest = max(new["updates"], key=lambda item: item["date"])
+        new["updates"] = [latest]
+        old = {"updates": [], "streams": new["streams"]}
     for message in messages(old, new):
-        if os.environ.get("PREVIEW", "true").lower() == "true":
+        if preview:
             print(message)
         else:
             publish(os.environ.get("DISCORD_URL", ""), message)
