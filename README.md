@@ -14,6 +14,8 @@ Progress bars on the tracker are very very broad estimates.
 
 ## Community
 
+[Join the XL Discord](https://discord.gg/jfFvkKn7h4) if you'd like to help test the mod, report a bug or let me know what you'd like to see added. Have a read through the rules and click the tick underneath to get in.
+
 - [Musou Warriors Discord](https://discord.com/invite/SpCw3vC)
 - [Project discussion](https://discord.com/channels/606031682708963328/1555967493070393426)
 
