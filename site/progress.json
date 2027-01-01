@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-31",
+  "asOf": "2027-01-01",
   "streams": [
     {
       "id": "new-playable-characters",
@@ -1450,7 +1450,7 @@
               "progress": 80,
               "summary": "I’ve tried Lu Bu, Sun Shangxiang, Fu Xi and Nuwa in battle.",
               "activity": "Checking how the fabric settles after a run.",
-              "description": "I’ve adjusted the lower panels on all four outfits, including the hem at the back of Sun Shangxiang’s costume.",
+              "description": "I’ve adjusted the lower panels on all four outfits, along with Lu Bu’s trousers and armour. A raised knee can still come through the fabric when they run.",
               "substreams": [],
               "screenshots": []
             }
@@ -1554,7 +1554,7 @@
               "progress": 80,
               "summary": "87 outfits from Samurai Warriors 4, including DLC.",
               "activity": "Tidying up seams and clipping.",
-              "description": "I'm aiming to include every Samurai Warriors 4 outfit for officers who appear in Orochi 3.",
+              "description": "I'm aiming to include every Samurai Warriors 4 outfit for officers who appear in Orochi 3. Gold and steel on 17 of them now look closer to the original game.",
               "screenshots": [
                 {
                   "src": "assets/screenshots/wardrobe/aya-xtreme-costume-1.png",
@@ -3144,7 +3144,7 @@
       "progress": 90,
       "summary": "Up to 1,000 characters can stay on the battlefield at once.",
       "activity": "Checking how quickly officers appear as you ride past.",
-      "description": "With the old limit of 180 lifted, fewer soldiers disappear as reinforcements arrive. My busiest test reached 999 without any noticeable slowdown.",
+      "description": "With the old limit of 180 lifted, fewer soldiers disappear as reinforcements arrive. My busiest test reached 999 without any noticeable slowdown, and a severe frame rate drop on one Radeon PC looks fixed after a short test.",
       "substreams": [],
       "screenshots": [
         {
@@ -3200,7 +3200,7 @@
           "state": "in-progress",
           "progress": 80,
           "summary": "Both Wu and Shu are playable in Free Mode.",
-          "activity": "Checking the route to the castle from each camp.",
+          "activity": "Checking the gates on the way to the castle.",
           "description": "If you pick Shu, the first two gates are already open. You’ll need to defeat Lu Su while keeping Guan Yu alive.",
           "substreams": [],
           "screenshots": []
@@ -3212,8 +3212,8 @@
           "state": "in-progress",
           "progress": 75,
           "summary": "You can fight for the Allies or side with Dong Zhuo.",
-          "activity": "Checking the route through the crowds from the Allied camp.",
-          "description": "Dong Zhuo’s side starts after Lu Bu has turned against him. Keep Dong Zhuo alive while you defeat both Lu Bu and Yuan Shao.",
+          "activity": "Checking the siege weapons and the checkpoints between gates.",
+          "description": "More of the gates now open as you defeat the officers guarding them. On Dong Zhuo’s side, Lu Bu has already turned against him, so keep Dong Zhuo alive while you defeat both Lu Bu and Yuan Shao.",
           "substreams": [],
           "screenshots": []
         }
@@ -3246,6 +3246,30 @@
     }
   ],
   "updates": [
+    {
+      "id": "u0184",
+      "date": "2027-01-01",
+      "title": "Luoyang in flames",
+      "detail": "Luoyang now burns during the battle at Hulao Gate. If you’re fighting for the Allies, stay clear of the fire because it drains your health."
+    },
+    {
+      "id": "u0183",
+      "date": "2027-01-01",
+      "title": "The gates of Hulao",
+      "detail": "Several doors at Hulao Gate used to stand open from the start. They now open as you defeat the officers guarding them, like in Dynasty Warriors 8."
+    },
+    {
+      "id": "u0182",
+      "date": "2026-12-31",
+      "title": "Samurai Warriors 4 outfits",
+      "detail": "I’ve corrected the hair colour on Yoshihiro and both of Nagamasa’s outfits, which was coming out too dark. Gold and steel also look closer to Samurai Warriors 4 on 17 more, including Yukimura, Oichi and Kai."
+    },
+    {
+      "id": "u0181",
+      "date": "2026-12-31",
+      "title": "Frame rate in crowded battles",
+      "detail": "One Radeon PC was dropping to around 10 frames a second in a crowded battle at 1440p. With the latest graphics build, a short test on the same PC held 60."
+    },
     {
       "id": "u0180",
       "date": "2026-12-31",
